@@ -9,3 +9,5 @@ Contributions are welcome: reusable vector templates, figure-specific lessons, a
 - In a pull request, include a rendered preview and a short scientific/visual review. Preserve the MIT license for original contributions.
 
 Compiler changes must include positive and negative tests. Run `python -m unittest discover -s tests -v` with Graphviz installed to include the render integration test. Do not weaken forbidden-path checks to make a broken example pass.
+
+Run `python scripts/check_typography.py` and supply proof at actual insertion width. Original figures must request Times New Roman first; do not redistribute font files.

@@ -37,3 +37,5 @@ The render command requires Graphviz on PATH. The destination must not exist; no
 ## Limits
 
 Graphviz performs layout; this is not a novel graph layout algorithm. The compiler checks declared structure, not manuscript truth. A valid specification is necessary but not sufficient for a valid scientific figure. No benchmark improvement is claimed.
+
+The compiler requests Times New Roman and includes source typography checks in audit.json. Undersized text is reported, not silently enlarged. Verify installed and embedded fonts separately.

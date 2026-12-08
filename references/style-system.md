@@ -66,3 +66,7 @@ Values may vary across panels and versions. Matching preset colors does not esta
 ## 6. Proof and delivery
 
 Trace each edge against the manuscript; check phase/access boundaries and failure branches. Compare the role registry across figures. At final insertion size inspect text, clipping, crossing, arrowheads, grayscale and simulated color vision. Check vector output, fonts and searchable labels. Caption must explain special symbols and encodings; add a local legend when essential. Deliver editable source, vector render, caption, role registry and audit; state which checks did not run.
+
+## Mandatory typography contract
+
+All original diagrams request Times New Roman first. SVG fallbacks: Times, Liberation Serif, serif. Graphviz resolves the requested family via the host font system. CI uses available serif fallbacks; it does not certify exact embedded fonts. Install licensed Times New Roman locally and inspect `pdffonts figure.pdf` before claiming actual TNR. Do not redistribute proprietary fonts. Keep prose and operators upright, variables italic, bold limited to panel headings, and at most three type sizes. Target 8–10 pt at insertion (8 pt lint floor, not a universal venue rule). Run `python scripts/check_typography.py assets/horizon.svg --width-pt 240`; unsupported SVG geometry or CSS requires review. The source audit does not verify text overlap, clipping or actual font embedding.

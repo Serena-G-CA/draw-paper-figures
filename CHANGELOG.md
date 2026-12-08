@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Times New Roman-first typography for original diagrams and compiler; source font/size lint, regression tests and audit integration.
+- Four caption-verified cases; atlas now 24 papers / 30 figure references, with domain × topology cross-index.
 - Seven original contrast-checked color families, seven paper profiles, twelve diagram topologies; categorized atlas (20 papers / 26 figure references); refreshed shipped diagrams and compiler colors.
 - Versioned JSON Schema, explicit evidence index in audit output, packaging smoke test and CI-generated vector bundles.
 - Installable Python figure compiler, strict specification validation, reachability checks, automatic DOT/SVG/PDF rendering and insertion-size audit.

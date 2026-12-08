@@ -12,3 +12,5 @@
 
 3. Inspect the grayscale proof and the final manuscript page. At each fork, read the two destinations aloud. Follow dashed edges and confirm their meaning is defined. Check arrows terminate at the intended box. Check subscripts and minus signs, including in PDF text extraction. A legible text layer alone cannot detect collisions.
 4. For a revision, compare old and new against the same list of inputs, branches and outputs. Record intentional scientific changes separately from moved labels. If the manuscript leaves a quantity unknown, use its named symbol or omit the dimension.
+
+Run the typography lint at actual insertion width; inspect `pdffonts figure.pdf` for font names and embedding. A source declaration is not proof of actual font use.

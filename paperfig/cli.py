@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 
 from . import __version__
 from .core import SpecError, compile_dot, read_spec, validate
+from .typography import check_svg
 
 def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -43,7 +44,8 @@ def render(spec, destination):
                        "estimated_minimum_text_pt": round(minimum, 2) if minimum is not None else None,
                        "warnings": ["Estimated effective text size below 8 pt; inspect or split the figure."] if minimum is not None and minimum < 8 else [],
                        "manual_review_required": True})
-        report["limitations"].append("Effective type estimate uses SVG font-size attributes; check final PDF, font substitution and collisions manually.")
+        report["typography"] = check_svg(work / "figure.svg", spec["width_pt"])
+        report["limitations"].append("Check final PDF, actual embedded fonts and collisions manually.")
         write_json(work / "spec.json", spec)
         write_json(work / "audit.json", report)
         (work / "caption.txt").write_text(spec["caption"] + "\n", encoding="utf-8")
@@ -69,6 +71,6 @@ def main(argv=None):
         else:
             print(json.dumps(render(spec, args.out), indent=2))
         return 0
-    except (SpecError, OSError, subprocess.SubprocessError, ET.ParseError, UnicodeError) as exc:
+    except (ValueError, OSError, subprocess.SubprocessError, ET.ParseError, UnicodeError) as exc:
         print(f"paperfig: {exc}", file=sys.stderr)
         return 2

@@ -17,7 +17,7 @@ dot -Tsvg assets/audit.dot -o assets/audit.svg
 dot -Tpdf assets/audit.dot -o audit.pdf
 ```
 
-[案例索引](references/atlas.md) 收录 20 篇论文的 26 张图引用。示例图和绘图说明采用 MIT 许可；论文原图请访问原文。
+[案例索引](references/atlas.md) 收录 24 篇论文的 30 张图引用。示例图和绘图说明采用 MIT 许可；论文原图请访问原文。
 
 ## 可编辑模板
 
@@ -57,3 +57,5 @@ dot -Tpdf assets/audit.dot -o audit.pdf
 ![配色](assets/palette-guide.svg)
 
 [完整中文绘图设计规范](references/style-system.zh-CN.md)
+
+原创图统一 Times New Roman 优先，新增字体与有效字号检查；实际嵌入字体需另行验证。

@@ -42,3 +42,7 @@
 ## 6. 案例库使用方式
 
 不要仅按 ICML、NeurIPS 等会议名称选图；先按科学关系选结构，再找同领域案例对照。对每个新案例记录论文版本、图号、直接观察、可迁移的设计原则、错误迁移的后果。原文颜色只能在注明采样方法时作为实测记录；新增案例当前依据公开图注及方法，不声称已逐图提取色值。
+
+## 强制字体契约
+
+原创图统一请求 Times New Roman，后备 Times、Liberation Serif、serif；CI 不能证明实际嵌入了 TNR。投稿前安装合法字体并使用 `pdffonts figure.pdf` 核对字体及嵌入。默认有效字号下限 8 pt，建议 8–10 pt，非会议统一标准。`python scripts/check_typography.py assets/horizon.svg --width-pt 240` 检查声明字体和有效字号，复杂变换与 CSS 需人工复核。

@@ -67,7 +67,7 @@ Choose a manuscript-specific role registry, not a decorative theme. The [visual 
 - **Publication-scale proof:** verify effective type size, grayscale readability, glyphs and clipping.
 - **No invented evidence:** distinguish illustrative values from measured results.
 
-The [atlas](references/atlas.md) indexes 20 papers and 26 figure references, with guidance on when each visual convention can mislead. See [style and semantics](references/style-system.md) for the design rules.
+The [atlas](references/atlas.md) indexes 24 papers and 30 figure references, with guidance on when each visual convention can mislead. See [style and semantics](references/style-system.md) for the design rules.
 
 ## Reproducibility
 
@@ -77,6 +77,7 @@ Requirements: Python 3.9+, Graphviz, Inkscape and Poppler. On macOS the command-
 python3 scripts/check_templates.py
 python3 scripts/check_benchmark.py
 python3 scripts/check_palettes.py
+python3 scripts/check_typography.py
 python3 -m unittest discover -s tests -v
 dot -Tpdf assets/audit.dot -o audit.pdf
 inkscape assets/train-inference.svg --export-type=pdf --export-filename=train-inference.pdf
@@ -91,3 +92,5 @@ The [starter benchmark](benchmark/README.md) defines synthetic tasks with expect
 ## Contribute and cite
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CITATION.cff](CITATION.cff). Created by Yifan Guo (Serena Guo). Original code, templates and guidance are MIT-licensed; linked papers retain their own rights.
+
+Original figures request Times New Roman first; see [typography contract](references/style-system.md#mandatory-typography-contract). Verify actual embedded fonts separately.

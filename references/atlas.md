@@ -1,6 +1,6 @@
 # Figure atlas — categorized paper and figure index
 
-Serena Guo’s study of eight papers and thirteen figures motivates the first eight rows. Choose by scientific relationship and domain. The index has 20 papers and 26 figure references (Fig. 1e counts as one). See the [reported source colors](style-system.md) and [topology taxonomy](layout-taxonomy.md). Follow the links for the authors’ artwork.
+Serena Guo’s study of eight papers and thirteen figures motivates the first eight rows. Choose by scientific relationship and domain. The index has 24 papers and 30 figure references (Fig. 1e counts as one). See the [reported source colors](style-system.md) and [topology taxonomy](layout-taxonomy.md). Follow the links for the authors’ artwork.
 
 | Paper and figures | What to borrow | When the convention would mislead |
 |---|---|---|
@@ -36,6 +36,36 @@ New entries are based on linked HTML captions and methods, not fresh PDF color e
 | Agent evaluation | [OSWorld](https://arxiv.org/html/2404.07972) | NeurIPS 2024 | 2 | Separate initialization, interaction, post-processing and evaluation. | Parallel environments do not imply identical states or unrestricted evaluator access. |
 | Scientific AI | [AlphaFold 2](https://www.nature.com/articles/s41586-021-03819-2) | Nature 2021 | 1e | Distinguish representation trunk and structure module. | Do not confuse recycling with independent models or area with parameters. |
 | Scientific AI | [CombFold](https://www.nature.com/articles/s41592-024-02174-0) | Nature Methods 2024 | 1 | Pairwise prediction, representative transforms and hierarchical assembly in three stages. | Distinguish predicted structures from validated ones. |
+
+## Additional caption-verified cases
+
+Linked HTML captions and accompanying method checked; no new PDF color extraction. Figure numbering follows the linked version.
+
+| Domain | Paper | Venue | Figure | Topology | Transferable principle | When this misleads |
+|---|---|---|---|---|---|---|
+| Forecasting | [TimesFM](https://arxiv.org/html/2310.10688v4) | ICML 2024 | 1 | time grid; pipeline | Map past patches to tokens, use causal transformer layers and map output tokens to later forecast patches. | Do not show future targets as input or assume equal input/output patch lengths. |
+| LLM training | [QLoRA](https://arxiv.org/html/2305.14314v1) | NeurIPS 2023 | 1 | matched comparison; phase separation | Align fine-tuning alternatives; distinguish frozen quantized backbone, trainable adapters and optimizer memory. | Gradient propagation through frozen weights does not make them trainable; area is not an exact memory ratio. |
+| Interpretable architecture | [KAN](https://arxiv.org/html/2404.19756v5) | ICLR 2025 | 0.1 (HTML version) | matched comparison; function glyphs | Contrast fixed node activations and learned edge functions on a common graph skeleton. | Structural differences do not prove universal efficiency or accuracy advantages. |
+| Agent / RL | [AGILE](https://arxiv.org/html/2405.14751v2) | NeurIPS 2024 | 1 | closed loop; overview + example | Separate policy, executor, tools and memory; distinguish policy-generated actions from executor-appended observations. | Do not label observations as generated actions or imply unlimited expert access. |
+
+## Cross-index: domain × topology
+
+| Topology | Architecture / forecasting | Robotics / agent | Scientific / evaluation |
+|---|---|---|---|
+| Pipeline | MAE, ResNet, TimesFM | OpenVLA | AlphaFold 2, CombFold |
+| Matched comparison | Mamba, KAN, QLoRA | Diffusion Policy, DreamerV3 | — |
+| Time grid | TimesFM, Chronos-2 | Diffusion Policy, DreamerV3 | — |
+| Overview + inset | SAM, SAM 2 | QMIX, AGILE | AlphaFold 3 |
+| Closed loop | SAM 2 | Voyager, AGILE | SAM data engine |
+| Branching protocol | — | — | PRISMA |
+| Phase-separated lanes | QLoRA, TimesFM | QMIX, DreamerV3 | SWE-bench, OSWorld |
+| Tensor geometry | MAE, CLIP, Mamba | OpenVLA | AlphaFold 3 |
+| Teaser + evidence | SAM | OpenVLA | — |
+| Mathematical geometry | KAN (function glyphs) | Diffusion Policy (action-space views) | — |
+| Evaluation lifecycle | — | SWE-agent | SWE-bench, OSWorld, PRISMA |
+| Multi-panel narrative | SAM, TimeCMA | Voyager, AGILE | AlphaFold 3 |
+
+A dash means no indexed example, not that none exists.
 
 ## Reading paths (all cases)
 

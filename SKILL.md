@@ -47,3 +47,5 @@ For graph-shaped figures, author a JSON specification using [the v1 contract](do
 ## Publication visual grammar (required)
 
 Read [the style system](references/style-system.md) and [topology taxonomy](references/layout-taxonomy.md). Choose a manuscript-specific profile from [palettes.json](references/palettes.json); freeze role mappings across figures. Keep routine backbone neutral, use light fill and darker related outlines, and encode meaning redundantly with labels, glyphs or line styles. Separate node role from edge payload semantics. Never imply quantitative size without evidence. Verify at actual insertion width in grayscale and color-vision simulations. Use the [atlas](references/atlas.md) for transfer lessons and caveats, not artwork to copy. Current CLI uses the neutral and contribution-green defaults; other profiles are manual guidance.
+
+Use Times New Roman first for all original figures. Run the typography lint at intended insertion size and report warnings. Verify actual embedded PDF fonts before claiming exact TNR. Do not shrink labels below the project target merely to fit; simplify or split the panel.
