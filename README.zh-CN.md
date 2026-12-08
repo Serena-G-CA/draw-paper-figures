@@ -55,3 +55,5 @@ dot -Tpdf assets/audit.dot -o audit.pdf
 基于 Serena Guo 原始 8 篇论文、13 张图拆解，新增 [七组配色与七类论文角色映射](references/style-system.md)、[12 种图形骨架](references/layout-taxonomy.md)、[分类案例库](references/atlas.md)。原创色板与原文报告的色值分开；新增案例依据图注和方法，未重新提取色值。全文固定角色映射，灰阶及色觉模拟仍需人工检查。
 
 ![配色](assets/palette-guide.svg)
+
+[完整中文绘图设计规范](references/style-system.zh-CN.md)
