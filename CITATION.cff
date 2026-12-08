@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Draw Paper Figures"
+type: software
+authors:
+  - family-names: Guo
+    given-names: Yifan
+repository-code: "https://github.com/Serena-G-CA/draw-paper-figures"
+license: MIT

@@ -1,0 +1,156 @@
+[
+  {
+    "id": "audit",
+    "title": "Independent audit",
+    "prompt": "Choose a rule on development data, freeze it, then test on disjoint audit data. Accept if pass; withhold if fail.",
+    "required": [
+      "development -> frozen candidate",
+      "frozen candidate -> test",
+      "audit -> test",
+      "test -> accept (pass)",
+      "test -> withhold (fail)"
+    ],
+    "forbidden": [
+      "audit -> candidate selection"
+    ]
+  },
+  {
+    "id": "residual",
+    "title": "Residual block",
+    "prompt": "Apply F to x and add x to F(x), with matching shapes.",
+    "required": [
+      "x -> F",
+      "x -> addition",
+      "F(x) -> addition"
+    ],
+    "forbidden": [
+      "concatenation in place of addition"
+    ]
+  },
+  {
+    "id": "train-inference",
+    "title": "Deployment",
+    "prompt": "Fit a model from labeled training data. Freeze parameters. At deployment use features only.",
+    "required": [
+      "training data -> fitting",
+      "fitting -> frozen model",
+      "deployment features -> frozen model"
+    ],
+    "forbidden": [
+      "deployment label -> model"
+    ]
+  },
+  {
+    "id": "dual",
+    "title": "Dual encoder",
+    "prompt": "Encode images and texts independently. Score every image-text pair in a matrix.",
+    "required": [
+      "image -> image encoder",
+      "text -> text encoder",
+      "both encoders -> similarity matrix"
+    ],
+    "forbidden": [
+      "shared encoder weights unless stated"
+    ]
+  },
+  {
+    "id": "horizon",
+    "title": "Receding horizon",
+    "prompt": "Observe t-2 through t, plan t+1 through t+4, execute t+1 and t+2 before replanning.",
+    "required": [
+      "observation ends at t",
+      "plan ends at t+4",
+      "execution ends at t+2"
+    ],
+    "forbidden": [
+      "future observations used at t"
+    ]
+  },
+  {
+    "id": "async",
+    "title": "Message age",
+    "prompt": "Neighbor samples and sends at step 2, receiver obtains at step 4, filter uses at step 5. Clocks synchronized.",
+    "required": [
+      "sample -> receive -> use",
+      "delay = 2 steps",
+      "age = 3 steps"
+    ],
+    "forbidden": [
+      "filter accesses neighbor state at 5"
+    ]
+  },
+  {
+    "id": "ablation",
+    "title": "Intervention",
+    "prompt": "Both methods share an observation and nominal policy. A adds projection, B passes through.",
+    "required": [
+      "observation -> policy",
+      "policy -> projection",
+      "policy -> pass through"
+    ],
+    "forbidden": [
+      "different nominal policies"
+    ]
+  },
+  {
+    "id": "zoom",
+    "title": "Detail panel",
+    "prompt": "Module maps input u to output v through operation G. Show overview and expansion.",
+    "required": [
+      "u -> module -> v",
+      "u -> G -> v"
+    ],
+    "forbidden": [
+      "changed port names"
+    ]
+  },
+  {
+    "id": "memory",
+    "title": "Memory interaction",
+    "prompt": "Retrieve from a store, act, evaluate, then write successful experience back.",
+    "required": [
+      "store -> retrieval",
+      "retrieval -> action",
+      "evaluation -> store (success)"
+    ],
+    "forbidden": [
+      "write before evaluation"
+    ]
+  },
+  {
+    "id": "screen",
+    "title": "Screening",
+    "prompt": "Screen 100 records, exclude 30, assess 70 reports. Include 50 reports, exclude 20.",
+    "required": [
+      "100 = 30 + 70",
+      "70 = 50 + 20"
+    ],
+    "forbidden": [
+      "50 unique studies unless stated"
+    ]
+  },
+  {
+    "id": "mask",
+    "title": "Masked modeling",
+    "prompt": "Mask some tokens, encode visible tokens, restore masked positions for decoder.",
+    "required": [
+      "visible tokens -> encoder",
+      "encoded visible tokens and mask tokens -> decoder"
+    ],
+    "forbidden": [
+      "masked content -> encoder"
+    ]
+  },
+  {
+    "id": "imagined",
+    "title": "Imagined trajectory",
+    "prompt": "Observe states through t. Predict future states with a dynamics model without reading future observations.",
+    "required": [
+      "observations through t -> dynamics",
+      "dynamics -> predicted future"
+    ],
+    "forbidden": [
+      "future observations -> imagined states"
+    ]
+  }
+]

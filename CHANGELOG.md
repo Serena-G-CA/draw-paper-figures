@@ -1,0 +1,9 @@
+# Changelog
+
+## Unreleased
+- English-first README and preserved Chinese documentation.
+- Four new editable schematic templates and an overview graphic.
+- Evidence contract, visual style guide, contribution and citation files.
+- Graphviz semantic consistency check and expanded rendering checks.
+- Twelve synthetic evaluation tasks and task schema validation.
+- GitHub Actions template validation workflow.

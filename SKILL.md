@@ -23,3 +23,19 @@ Before delivery use [the print proof procedure](references/print-proof.md). Keep
 For asynchronous sensing or communication, use [the event-time template](assets/message-age.svg). Record sampling, send, receipt and use as separate events. Identify the clock and units before subtracting timestamps. In the example sampling and sending coincide; separate them if the manuscript includes queueing before transmission. Connect the filter only to data available at its decision event. Show a predicted current state as a separate transformation if the method computes one.
 
 When editing the shipped examples, run `python3 scripts/check_templates.py` from the skill root. Update expected labels when changing the meaning of an example, then inspect the rendered page for collisions.
+
+## Evidence contract and output bundle
+
+For a new figure, first write a compact figure specification:
+- purpose and intended insertion width;
+- nodes with stable IDs, roles, labels, phases and manuscript evidence pointers;
+- directed edges with source, target, payload, phase and evidence;
+- forbidden edges, uncertain claims and illustrative quantities.
+
+Use the specification as the source of truth. If a scientific claim is unresolved, omit the disputed edge or mark it as unknown. Never resolve an ambiguity by inventing an experiment, result, access permission or timing value.
+
+For training/inference separation, dual encoders, residual blocks or expanded modules, consult the additional editable examples in the [gallery](README.md). Follow [the style system](references/style-system.md). Do not copy a published figure's artwork without permission.
+
+Deliver: editable source; vector PDF or SVG; caption; and a brief evidence/quality checklist. If rendering or visual inspection was unavailable, say so explicitly. Do not imply a successful check merely because code was generated.
+
+For evaluation rather than production, use the [starter tasks](benchmark/README.md) and report actual results only.

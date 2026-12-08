@@ -11,12 +11,33 @@ LABELS = {
     "horizon": ("Observed", "Planned", "Executed", "Replan at t+2"),
     "comparison": ("Observation", "Nominal policy", "Pass through", "Project action"),
     "message-age": ("Sample + send", "Receive", "Use", "Age at use", "Action at 5"),
+    "train-inference": ("Training data", "Fit parameters", "New input", "Frozen model"),
+    "dual-encoder": ("Image encoder", "Text encoder", "Similarity matrix"),
+    "residual": ("Input", "Transform", "Identity", "Output"),
+    "zoom": ("Overview", "Module detail", "Operation"),
+    "overview": ("Evidence", "Semantic graph", "Layout", "Print proof", "Editable source"),
     "audit": ("Development data", "Independent audit data", "Risk test", "Withhold candidate"),
 }
 
 
 def run(*args):
     return subprocess.run(args, check=True, capture_output=True, text=True).stdout
+
+
+def graph_signature(source):
+    root = ElementTree.parse(source).getroot()
+    namespace = {"s": "http://www.w3.org/2000/svg"}
+    entries = []
+    for group in root.findall(".//s:g", namespace):
+        kind = group.get("class")
+        if kind in ("node", "edge"):
+            title = group.find("s:title", namespace)
+            labels = tuple(" ".join("".join(t.itertext()).split())
+                           for t in group.findall(".//s:text", namespace))
+            entries.append((kind, title.text if title is not None else "", labels))
+    if not entries:
+        raise ValueError("No Graphviz nodes or edges found")
+    return sorted(entries)
 
 
 def check(name, labels, folder):
@@ -26,6 +47,10 @@ def check(name, labels, folder):
     pdf = folder / f"{name}.pdf"
     if name == "audit":
         run("dot", "-Tpdf", ASSETS / "audit.dot", "-o", pdf)
+        rebuilt = folder / "audit.svg"
+        run("dot", "-Tsvg", ASSETS / "audit.dot", "-o", rebuilt)
+        if graph_signature(source) != graph_signature(rebuilt):
+            raise ValueError("audit: committed SVG graph differs from DOT source")
     else:
         run("inkscape", source, f"--export-filename={pdf}")
         size = re.search(r"Page size:\s+([\d.]+) x ([\d.]+) pts", run("pdfinfo", pdf))

@@ -1,44 +1,71 @@
-# Draw Paper Figures · 论文流程图
+# Draw Paper Figures
 
-从论文的方法段、公式或已有草图生成可编辑的科研插图。适用于架构图、训练与推理对照、时序决策、实验筛选和局部放大。作者：Yifan Guo（Serena Guo）。
+**Scientifically faithful, editable figures from research manuscripts.**
 
-将整个目录复制到支持 Agent Skills 的客户端的技能目录，保留 SKILL.md 及其相对路径。也可直接将 SKILL.md 与 references/atlas.md 提供给绘图助手。
+[中文文档](README.zh-CN.md) · [Agent Skill](SKILL.md) · [Figure atlas](references/atlas.md) · [Evaluation suite](benchmark/README.md)
 
-**试用提示**  
-“用 draw-paper-figures 根据下面的方法画单栏 Figure 1。开发集生成候选规则，独立审计集只参与风险检验。通过则接受，否则暂缓。输出可编辑源文件、矢量 PDF 和英文图注。”
+![Workflow: evidence, semantic graph, layout, proof, source](assets/overview.svg)
 
-![独立审计示例](assets/audit.svg)
+An open-source Agent Skill for researchers preparing method overviews, model architectures, experimental protocols and control diagrams. The objective is not merely an attractive illustration: every arrow, information boundary and decision must agree with the manuscript.
 
-示例图注：A candidate rule is frozen on development data and evaluated on an independent audit set. The test outcome determines whether the candidate is accepted or withheld.
+## Quick start
 
-用 Graphviz 重建示例：
-```sh
-dot -Tsvg assets/audit.dot -o assets/audit.svg
-dot -Tpdf assets/audit.dot -o audit.pdf
+Clone the repository and place the entire directory in your Agent Skills client's configured skills folder. Keep relative paths intact. Alternatively, provide the assistant with [SKILL.md](SKILL.md) and the relevant references and assets. Installation paths vary by client; this repository does not ship a standalone AI model.
+
+```bash
+git clone https://github.com/Serena-G-CA/draw-paper-figures.git
+cd draw-paper-figures
 ```
 
-[案例索引](references/atlas.md) 收录 11 篇论文的 16 张图。示例图和绘图说明采用 MIT 许可；论文原图请访问原文。
+Try this request:
 
-## 可编辑模板
+> Use draw-paper-figures to create a single-column Figure 1. Development data selects a candidate rule; independent audit data is used only to test the frozen rule. Accept if the test passes; otherwise withhold. Return editable source, vector PDF, caption and evidence-to-arrow checklist.
 
-| 想解释的问题 | 入口 | 改图时先确认 |
-|---|---|---|
-| 观测了多久，计划了多久，实际执行了多久？ | [机器人时序 SVG](assets/horizon.svg) | 当前时刻和下一次重规划时刻 |
-| 加入安全过滤器后，策略的哪一步变化？ | [方法对照 SVG](assets/comparison.svg) | 两个分支是否真的共用同一控制器 |
-| 候选规则能否通过独立审计？ | [审计流程 DOT](assets/audit.dot) | 审计数据第一次进入流程的位置 |
+## Gallery
 
-![机器人重规划时序](assets/horizon.svg)
+All templates below are original schematic examples, not empirical results or reproductions of published artwork.
 
-![共享控制器的方法对照](assets/comparison.svg)
+| Independent audit | Matched method comparison |
+| :---: | :---: |
+| ![Audit](assets/audit.svg) | ![Comparison](assets/comparison.svg) |
+| [DOT source](assets/audit.dot) | [SVG source](assets/comparison.svg) |
+| **Receding horizon** | **Asynchronous communication** |
+| ![Horizon](assets/horizon.svg) | ![Message age](assets/message-age.svg) |
+| [SVG source](assets/horizon.svg) | [SVG source](assets/message-age.svg) |
+| **Train / inference boundary** | **Dual encoder** |
+| ![Train inference](assets/train-inference.svg) | ![Dual encoder](assets/dual-encoder.svg) |
+| [SVG source](assets/train-inference.svg) | [SVG source](assets/dual-encoder.svg) |
+| **Residual connection** | **Parent / detail view** |
+| ![Residual](assets/residual.svg) | ![Zoom](assets/zoom.svg) |
+| [SVG source](assets/residual.svg) | [SVG source](assets/zoom.svg) |
 
-两张 SVG 模板均为 240 pt 宽，可在 Inkscape 中直接编辑文字、方框和箭头。模板中的时间范围是说明性设定。投稿前参见[印刷尺寸校样步骤](references/print-proof.md)。
+## Why this skill?
 
-### 通信时延与消息陈旧度
+- **Evidence before aesthetics:** map objects, edges and phase boundaries to manuscript claims.
+- **Layout follows scientific meaning:** choose time grids, matched comparisons, branching protocols or nested detail views.
+- **Editable by default:** SVG, Graphviz DOT or TikZ; deliver a vector render and a self-contained caption.
+- **Publication-scale proof:** verify effective type size, grayscale readability, glyphs and clipping.
+- **No invented evidence:** distinguish illustrative values from measured results.
 
-![异步消息在过滤时刻的信息边界](assets/message-age.svg)
+The [atlas](references/atlas.md) analyzes 11 papers and 16 figures, with guidance on when each visual convention can mislead. See [style and semantics](references/style-system.md) for the design rules.
 
-[可编辑 SVG](assets/message-age.svg) 中，邻居在第 2 拍采样并发送，本机在第 4 拍收到，在第 5 拍使用。传输耗时 2 拍，使用时消息年龄为 3 拍。下半图明确过滤器读取的是第 2 拍的邻居状态。这里假设两端共享时钟，所有数字仅用于说明。若算法外推邻居状态，应增加显式预测节点。
+## Reproducibility
 
-### 验证模板
+Requirements: Python 3.9+, Graphviz, Inkscape and Poppler. On macOS the command-line executables must be on PATH; on Ubuntu install graphviz, inkscape and poppler-utils.
 
-在仓库根目录运行 `python3 scripts/check_templates.py`。需要 Python 3.9+、Graphviz、Inkscape 和 Poppler 命令行工具。检查会重新导出四张图，核对关键标签，并比较三个原生 SVG 与导出 PDF 的页面尺寸。文字遮挡、箭头含义和论文事实仍需逐图复核。
+```bash
+python3 scripts/check_templates.py
+python3 scripts/check_benchmark.py
+dot -Tpdf assets/audit.dot -o audit.pdf
+inkscape assets/train-inference.svg --export-type=pdf --export-filename=train-inference.pdf
+```
+
+Template checks cover required labels, SVG/PDF page dimensions, and audit DOT/SVG semantic consistency. They do not prove the absence of collisions or scientific errors. Always follow the [print proof](references/print-proof.md).
+
+## Evaluation
+
+The [starter benchmark](benchmark/README.md) defines synthetic tasks with expected relationships and forbidden claims. It is a protocol and task set, **not a reported model comparison**. No performance gains are claimed.
+
+## Contribute and cite
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CITATION.cff](CITATION.cff). Created by Yifan Guo (Serena Guo). Original code, templates and guidance are MIT-licensed; linked papers retain their own rights.

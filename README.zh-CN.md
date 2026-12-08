@@ -1,0 +1,47 @@
+# Draw Paper Figures · 论文流程图
+
+从论文的方法段、公式或已有草图生成可编辑的科研插图。适用于架构图、训练与推理对照、时序决策、实验筛选和局部放大。作者：Yifan Guo（Serena Guo）。
+
+将整个目录复制到支持 Agent Skills 的客户端的技能目录，保留 SKILL.md 及其相对路径。也可直接将 SKILL.md 与 references/atlas.md 提供给绘图助手。
+
+**试用提示**  
+“用 draw-paper-figures 根据下面的方法画单栏 Figure 1。开发集生成候选规则，独立审计集只参与风险检验。通过则接受，否则暂缓。输出可编辑源文件、矢量 PDF 和英文图注。”
+
+![独立审计示例](assets/audit.svg)
+
+示例图注：A candidate rule is frozen on development data and evaluated on an independent audit set. The test outcome determines whether the candidate is accepted or withheld.
+
+用 Graphviz 重建示例：
+```sh
+dot -Tsvg assets/audit.dot -o assets/audit.svg
+dot -Tpdf assets/audit.dot -o audit.pdf
+```
+
+[案例索引](references/atlas.md) 收录 11 篇论文的 16 张图。示例图和绘图说明采用 MIT 许可；论文原图请访问原文。
+
+## 可编辑模板
+
+| 想解释的问题 | 入口 | 改图时先确认 |
+|---|---|---|
+| 观测了多久，计划了多久，实际执行了多久？ | [机器人时序 SVG](assets/horizon.svg) | 当前时刻和下一次重规划时刻 |
+| 加入安全过滤器后，策略的哪一步变化？ | [方法对照 SVG](assets/comparison.svg) | 两个分支是否真的共用同一控制器 |
+| 候选规则能否通过独立审计？ | [审计流程 DOT](assets/audit.dot) | 审计数据第一次进入流程的位置 |
+
+![机器人重规划时序](assets/horizon.svg)
+
+![共享控制器的方法对照](assets/comparison.svg)
+
+两张 SVG 模板均为 240 pt 宽，可在 Inkscape 中直接编辑文字、方框和箭头。模板中的时间范围是说明性设定。投稿前参见[印刷尺寸校样步骤](references/print-proof.md)。
+
+### 通信时延与消息陈旧度
+
+![异步消息在过滤时刻的信息边界](assets/message-age.svg)
+
+[可编辑 SVG](assets/message-age.svg) 中，邻居在第 2 拍采样并发送，本机在第 4 拍收到，在第 5 拍使用。传输耗时 2 拍，使用时消息年龄为 3 拍。下半图明确过滤器读取的是第 2 拍的邻居状态。这里假设两端共享时钟，所有数字仅用于说明。若算法外推邻居状态，应增加显式预测节点。
+
+### 验证模板
+
+在仓库根目录运行 `python3 scripts/check_templates.py`。需要 Python 3.9+、Graphviz、Inkscape 和 Poppler 命令行工具。检查会重新导出四张图，核对关键标签，并比较三个原生 SVG 与导出 PDF 的页面尺寸。文字遮挡、箭头含义和论文事实仍需逐图复核。
+
+
+[English documentation](README.md)
