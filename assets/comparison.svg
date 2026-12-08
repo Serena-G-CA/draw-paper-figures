@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="240pt" height="141pt" viewBox="0 0 240 141" role="img" aria-labelledby="title desc"><title id="title">Matched policy comparison</title><desc id="desc">Both policies use the same observation and nominal controller. The filtered policy adds a projection before execution.</desc>
 <defs><marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#676D70"/></marker></defs>
 <rect width="240" height="141" fill="white"/>
-<text x="5" y="13" font-family="Liberation Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#25282B">Where the policies differ</text>
-<text x="5" y="32" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="700" fill="#25282B">Shared input</text>
-<text x="82" y="32" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="700" fill="#25282B">Shared controller</text>
-<text x="169" y="32" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="700" fill="#25282B">Action selection</text>
+<text x="5" y="13" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="11" font-weight="700" fill="#25282B">Where the policies differ</text>
+<text x="5" y="32" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="8" font-weight="700" fill="#25282B">Shared input</text>
+<text x="82" y="32" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="8" font-weight="700" fill="#25282B">Shared controller</text>
+<text x="169" y="32" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="8" font-weight="700" fill="#25282B">Action selection</text>
 <rect x="5" y="63" width="51" height="20" rx="1.5" fill="#F7F7F5" stroke="#676D70" stroke-width="0.8" stroke-dasharray="none"/>
-<text x="10" y="76" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Observation</text>
+<text x="10" y="76" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="8" font-weight="400" fill="#25282B">Observation</text>
 <rect x="82" y="63" width="65" height="20" rx="1.5" fill="#F7F7F5" stroke="#676D70" stroke-width="0.8" stroke-dasharray="none"/>
-<text x="87" y="76" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Nominal policy</text>
+<text x="87" y="76" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="8" font-weight="400" fill="#25282B">Nominal policy</text>
 <path d="M56 73H80" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#tip)"/>
 <path d="M147 73H156V54H166" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#tip)"/>
 <path d="M156 73V98H166" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#tip)"/>
-<text x="169" y="42" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Baseline</text>
+<text x="169" y="42" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="8" font-weight="400" fill="#25282B">Baseline</text>
 <rect x="169" y="46" width="65" height="18" rx="1.5" fill="white" stroke="#676D70" stroke-width="0.8" stroke-dasharray="none"/>
-<text x="174" y="58" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Pass through</text>
-<text x="169" y="85" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Filtered</text>
+<text x="174" y="58" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="8" font-weight="400" fill="#25282B">Pass through</text>
+<text x="169" y="85" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="8" font-weight="400" fill="#25282B">Filtered</text>
 <rect x="169" y="90" width="65" height="18" rx="1.5" fill="#E3EDE5" stroke="#4A7458" stroke-width="0.8" stroke-dasharray="none"/>
-<text x="174" y="102" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Project action</text>
-<text x="5" y="126" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Each branch supplies its selected action for execution.</text>
+<text x="174" y="102" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="8" font-weight="400" fill="#25282B">Project action</text>
+<text x="5" y="126" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="8" font-weight="400" fill="#25282B">Each branch supplies its selected action for execution.</text>
 </svg>

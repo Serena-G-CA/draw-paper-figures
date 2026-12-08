@@ -131,8 +131,8 @@ def compile_dot(spec):
     q = quote
     out = ["digraph paperfig {",
            f"  graph [rankdir={spec['direction']}, bgcolor=\"white\", pad=0.10, nodesep=0.30, ranksep=0.44, fontname=\"Liberation Serif\", fontsize=10];",
-           '  node [shape=box, style="rounded,filled", color="#676D70", fillcolor="#F7F7F5", fontcolor="#25282B", fontname="Liberation Serif", fontsize=10, margin="0.12,0.07"];',
-           '  edge [color="#676D70", fontcolor="#25282B", fontname="Liberation Serif", fontsize=9, arrowsize=0.65];']
+           '  node [shape=box, style="rounded,filled", color="#676D70", fillcolor="#F7F7F5", fontcolor="#25282B", fontname="Times New Roman", fontsize=10, margin="0.12,0.07"];',
+           '  edge [color="#676D70", fontcolor="#25282B", fontname="Times New Roman", fontsize=9, arrowsize=0.65];']
     for i, phase in enumerate(spec["phases"]):
         out.extend([f"  subgraph cluster_{i} {{", f"    label={q(phase.replace('_', ' '))};", '    color="#C3C8CA"; style="rounded";'])
         for n in spec["nodes"]:

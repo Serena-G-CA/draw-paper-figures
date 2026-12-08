@@ -1,7 +1,7 @@
 digraph audit {
- graph [rankdir=TB, bgcolor="white", pad=0.12, nodesep=0.35, ranksep=0.28];
- node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#676D70", fillcolor="#F7F7F5", margin="0.13,0.08"];
- edge [fontname="Helvetica", fontsize=10, color="#676D70", arrowsize=0.65];
+ graph [fontname="Times New Roman", rankdir=TB, bgcolor="white", pad=0.12, nodesep=0.35, ranksep=0.28];
+ node [shape=box, style="rounded,filled", fontname="Times New Roman", fontsize=11, color="#676D70", fillcolor="#F7F7F5", margin="0.13,0.08"];
+ edge [fontname="Times New Roman", fontsize=10, color="#676D70", arrowsize=0.65];
  design [label="Development data"]; audit [label="Independent audit data"];
  rule [label="Freeze candidate rule"]; gate [label="Risk test", shape=diamond, fillcolor="#F8EBD7"];
  adopt [label="Accept candidate"]; defer [label="Withhold candidate"];
