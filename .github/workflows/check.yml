@@ -18,3 +18,13 @@ jobs:
           python3 -m unittest discover -s tests -v
           python3 -m paperfig render examples/independent-audit.json --out build/audit
           python3 -m paperfig render examples/train-deploy.json --out build/train-deploy
+      - name: Verify installed command
+        run: |
+          python3 -m venv /tmp/paperfig-env
+          /tmp/paperfig-env/bin/python -m pip install .
+          /tmp/paperfig-env/bin/paperfig validate examples/independent-audit.json
+      - name: Upload generated examples
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-figures
+          path: build/

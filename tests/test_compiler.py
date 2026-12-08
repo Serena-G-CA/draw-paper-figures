@@ -20,6 +20,31 @@ class CompilerTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(validate(read_spec(path))["status"], "valid")
 
+    def test_evidence_index(self):
+        report = validate(self.spec)
+        self.assertEqual(len(report["evidence_index"]["nodes"]), len(self.spec["nodes"]))
+        self.assertEqual(len(report["evidence_index"]["edges"]), len(self.spec["edges"]))
+        self.assertEqual(report["checked_forbidden_paths"], self.spec["forbidden_paths"])
+
+    def test_duplicate_edge(self):
+        self.spec["edges"].append(copy.deepcopy(self.spec["edges"][0]))
+        with self.assertRaisesRegex(SpecError, "duplicate edge"):
+            validate(self.spec)
+
+    def test_feedback_allowed_without_forbidden_path(self):
+        self.spec["edges"].append(dict(source="candidate", target="dev", label="next round", kind="feedback", evidence="synthetic recurrence"))
+        self.assertEqual(validate(self.spec)["status"], "valid")
+
+    def test_unknown_keys(self):
+        self.spec["invented"] = "unexpected"
+        with self.assertRaisesRegex(SpecError, "unknown keys"):
+            validate(self.spec)
+
+    def test_schema_contract(self):
+        schema = json.loads((ROOT / "schema/figure-v1.schema.json").read_text())
+        self.assertEqual(schema["properties"]["version"]["const"], self.spec["version"])
+        self.assertEqual(set(schema["required"]), set(self.spec) - {"notes"})
+
     def test_deterministic(self):
         self.assertEqual(compile_dot(self.spec), compile_dot(copy.deepcopy(self.spec)))
 

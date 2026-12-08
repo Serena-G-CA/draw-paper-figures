@@ -33,7 +33,7 @@ paperfig render examples/independent-audit.json --out build/audit
 
 The output bundle includes `spec.json`, `figure.dot`, `figure.svg`, `figure.pdf`, `caption.txt` and `audit.json`. The validator rejects unknown endpoints, missing evidence, invalid phase direction and forbidden transitive information paths. It estimates effective text size at the intended insertion width and flags small labels. Graphviz provides automatic layout; manuscript accuracy and visual proofreading still require human review.
 
-[Specification and CLI reference](docs/compiler.md) · [Examples](examples/) · [Compiler tests](tests/)
+[Specification and CLI reference](docs/compiler.md) · [JSON Schema](schema/figure-v1.schema.json) · [Examples](examples/) · [Compiler tests](tests/)
 
 ## Gallery
 

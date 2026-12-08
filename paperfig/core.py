@@ -1,6 +1,5 @@
 """Strict specification validation and deterministic DOT compilation."""
 import json
-import math
 import re
 from collections import deque
 
@@ -117,7 +116,11 @@ def validate(spec):
         string(constraint["reason"], "forbidden path reason")
         path = find_path(adjacency, a, b)
         need(path is None, f"forbidden path {' -> '.join(path or [])}: {constraint['reason']}")
-    return {"status": "valid", "nodes": len(nodes), "edges": len(spec["edges"]), "forbidden_paths": len(spec["forbidden_paths"]), "limitations": ["Evidence pointers are author-supplied, not verified against manuscript text.", "Reachability is conservative and includes feedback and control edges.", "Validation does not establish scientific truth or visual quality."]}
+    evidence = {
+        "nodes": [{"id": n["id"], "pointer": n["evidence"]} for n in spec["nodes"]],
+        "edges": [{"source": e["source"], "target": e["target"], "label": e["label"], "pointer": e["evidence"]} for e in spec["edges"]],
+    }
+    return {"status": "valid", "nodes": len(nodes), "edges": len(spec["edges"]), "forbidden_paths": len(spec["forbidden_paths"]), "evidence_index": evidence, "checked_forbidden_paths": spec["forbidden_paths"], "limitations": ["Evidence pointers are author-supplied, not verified against manuscript text.", "Reachability is conservative and includes feedback and control edges.", "Validation does not establish scientific truth or visual quality."]}
 
 def quote(text):
     # Force literal strings; prevent Graphviz escape expansion.

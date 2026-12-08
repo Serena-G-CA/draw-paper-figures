@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Versioned JSON Schema, explicit evidence index in audit output, packaging smoke test and CI-generated vector bundles.
 - Installable Python figure compiler, strict specification validation, reachability checks, automatic DOT/SVG/PDF rendering and insertion-size audit.
 - Two executable example specifications and compiler unit/integration tests.
 - English-first README and preserved Chinese documentation.
