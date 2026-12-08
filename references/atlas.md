@@ -1,6 +1,6 @@
-# Figure atlas
+# Figure atlas — categorized paper and figure index
 
-Serena Guo’s study of eight papers and thirteen figures motivates the first eight rows. Choose by scientific relationship. Follow the links for the authors’ artwork.
+Serena Guo’s study of eight papers and thirteen figures motivates the first eight rows. Choose by scientific relationship and domain. The index has 20 papers and 26 figure references (Fig. 1e counts as one). See the [reported source colors](style-system.md) and [topology taxonomy](layout-taxonomy.md). Follow the links for the authors’ artwork.
 
 | Paper and figures | What to borrow | When the convention would mislead |
 |---|---|---|
@@ -20,3 +20,41 @@ Serena Guo’s study of eight papers and thirteen figures motivates the first ei
 | [Radford et al., ICML 2021](https://proceedings.mlr.press/v139/radford21a/radford21a.pdf), Fig. 1 | Two encoders meet in a matrix; subsequent panels reuse them to construct and apply a classifier. | Label both axes and matching entries. Put class-name prompts in the classifier-building phase. |
 | [He et al., CVPR 2016](https://openaccess.thecvf.com/content_cvpr_2016/papers/He_Deep_Residual_Learning_CVPR_2016_paper.pdf), Fig. 2 | The identity path bypasses the learned transformation and meets it at addition. | Trace both paths from the same input and name the merge. An unlabeled fork could imply concatenation. |
 | [Page et al., BMJ 2021](https://www.bmj.com/content/372/bmj.n160), Fig. 1 | Screening and exclusions have distinct paths. Records, reports and studies are different units. | Reconcile counts within each unit and label a change of unit before comparing totals. |
+
+## Expanded figure cases by domain
+
+New entries are based on linked HTML captions and methods, not fresh PDF color extraction. Figure numbering follows the linked version; design recommendations are our synthesis. No third-party artwork is redistributed.
+
+| Domain | Paper | Venue / version | Figure | Transferable design | Caveat |
+|---|---|---|---|---|---|
+| Vision | [SAM 2](https://arxiv.org/html/2408.00714) | ICLR 2025 | 3 | Streaming frames and prompts join prior memory at the decoder; draw a separate memory return. | Identify when memory is available; omitted embedding edges need not be absent in the method. |
+| Sequence | [Mamba](https://arxiv.org/html/2312.00752) | COLM 2024 | 1, 3 | Separate channel/state/time dimensions; compare H3, MLP and Mamba blocks on one grammar. | Do not equate state updates with attention or infer area ratios. |
+| Forecasting | [TimeCMA](https://arxiv.org/html/2406.01638) | AAAI 2025 | 2 | Separate time-series and language branches before cross-modal alignment. | Specify actual alignment direction and inputs. |
+| Forecasting | [Chronos-2](https://arxiv.org/html/2510.15821) | arXiv 2025 preprint version | 1 | Scale, patch and embed; distinguish time attention and group attention, then quantile output. | Future target patches are masked; group attention does not expose future labels. |
+| Agent systems | [SWE-agent](https://arxiv.org/html/2405.15793) | NeurIPS 2024 | 1 | Place agent-computer interface between model and environment; distinguish action and feedback. | An interface is not a new language model. |
+| Agent evaluation | [SWE-bench](https://arxiv.org/html/2310.06770) | ICLR 2024 | 1 | Separate issue/PR task construction from patch generation and tests. | Passing tests is not proof of correctness. |
+| Agent evaluation | [OSWorld](https://arxiv.org/html/2404.07972) | NeurIPS 2024 | 2 | Separate initialization, interaction, post-processing and evaluation. | Parallel environments do not imply identical states or unrestricted evaluator access. |
+| Scientific AI | [AlphaFold 2](https://www.nature.com/articles/s41586-021-03819-2) | Nature 2021 | 1e | Distinguish representation trunk and structure module. | Do not confuse recycling with independent models or area with parameters. |
+| Scientific AI | [CombFold](https://www.nature.com/articles/s41592-024-02174-0) | Nature Methods 2024 | 1 | Pairwise prediction, representative transforms and hierarchical assembly in three stages. | Distinguish predicted structures from validated ones. |
+
+## Reading paths (all cases)
+
+| Paper type | Cases | Useful topology |
+|---|---|---|
+| Vision / representation | MAE, SAM, SAM 2, ResNet | Pipeline, inset, tokens |
+| Multimodal | OpenVLA, CLIP, TimeCMA | Parallel fusion, neutral trunk |
+| Sequence / forecasting | Mamba, Chronos-2, TimeCMA | Time and series axes |
+| Robotics / RL | Diffusion Policy, QMIX, DreamerV3, OpenVLA | Matched comparison, time grid, training-only signal |
+| Agent / tool use | Voyager, SWE-agent, OSWorld | Loop, read/write, interface |
+| Benchmark / evaluation | SWE-bench, OSWorld, PRISMA | Lifecycle, selection and scoring |
+| Scientific AI | AlphaFold 2/3, CombFold | Tensor glyphs, multi-panel and assembly |
+| Statistical methodology | PRISMA (screening topology only), reading queue below | Data separation, decision, mathematical geometry |
+
+## Method-reading queue (not figure-audited, excluded from counts)
+
+- [Adaptive Learn-then-Test, ICML 2025](https://proceedings.mlr.press/v267/zecchin25a.html): candidate ordering and calibration.
+- [Early Time Classification, ICML 2024](https://proceedings.mlr.press/v235/ringel24a.html): stopping/time boundaries.
+- [Controlling Uncertainty and Hallucination Risk in Multi-Agent Fact Verification, UAI 2026](https://proceedings.mlr.press/v337/kostka26a.html): verification and calibration gates.
+- [UTBoost, ACL 2025](https://aclanthology.org/2025.acl-long.189/): test augmentation and evaluator integrity.
+
+Contributions must specify source version, figure number, observation versus inference, and caveat. Report hex values only with documented extraction provenance.

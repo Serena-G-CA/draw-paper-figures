@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "description": "Original palette; not sampled from published figures.",
+  "background": "#FFFFFF",
+  "families": {
+    "neutral": {
+      "fill": "#F7F7F5",
+      "stroke": "#676D70",
+      "text": "#25282B"
+    },
+    "blue": {
+      "fill": "#E3ECF5",
+      "stroke": "#496A8A",
+      "text": "#29455E"
+    },
+    "green": {
+      "fill": "#E3EDE5",
+      "stroke": "#4A7458",
+      "text": "#294D36"
+    },
+    "amber": {
+      "fill": "#F8EBD7",
+      "stroke": "#89652F",
+      "text": "#5D431F"
+    },
+    "purple": {
+      "fill": "#ECE5F1",
+      "stroke": "#765C88",
+      "text": "#4D3A60"
+    },
+    "red": {
+      "fill": "#F5E4E2",
+      "stroke": "#A05250",
+      "text": "#703936"
+    },
+    "teal": {
+      "fill": "#DDEDEC",
+      "stroke": "#457575",
+      "text": "#294E50"
+    }
+  },
+  "profiles": {
+    "architecture": {
+      "backbone": "neutral",
+      "input": "blue",
+      "contribution": "green",
+      "auxiliary": "purple",
+      "output": "amber"
+    },
+    "audit": {
+      "backbone": "neutral",
+      "development": "blue",
+      "audit": "purple",
+      "decision": "amber",
+      "accept": "green",
+      "withhold": "red"
+    },
+    "control": {
+      "backbone": "neutral",
+      "observation": "blue",
+      "prediction": "purple",
+      "action": "green",
+      "intervention": "amber",
+      "violation": "red"
+    },
+    "multimodal": {
+      "backbone": "neutral",
+      "vision": "blue",
+      "language": "green",
+      "action": "purple",
+      "fusion": "amber"
+    },
+    "agent": {
+      "backbone": "neutral",
+      "planning": "purple",
+      "execution": "blue",
+      "memory": "amber",
+      "verified": "green",
+      "failure": "red"
+    },
+    "theory": {
+      "backbone": "neutral",
+      "assumptions": "blue",
+      "proposed": "green",
+      "boundary": "amber",
+      "counterexample": "red"
+    },
+    "teaser": {
+      "backbone": "neutral",
+      "highlight": "blue"
+    }
+  }
+}

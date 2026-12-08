@@ -15,6 +15,7 @@ jobs:
         run: |
           python3 scripts/check_templates.py
           python3 scripts/check_benchmark.py
+          python3 scripts/check_palettes.py
           python3 -m unittest discover -s tests -v
           python3 -m paperfig render examples/independent-audit.json --out build/audit
           python3 -m paperfig render examples/train-deploy.json --out build/train-deploy

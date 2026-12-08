@@ -2,23 +2,23 @@
   <title id="title">Which neighbor state reaches the filter?</title>
   <desc id="desc">On a shared clock, a neighbor sends a measurement at time 2. The local robot receives it at time 4 and uses it at time 5. Delay is two ticks and age at use is three ticks. The filter combines this message with the local nominal action.</desc>
   <defs>
-    <marker id="arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#353831"/></marker>
+    <marker id="arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#676D70"/></marker>
   </defs>
   <rect width="240" height="186" fill="white"/>
-  <g fill="#262923" font-family="Liberation Sans, Arial, sans-serif" font-size="8">
+  <g fill="#25282B" font-family="Liberation Sans, Arial, sans-serif" font-size="8">
     <text x="5" y="14" font-size="11" font-weight="bold">Which neighbor state reaches the filter?</text>
     <text x="5" y="30">Illustrative event times on a shared clock (ticks)</text>
-    <g stroke="#aaa69c" stroke-width=".7"><path d="M70 56H224 M70 87H224"/><path d="M84 44V91 M158 44V91 M195 44V91" stroke-dasharray="2 2"/></g>
+    <g stroke="#8A9092" stroke-width=".7"><path d="M70 56H224 M70 87H224"/><path d="M84 44V91 M158 44V91 M195 44V91" stroke-dasharray="2 2"/></g>
     <text x="82" y="42">2</text><text x="156" y="42">4</text><text x="193" y="42">5</text>
     <text x="5" y="59">Neighbor</text><text x="5" y="90">Local robot</text>
-    <path d="M84 56L158 87H195" stroke="#655b42" stroke-width="1.5" fill="none"/>
-    <circle cx="84" cy="56" r="3" fill="#353831"/><rect x="155" y="84" width="6" height="6" fill="white" stroke="#353831"/>
-    <circle cx="195" cy="87" r="3" fill="#353831"/>
+    <path d="M84 56L158 87H195" stroke="#765C88" stroke-width="1.5" fill="none"/>
+    <circle cx="84" cy="56" r="3" fill="#676D70"/><rect x="155" y="84" width="6" height="6" fill="white" stroke="#676D70"/>
+    <circle cx="195" cy="87" r="3" fill="#676D70"/>
     <text x="91" y="53">Sample + send</text><text x="137" y="102">Receive</text><text x="188" y="102">Use</text>
     <text x="5" y="119">Transit: 4 − 2 = 2 ticks</text><text x="119" y="119">Age at use: 5 − 2 = 3 ticks</text>
-    <g stroke="#626458" fill="#f2f1ed"><rect x="5" y="131" width="91" height="18" rx="2"/><rect x="5" y="158" width="91" height="18" rx="2"/><rect x="123" y="144" width="48" height="21" rx="2" fill="#e6dfc9"/></g>
+    <g stroke="#676D70" fill="#F7F7F5"><rect x="5" y="131" width="91" height="18" rx="2"/><rect x="5" y="158" width="91" height="18" rx="2"/><rect x="123" y="144" width="48" height="21" rx="2" fill="#ECE5F1"/></g>
     <text x="10" y="143">Neighbor state at 2</text><text x="10" y="170">Nominal action at 5</text><text x="130" y="158">Filter at 5</text>
-    <g fill="none" stroke="#353831" marker-end="url(#arrow)"><path d="M96 140H106L121 150"/><path d="M96 167H106L121 159"/><path d="M171 154H182"/></g>
+    <g fill="none" stroke="#676D70" marker-end="url(#arrow)"><path d="M96 140H106L121 150"/><path d="M96 167H106L121 159"/><path d="M171 154H182"/></g>
     <text x="185" y="157">Action at 5</text>
   </g>
 </svg>

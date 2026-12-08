@@ -17,7 +17,7 @@ dot -Tsvg assets/audit.dot -o assets/audit.svg
 dot -Tpdf assets/audit.dot -o audit.pdf
 ```
 
-[案例索引](references/atlas.md) 收录 11 篇论文的 16 张图。示例图和绘图说明采用 MIT 许可；论文原图请访问原文。
+[案例索引](references/atlas.md) 收录 20 篇论文的 26 张图引用。示例图和绘图说明采用 MIT 许可；论文原图请访问原文。
 
 ## 可编辑模板
 
@@ -49,3 +49,9 @@ dot -Tpdf assets/audit.dot -o audit.pdf
 ## 科研图形编译器
 
 在仓库根目录运行 `python -m paperfig validate examples/independent-audit.json` 检查图形规范；安装 Graphviz 后运行 `python -m paperfig render examples/independent-audit.json --out build/audit` 导出可编辑 DOT、SVG、矢量 PDF、图注和检查报告。支持信息边界与禁止路径检查，不替代人工论文核对。参见 [规范文档](docs/compiler.md)。
+
+## 配色与结构规范
+
+基于 Serena Guo 原始 8 篇论文、13 张图拆解，新增 [七组配色与七类论文角色映射](references/style-system.md)、[12 种图形骨架](references/layout-taxonomy.md)、[分类案例库](references/atlas.md)。原创色板与原文报告的色值分开；新增案例依据图注和方法，未重新提取色值。全文固定角色映射，灰阶及色觉模拟仍需人工检查。
+
+![配色](assets/palette-guide.svg)

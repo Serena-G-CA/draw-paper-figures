@@ -53,6 +53,12 @@ All templates below are original schematic examples, not empirical results or re
 | ![Residual](assets/residual.svg) | ![Zoom](assets/zoom.svg) |
 | [SVG source](assets/residual.svg) | [SVG source](assets/zoom.svg) |
 
+## Publication design system
+
+![Scientific role palette](assets/palette-guide.svg)
+
+Choose a manuscript-specific role registry, not a decorative theme. The [visual language](references/style-system.md) documents seven original contrast-checked color families, seven paper profiles, attributed source hex values, typography and proof rules. The [layout taxonomy](references/layout-taxonomy.md) classifies 12 structures by scientific question. The [atlas](references/atlas.md) indexes cases by domain and topology; new cases use figure captions and methods, not newly extracted source colors.
+
 ## Why this skill?
 
 - **Evidence before aesthetics:** map objects, edges and phase boundaries to manuscript claims.
@@ -61,7 +67,7 @@ All templates below are original schematic examples, not empirical results or re
 - **Publication-scale proof:** verify effective type size, grayscale readability, glyphs and clipping.
 - **No invented evidence:** distinguish illustrative values from measured results.
 
-The [atlas](references/atlas.md) analyzes 11 papers and 16 figures, with guidance on when each visual convention can mislead. See [style and semantics](references/style-system.md) for the design rules.
+The [atlas](references/atlas.md) indexes 20 papers and 26 figure references, with guidance on when each visual convention can mislead. See [style and semantics](references/style-system.md) for the design rules.
 
 ## Reproducibility
 
@@ -70,6 +76,7 @@ Requirements: Python 3.9+, Graphviz, Inkscape and Poppler. On macOS the command-
 ```bash
 python3 scripts/check_templates.py
 python3 scripts/check_benchmark.py
+python3 scripts/check_palettes.py
 python3 -m unittest discover -s tests -v
 dot -Tpdf assets/audit.dot -o audit.pdf
 inkscape assets/train-inference.svg --export-type=pdf --export-filename=train-inference.pdf

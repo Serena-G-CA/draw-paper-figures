@@ -1,32 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="240pt" height="131pt" viewBox="0 0 240 131" role="img" aria-labelledby="title desc"><title id="title">Receding-horizon execution</title><desc id="desc">Two observations inform a four-step plan. Only the first two actions are executed before replanning.</desc>
-<defs><marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#373732"/></marker></defs>
+<defs><marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#676D70"/></marker></defs>
 <rect width="240" height="131" fill="white"/>
-<text x="5" y="13" font-family="Liberation Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#282823">One planning cycle</text>
-<text x="76" y="31" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">t−1</text>
-<text x="101" y="31" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">t</text>
-<text x="126" y="31" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">t+1</text>
-<text x="151" y="31" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">t+2</text>
-<text x="176" y="31" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">t+3</text>
-<text x="5" y="47" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">Observed</text>
-<text x="5" y="69" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">Planned</text>
-<text x="5" y="91" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">Executed</text>
-<rect x="76" y="37" width="19" height="14" rx="1.5" fill="#e8e6e0" stroke="#686761" stroke-width="0.8" stroke-dasharray="none"/>
-<text x="82" y="47" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">o</text>
-<rect x="101" y="37" width="19" height="14" rx="1.5" fill="#e8e6e0" stroke="#686761" stroke-width="0.8" stroke-dasharray="none"/>
-<text x="107" y="47" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">o</text>
-<rect x="101" y="59" width="19" height="14" rx="1.5" fill="white" stroke="#686761" stroke-width="0.8" stroke-dasharray="2 1.5"/>
-<text x="107" y="69" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">a</text>
-<rect x="126" y="59" width="19" height="14" rx="1.5" fill="white" stroke="#686761" stroke-width="0.8" stroke-dasharray="2 1.5"/>
-<text x="132" y="69" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">a</text>
-<rect x="151" y="59" width="19" height="14" rx="1.5" fill="white" stroke="#686761" stroke-width="0.8" stroke-dasharray="2 1.5"/>
-<text x="157" y="69" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">a</text>
-<rect x="176" y="59" width="19" height="14" rx="1.5" fill="white" stroke="#686761" stroke-width="0.8" stroke-dasharray="2 1.5"/>
-<text x="182" y="69" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">a</text>
-<rect x="101" y="81" width="19" height="14" rx="1.5" fill="#dad3bc" stroke="#686761" stroke-width="0.8" stroke-dasharray="none"/>
-<text x="107" y="91" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">a</text>
-<rect x="126" y="81" width="19" height="14" rx="1.5" fill="#dad3bc" stroke="#686761" stroke-width="0.8" stroke-dasharray="none"/>
-<text x="132" y="91" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">a</text>
-<path d="M148 81V102H168" fill="none" stroke="#373732" stroke-width="0.85" marker-end="url(#tip)"/>
-<text x="171" y="105" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">Replan at t+2</text>
-<text x="5" y="123" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#282823">Illustrative horizons in environment steps.</text>
+<text x="5" y="13" font-family="Liberation Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#25282B">One planning cycle</text>
+<text x="76" y="31" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">t−1</text>
+<text x="101" y="31" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">t</text>
+<text x="126" y="31" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">t+1</text>
+<text x="151" y="31" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">t+2</text>
+<text x="176" y="31" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">t+3</text>
+<text x="5" y="47" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Observed</text>
+<text x="5" y="69" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Planned</text>
+<text x="5" y="91" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Executed</text>
+<rect x="76" y="37" width="19" height="14" rx="1.5" fill="#F7F7F5" stroke="#676D70" stroke-width="0.8" stroke-dasharray="none"/>
+<text x="82" y="47" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">o</text>
+<rect x="101" y="37" width="19" height="14" rx="1.5" fill="#F7F7F5" stroke="#676D70" stroke-width="0.8" stroke-dasharray="none"/>
+<text x="107" y="47" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">o</text>
+<rect x="101" y="59" width="19" height="14" rx="1.5" fill="white" stroke="#676D70" stroke-width="0.8" stroke-dasharray="2 1.5"/>
+<text x="107" y="69" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">a</text>
+<rect x="126" y="59" width="19" height="14" rx="1.5" fill="white" stroke="#676D70" stroke-width="0.8" stroke-dasharray="2 1.5"/>
+<text x="132" y="69" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">a</text>
+<rect x="151" y="59" width="19" height="14" rx="1.5" fill="white" stroke="#676D70" stroke-width="0.8" stroke-dasharray="2 1.5"/>
+<text x="157" y="69" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">a</text>
+<rect x="176" y="59" width="19" height="14" rx="1.5" fill="white" stroke="#676D70" stroke-width="0.8" stroke-dasharray="2 1.5"/>
+<text x="182" y="69" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">a</text>
+<rect x="101" y="81" width="19" height="14" rx="1.5" fill="#E3EDE5" stroke="#676D70" stroke-width="0.8" stroke-dasharray="none"/>
+<text x="107" y="91" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">a</text>
+<rect x="126" y="81" width="19" height="14" rx="1.5" fill="#E3EDE5" stroke="#676D70" stroke-width="0.8" stroke-dasharray="none"/>
+<text x="132" y="91" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">a</text>
+<path d="M148 81V102H168" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#tip)"/>
+<text x="171" y="105" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Replan at t+2</text>
+<text x="5" y="123" font-family="Liberation Sans, Arial, sans-serif" font-size="8" font-weight="400" fill="#25282B">Illustrative horizons in environment steps.</text>
 </svg>

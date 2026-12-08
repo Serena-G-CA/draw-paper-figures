@@ -131,16 +131,16 @@ def compile_dot(spec):
     q = quote
     out = ["digraph paperfig {",
            f"  graph [rankdir={spec['direction']}, bgcolor=\"white\", pad=0.10, nodesep=0.30, ranksep=0.44, fontname=\"Liberation Serif\", fontsize=10];",
-           '  node [shape=box, style="rounded,filled", color="#727872", fillcolor="#f5f4ef", fontcolor="#25312e", fontname="Liberation Serif", fontsize=10, margin="0.12,0.07"];',
-           '  edge [color="#5e6764", fontcolor="#25312e", fontname="Liberation Serif", fontsize=9, arrowsize=0.65];']
+           '  node [shape=box, style="rounded,filled", color="#676D70", fillcolor="#F7F7F5", fontcolor="#25282B", fontname="Liberation Serif", fontsize=10, margin="0.12,0.07"];',
+           '  edge [color="#676D70", fontcolor="#25282B", fontname="Liberation Serif", fontsize=9, arrowsize=0.65];']
     for i, phase in enumerate(spec["phases"]):
-        out.extend([f"  subgraph cluster_{i} {{", f"    label={q(phase.replace('_', ' '))};", '    color="#c1c7c1"; style="rounded";'])
+        out.extend([f"  subgraph cluster_{i} {{", f"    label={q(phase.replace('_', ' '))};", '    color="#C3C8CA"; style="rounded";'])
         for n in spec["nodes"]:
             if n["phase"] != phase:
                 continue
             attrs = [f"label={q(n['label'])}"]
             if n["role"] == "contribution":
-                attrs += ['fillcolor="#e1ece6"', 'color="#477766"', 'penwidth=1.4']
+                attrs += ['fillcolor="#E3EDE5"', 'color="#4A7458"', 'penwidth=1.4']
             elif n["role"] == "decision":
                 attrs += ["shape=diamond", 'style="filled"']
             elif n["role"] == "store":

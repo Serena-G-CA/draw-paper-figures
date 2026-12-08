@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Seven original contrast-checked color families, seven paper profiles, twelve diagram topologies; categorized atlas (20 papers / 26 figure references); refreshed shipped diagrams and compiler colors.
 - Versioned JSON Schema, explicit evidence index in audit output, packaging smoke test and CI-generated vector bundles.
 - Installable Python figure compiler, strict specification validation, reachability checks, automatic DOT/SVG/PDF rendering and insertion-size audit.
 - Two executable example specifications and compiler unit/integration tests.
