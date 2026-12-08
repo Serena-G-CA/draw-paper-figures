@@ -1,0 +1,11 @@
+digraph audit {
+ graph [rankdir=TB, bgcolor="white", pad=0.12, nodesep=0.35, ranksep=0.28];
+ node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#625F58", fillcolor="#F6F5F2", margin="0.13,0.08"];
+ edge [fontname="Helvetica", fontsize=10, color="#494741", arrowsize=0.65];
+ design [label="Development data"]; audit [label="Independent audit data"];
+ rule [label="Freeze candidate rule"]; gate [label="Risk test", shape=diamond, fillcolor="#EBE3D8"];
+ adopt [label="Accept candidate"]; defer [label="Withhold candidate"];
+ design -> rule; rule -> gate; audit -> gate;
+ gate -> adopt [label="passes"]; gate -> defer [label="otherwise"];
+ {rank=same; audit; rule}
+}
