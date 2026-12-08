@@ -1,0 +1,1 @@
+"""Scientific figure evaluation utilities."""
