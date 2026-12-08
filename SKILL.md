@@ -11,3 +11,11 @@ description: Design, redraw, or critique editable paper figures from a manuscrip
 4. Build a role key for the whole manuscript. Start with neutral backbone, one accent for the contribution, another only when readers must track a second object. Pair color with shape, label or line style. Keep example photos or traces within their measured context. Use relative block sizes qualitatively unless numerical scale and units are supplied.
 5. Produce editable vector source and render PDF or SVG. Use [the editable example](assets/audit.dot) for branching protocols. For aligned equations or time grids, use TikZ or native SVG. Read actual template column width when available. Measure effective type after scaling. Split details into a second panel when labels collide.
 6. Verify the rendered figure at insertion size and in grayscale. Trace every arrow against the method, especially access to held-out data and train-only signals. Check glyphs, cropping, shared symbols and arrowheads. Confirm examples are labelled as illustrative. Deliver source, render and a caption stating the conclusion, reading order and meaning of unusual marks. For critique requests, give specific changes tied to panels instead.
+
+## Start from a tested layout
+
+- For receding-horizon control, edit [the time grid](assets/horizon.svg). Set the current time first. Place observations at or before it. Start each action at its execution index. Label the replan point and distinguish environment steps from solver iterations. Replace all example horizons from the manuscript.
+- For an intervention or ablation, edit [the matched comparison](assets/comparison.svg). Share a node only if both variants actually share its parameters and inputs. Place the branch at the earliest true difference. Where separate runs use independently trained controllers, duplicate and align the controllers instead.
+- For a screening or audit protocol, adapt [the decision graph](assets/audit.dot). An independent audit may enter the test after candidate selection. If the manuscript reuses audit data, show the reuse and remove any unsupported independence claim.
+
+Before delivery use [the print proof procedure](references/print-proof.md). Keep axis and operation labels editable in the source. Supply a prose caption that also makes sense to a reader who cannot see hue.

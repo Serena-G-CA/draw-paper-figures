@@ -18,3 +18,17 @@ dot -Tpdf assets/audit.dot -o audit.pdf
 ```
 
 [案例索引](references/atlas.md) 收录 11 篇论文的 16 张图。示例图和绘图说明采用 MIT 许可；论文原图请访问原文。
+
+## 可编辑模板
+
+| 想解释的问题 | 入口 | 改图时先确认 |
+|---|---|---|
+| 观测了多久，计划了多久，实际执行了多久？ | [机器人时序 SVG](assets/horizon.svg) | 当前时刻和下一次重规划时刻 |
+| 加入安全过滤器后，策略的哪一步变化？ | [方法对照 SVG](assets/comparison.svg) | 两个分支是否真的共用同一控制器 |
+| 候选规则能否通过独立审计？ | [审计流程 DOT](assets/audit.dot) | 审计数据第一次进入流程的位置 |
+
+![机器人重规划时序](assets/horizon.svg)
+
+![共享控制器的方法对照](assets/comparison.svg)
+
+两张 SVG 模板均为 240 pt 宽，可在 Inkscape 中直接编辑文字、方框和箭头。模板中的时间范围是说明性设定。投稿前参见[印刷尺寸校样步骤](references/print-proof.md)。
