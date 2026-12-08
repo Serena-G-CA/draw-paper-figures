@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "draw-paper-figures"
+version = "0.2.0"
+description = "Evidence-aware scientific figure specifications and vector rendering"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Yifan Guo"}]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Serena-G-CA/draw-paper-figures"
+
+[project.scripts]
+paperfig = "paperfig.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["paperfig*"]

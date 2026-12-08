@@ -45,3 +45,7 @@ dot -Tpdf assets/audit.dot -o audit.pdf
 
 
 [English documentation](README.md)
+
+## 科研图形编译器
+
+在仓库根目录运行 `python -m paperfig validate examples/independent-audit.json` 检查图形规范；安装 Graphviz 后运行 `python -m paperfig render examples/independent-audit.json --out build/audit` 导出可编辑 DOT、SVG、矢量 PDF、图注和检查报告。支持信息边界与禁止路径检查，不替代人工论文核对。参见 [规范文档](docs/compiler.md)。

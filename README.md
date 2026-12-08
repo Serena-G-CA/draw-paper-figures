@@ -21,6 +21,20 @@ Try this request:
 
 > Use draw-paper-figures to create a single-column Figure 1. Development data selects a candidate rule; independent audit data is used only to test the frozen rule. Accept if the test passes; otherwise withhold. Return editable source, vector PDF, caption and evidence-to-arrow checklist.
 
+## Scientific Figure Compiler
+
+The repository now includes a lightweight Python CLI that validates an explicit figure specification, compiles deterministic DOT, and exports editable SVG and PDF with a machine-readable audit report. No API key or Python runtime dependencies are required; rendering requires Graphviz.
+
+```bash
+python -m pip install -e .
+paperfig validate examples/independent-audit.json
+paperfig render examples/independent-audit.json --out build/audit
+```
+
+The output bundle includes `spec.json`, `figure.dot`, `figure.svg`, `figure.pdf`, `caption.txt` and `audit.json`. The validator rejects unknown endpoints, missing evidence, invalid phase direction and forbidden transitive information paths. It estimates effective text size at the intended insertion width and flags small labels. Graphviz provides automatic layout; manuscript accuracy and visual proofreading still require human review.
+
+[Specification and CLI reference](docs/compiler.md) · [Examples](examples/) · [Compiler tests](tests/)
+
 ## Gallery
 
 All templates below are original schematic examples, not empirical results or reproductions of published artwork.
@@ -56,6 +70,7 @@ Requirements: Python 3.9+, Graphviz, Inkscape and Poppler. On macOS the command-
 ```bash
 python3 scripts/check_templates.py
 python3 scripts/check_benchmark.py
+python3 -m unittest discover -s tests -v
 dot -Tpdf assets/audit.dot -o audit.pdf
 inkscape assets/train-inference.svg --export-type=pdf --export-filename=train-inference.pdf
 ```

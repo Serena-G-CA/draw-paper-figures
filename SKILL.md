@@ -39,3 +39,7 @@ For training/inference separation, dual encoders, residual blocks or expanded mo
 Deliver: editable source; vector PDF or SVG; caption; and a brief evidence/quality checklist. If rendering or visual inspection was unavailable, say so explicitly. Do not imply a successful check merely because code was generated.
 
 For evaluation rather than production, use the [starter tasks](benchmark/README.md) and report actual results only.
+
+## Executable compiler
+
+For graph-shaped figures, author a JSON specification using [the v1 contract](docs/compiler.md) and [example](examples/independent-audit.json). Run `python -m paperfig validate SPEC.json`, then `python -m paperfig render SPEC.json --out NEW_DIRECTORY`. Use manuscript locations as evidence pointers and declare forbidden paths for sensitive information boundaries. Inspect the generated audit.json and rendered SVG/PDF. If the compiler reports a forbidden path, fix the scientific specification rather than weakening the constraint merely to obtain a render. For complex time grids and insets, use the hand-authored templates instead. Do not report validation or rendering success unless the commands actually ran.

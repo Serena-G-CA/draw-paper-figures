@@ -1,0 +1,158 @@
+"""Strict specification validation and deterministic DOT compilation."""
+import json
+import math
+import re
+from collections import deque
+
+ID = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,63}$")
+ROLES = {"input", "process", "contribution", "decision", "output", "store"}
+KINDS = {"data", "control", "parameter", "feedback"}
+ROOT = {"version", "title", "caption", "width_pt", "direction", "phases", "nodes", "edges", "forbidden_paths", "notes"}
+
+class SpecError(ValueError):
+    """A specification violates the input contract."""
+
+def need(ok, message):
+    if not ok:
+        raise SpecError(message)
+
+def obj(value, required, optional, where):
+    need(isinstance(value, dict), f"{where}: expected object")
+    need(required <= value.keys(), f"{where}: missing {sorted(required - value.keys())}")
+    need(value.keys() <= required | optional, f"{where}: unknown keys {sorted(value.keys() - required - optional)}")
+
+def string(value, where, limit=1000):
+    need(isinstance(value, str) and 0 < len(value.strip()) <= limit and len(value) <= limit, f"{where}: expected nonempty string (max {limit})")
+    need(not any(ord(c) < 32 or ord(c) == 127 for c in value), f"{where}: control characters prohibited")
+
+def ident(value, where):
+    need(isinstance(value, str) and ID.fullmatch(value) is not None, f"{where}: invalid identifier")
+
+def array(value, where, maximum, minimum=0):
+    need(isinstance(value, list) and minimum <= len(value) <= maximum, f"{where}: expected array of {minimum}..{maximum} items")
+
+def enum(value, values, where):
+    need(isinstance(value, str) and value in values, f"{where}: unexpected value")
+
+def read_spec(path):
+    def unique(pairs):
+        result = {}
+        for k, v in pairs:
+            need(k not in result, f"duplicate JSON key: {k}")
+            result[k] = v
+        return result
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read(1_000_001)
+    need(len(text) <= 1_000_000, "specification exceeds 1 MB")
+    try:
+        return json.loads(text, object_pairs_hook=unique)
+    except (json.JSONDecodeError, RecursionError) as exc:
+        raise SpecError(f"invalid JSON: {exc}") from exc
+
+def find_path(adjacency, source, target):
+    queue = deque([(source, [source])])
+    seen = {source}
+    while queue:
+        node, path = queue.popleft()
+        for other in adjacency[node]:
+            if other == target:
+                return path + [other]
+            if other not in seen:
+                seen.add(other)
+                queue.append((other, path + [other]))
+    return None
+
+def validate(spec):
+    obj(spec, ROOT - {"notes"}, {"notes"}, "spec")
+    need(type(spec["version"]) is int and spec["version"] == 1, "version must be 1")
+    string(spec["title"], "title", 160)
+    string(spec["caption"], "caption", 2000)
+    width = spec["width_pt"]
+    need(type(width) in (int, float) and 72 <= width <= 1200, "width_pt must be 72..1200")
+    enum(spec["direction"], {"LR", "TB"}, "direction")
+    array(spec["phases"], "phases", 12, 1)
+    for p in spec["phases"]:
+        ident(p, "phase")
+    need(len(set(spec["phases"])) == len(spec["phases"]), "duplicate phase")
+    phases = {p: i for i, p in enumerate(spec["phases"])}
+    array(spec["nodes"], "nodes", 100, 1)
+    array(spec["edges"], "edges", 300)
+    array(spec["forbidden_paths"], "forbidden_paths", 300)
+    array(spec.get("notes", []), "notes", 100)
+    for note in spec.get("notes", []):
+        string(note, "note")
+    nodes = {}
+    for n in spec["nodes"]:
+        obj(n, {"id", "label", "role", "phase", "evidence"}, set(), "node")
+        ident(n["id"], "node id")
+        need(n["id"] not in nodes, f"duplicate node: {n['id']}")
+        string(n["label"], "node label", 120)
+        enum(n["role"], ROLES, "node role")
+        enum(n["phase"], phases, "node phase")
+        string(n["evidence"], "node evidence")
+        nodes[n["id"]] = n
+    adjacency = {n: [] for n in nodes}
+    seen = set()
+    for e in spec["edges"]:
+        obj(e, {"source", "target", "label", "kind", "evidence"}, set(), "edge")
+        for end in ("source", "target"):
+            ident(e[end], f"edge {end}")
+            need(e[end] in nodes, f"unknown endpoint: {e[end]}")
+        string(e["label"], "edge label", 120)
+        string(e["evidence"], "edge evidence")
+        enum(e["kind"], KINDS, "edge kind")
+        a, b = e["source"], e["target"]
+        need(a != b or e["kind"] == "feedback", "self-loop must be feedback")
+        key = (a, b, e["kind"], e["label"])
+        need(key not in seen, f"duplicate edge: {a} -> {b}")
+        seen.add(key)
+        need(phases[nodes[a]["phase"]] <= phases[nodes[b]["phase"]] or e["kind"] == "feedback", f"backward phase edge: {a} -> {b}; use feedback only for a documented recurrence")
+        adjacency[a].append(b)
+    for constraint in spec["forbidden_paths"]:
+        obj(constraint, {"source", "target", "reason"}, set(), "forbidden path")
+        a, b = constraint["source"], constraint["target"]
+        ident(a, "forbidden source")
+        ident(b, "forbidden target")
+        need(a in nodes and b in nodes, "unknown forbidden path endpoint")
+        string(constraint["reason"], "forbidden path reason")
+        path = find_path(adjacency, a, b)
+        need(path is None, f"forbidden path {' -> '.join(path or [])}: {constraint['reason']}")
+    return {"status": "valid", "nodes": len(nodes), "edges": len(spec["edges"]), "forbidden_paths": len(spec["forbidden_paths"]), "limitations": ["Evidence pointers are author-supplied, not verified against manuscript text.", "Reachability is conservative and includes feedback and control edges.", "Validation does not establish scientific truth or visual quality."]}
+
+def quote(text):
+    # Force literal strings; prevent Graphviz escape expansion.
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+def compile_dot(spec):
+    validate(spec)
+    q = quote
+    out = ["digraph paperfig {",
+           f"  graph [rankdir={spec['direction']}, bgcolor=\"white\", pad=0.10, nodesep=0.30, ranksep=0.44, fontname=\"Liberation Serif\", fontsize=10];",
+           '  node [shape=box, style="rounded,filled", color="#727872", fillcolor="#f5f4ef", fontcolor="#25312e", fontname="Liberation Serif", fontsize=10, margin="0.12,0.07"];',
+           '  edge [color="#5e6764", fontcolor="#25312e", fontname="Liberation Serif", fontsize=9, arrowsize=0.65];']
+    for i, phase in enumerate(spec["phases"]):
+        out.extend([f"  subgraph cluster_{i} {{", f"    label={q(phase.replace('_', ' '))};", '    color="#c1c7c1"; style="rounded";'])
+        for n in spec["nodes"]:
+            if n["phase"] != phase:
+                continue
+            attrs = [f"label={q(n['label'])}"]
+            if n["role"] == "contribution":
+                attrs += ['fillcolor="#e1ece6"', 'color="#477766"', 'penwidth=1.4']
+            elif n["role"] == "decision":
+                attrs += ["shape=diamond", 'style="filled"']
+            elif n["role"] == "store":
+                attrs += ["shape=cylinder", 'style="filled"']
+            elif n["role"] == "output":
+                attrs += ['peripheries=2']
+            out.append(f"    {q(n['id'])} [{', '.join(attrs)}];")
+        out.append("  }")
+    for e in spec["edges"]:
+        attrs = [f"label={q(e['label'])}"]
+        if e["kind"] == "control":
+            attrs.append("style=dashed")
+        elif e["kind"] == "parameter":
+            attrs.append("style=dotted")
+        elif e["kind"] == "feedback":
+            attrs += ["style=dashed", "constraint=false"]
+        out.append(f"  {q(e['source'])} -> {q(e['target'])} [{', '.join(attrs)}];")
+    return "\n".join(out + ["}", ""])

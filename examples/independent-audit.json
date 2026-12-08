@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "title": "Independent candidate audit",
+  "caption": "A candidate is frozen using development data. An independent audit evaluates the fixed candidate, accepting it on a pass and withholding it otherwise. This is a synthetic schematic.",
+  "width_pt": 240,
+  "direction": "TB",
+  "phases": [
+    "development",
+    "audit",
+    "decision"
+  ],
+  "nodes": [
+    {
+      "id": "dev",
+      "label": "Development data",
+      "role": "input",
+      "phase": "development",
+      "evidence": "Synthetic protocol, sentence 1"
+    },
+    {
+      "id": "candidate",
+      "label": "Frozen candidate",
+      "role": "contribution",
+      "phase": "development",
+      "evidence": "Synthetic protocol, sentence 1"
+    },
+    {
+      "id": "audit",
+      "label": "Independent audit",
+      "role": "input",
+      "phase": "audit",
+      "evidence": "Synthetic protocol, sentence 2"
+    },
+    {
+      "id": "test",
+      "label": "Risk test",
+      "role": "decision",
+      "phase": "audit",
+      "evidence": "Synthetic protocol, sentence 2"
+    },
+    {
+      "id": "accept",
+      "label": "Accept",
+      "role": "output",
+      "phase": "decision",
+      "evidence": "Synthetic protocol, sentence 2"
+    },
+    {
+      "id": "withhold",
+      "label": "Withhold",
+      "role": "output",
+      "phase": "decision",
+      "evidence": "Synthetic protocol, sentence 2"
+    }
+  ],
+  "edges": [
+    {
+      "source": "dev",
+      "target": "candidate",
+      "label": "select / freeze",
+      "kind": "data",
+      "evidence": "Sentence 1"
+    },
+    {
+      "source": "candidate",
+      "target": "test",
+      "label": "fixed rule",
+      "kind": "parameter",
+      "evidence": "Sentence 2"
+    },
+    {
+      "source": "audit",
+      "target": "test",
+      "label": "audit data",
+      "kind": "data",
+      "evidence": "Sentence 2"
+    },
+    {
+      "source": "test",
+      "target": "accept",
+      "label": "pass",
+      "kind": "control",
+      "evidence": "Sentence 2"
+    },
+    {
+      "source": "test",
+      "target": "withhold",
+      "label": "fail",
+      "kind": "control",
+      "evidence": "Sentence 2"
+    }
+  ],
+  "forbidden_paths": [
+    {
+      "source": "audit",
+      "target": "candidate",
+      "reason": "Audit data may not influence candidate selection"
+    }
+  ],
+  "notes": [
+    "Synthetic example, not an empirical finding."
+  ]
+}

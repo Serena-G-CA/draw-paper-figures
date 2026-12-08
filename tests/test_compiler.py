@@ -1,0 +1,96 @@
+import copy
+import json
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from xml.etree import ElementTree as ET
+
+from paperfig.core import SpecError, compile_dot, read_spec, validate
+from paperfig.cli import main, render
+
+ROOT = Path(__file__).resolve().parents[1]
+
+class CompilerTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = read_spec(ROOT / "examples/independent-audit.json")
+
+    def test_examples(self):
+        for path in sorted((ROOT / "examples").glob("*.json")):
+            with self.subTest(path=path):
+                self.assertEqual(validate(read_spec(path))["status"], "valid")
+
+    def test_deterministic(self):
+        self.assertEqual(compile_dot(self.spec), compile_dot(copy.deepcopy(self.spec)))
+
+    def test_unknown_endpoint(self):
+        self.spec["edges"][0]["target"] = "missing"
+        with self.assertRaisesRegex(SpecError, "unknown endpoint"):
+            validate(self.spec)
+
+    def test_backward_phase(self):
+        self.spec["edges"].append(dict(source="audit", target="candidate", label="leak", kind="data", evidence="negative test"))
+        with self.assertRaisesRegex(SpecError, "backward phase"):
+            validate(self.spec)
+
+    def test_transitive_leak_even_if_feedback(self):
+        self.spec["edges"].append(dict(source="test", target="candidate", label="update", kind="feedback", evidence="negative test"))
+        with self.assertRaisesRegex(SpecError, "audit -> test -> candidate"):
+            validate(self.spec)
+
+    def test_missing_evidence(self):
+        del self.spec["nodes"][0]["evidence"]
+        with self.assertRaisesRegex(SpecError, "missing"):
+            validate(self.spec)
+
+    def test_duplicate_node(self):
+        self.spec["nodes"].append(copy.deepcopy(self.spec["nodes"][0]))
+        with self.assertRaisesRegex(SpecError, "duplicate"):
+            validate(self.spec)
+
+    def test_invalid_width(self):
+        for value in (True, float("nan"), float("inf"), 20):
+            self.spec["width_pt"] = value
+            with self.assertRaises(SpecError):
+                validate(self.spec)
+
+    def test_bad_role_type(self):
+        self.spec["nodes"][0]["role"] = []
+        with self.assertRaises(SpecError):
+            validate(self.spec)
+
+    def test_dot_escaping(self):
+        self.spec["nodes"][0]["label"] = 'a"b\\N<test>'
+        self.assertIn(r'label="a\"b\\N<test>"', compile_dot(self.spec))
+
+    def test_duplicate_json_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.json"
+            path.write_text('{"version":1,"version":2}', encoding="utf-8")
+            with self.assertRaisesRegex(SpecError, "duplicate JSON key"):
+                read_spec(path)
+
+    def test_cli_invalid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "invalid.json"
+            path.write_text("{}", encoding="utf-8")
+            self.assertEqual(main(["validate", str(path)]), 2)
+
+    @unittest.skipUnless(shutil.which("dot"), "Graphviz unavailable")
+    def test_render_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "result"
+            report = render(self.spec, out)
+            self.assertEqual(set(p.name for p in out.iterdir()), {"figure.dot", "figure.svg", "figure.pdf", "caption.txt", "spec.json", "audit.json"})
+            self.assertTrue((out / "figure.pdf").read_bytes().startswith(b"%PDF"))
+            root = ET.parse(out / "figure.svg").getroot()
+            texts = [t.text for t in root.iter() if t.tag.endswith("}text")]
+            self.assertIn("Frozen candidate", texts)
+            self.assertGreater(report["estimated_minimum_text_pt"], 0)
+            self.assertTrue(report["manual_review_required"])
+            self.assertEqual(json.loads((out / "audit.json").read_text()), report)
+            with self.assertRaisesRegex(SpecError, "already exists"):
+                render(self.spec, out)
+
+if __name__ == "__main__":
+    unittest.main()
