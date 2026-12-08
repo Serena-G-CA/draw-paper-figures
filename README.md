@@ -32,3 +32,13 @@ dot -Tpdf assets/audit.dot -o audit.pdf
 ![共享控制器的方法对照](assets/comparison.svg)
 
 两张 SVG 模板均为 240 pt 宽，可在 Inkscape 中直接编辑文字、方框和箭头。模板中的时间范围是说明性设定。投稿前参见[印刷尺寸校样步骤](references/print-proof.md)。
+
+### 通信时延与消息陈旧度
+
+![异步消息在过滤时刻的信息边界](assets/message-age.svg)
+
+[可编辑 SVG](assets/message-age.svg) 中，邻居在第 2 拍采样并发送，本机在第 4 拍收到，在第 5 拍使用。传输耗时 2 拍，使用时消息年龄为 3 拍。下半图明确过滤器读取的是第 2 拍的邻居状态。这里假设两端共享时钟，所有数字仅用于说明。若算法外推邻居状态，应增加显式预测节点。
+
+### 验证模板
+
+在仓库根目录运行 `python3 scripts/check_templates.py`。需要 Python 3.9+、Graphviz、Inkscape 和 Poppler 命令行工具。检查会重新导出四张图，核对关键标签，并比较三个原生 SVG 与导出 PDF 的页面尺寸。文字遮挡、箭头含义和论文事实仍需逐图复核。

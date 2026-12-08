@@ -19,3 +19,7 @@ description: Design, redraw, or critique editable paper figures from a manuscrip
 - For a screening or audit protocol, adapt [the decision graph](assets/audit.dot). An independent audit may enter the test after candidate selection. If the manuscript reuses audit data, show the reuse and remove any unsupported independence claim.
 
 Before delivery use [the print proof procedure](references/print-proof.md). Keep axis and operation labels editable in the source. Supply a prose caption that also makes sense to a reader who cannot see hue.
+
+For asynchronous sensing or communication, use [the event-time template](assets/message-age.svg). Record sampling, send, receipt and use as separate events. Identify the clock and units before subtracting timestamps. In the example sampling and sending coincide; separate them if the manuscript includes queueing before transmission. Connect the filter only to data available at its decision event. Show a predicted current state as a separate transformation if the method computes one.
+
+When editing the shipped examples, run `python3 scripts/check_templates.py` from the skill root. Update expected labels when changing the meaning of an example, then inspect the rendered page for collisions.
