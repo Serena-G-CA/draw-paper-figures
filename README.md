@@ -107,3 +107,7 @@ paperfig atlas "forecasting time grid" --limit 5
 ```
 
 Opt-in layout search compares six candidates while retaining the scientific specification. All scores and failures are recorded in audit.json. The installed package includes a structured index of the existing 24 paper cases. See [the audit policy](docs/publication-quality.md#multi-candidate-layout-v04). These checks are conservative estimates and not measured gains in aesthetic quality.
+
+## PaperFig Studio (0.5 preview)
+
+From manuscript text/PDF/DOCX/LaTeX to an evidence-anchored editable figure: launch `paperfig studio`, try the synthetic demo, choose the venue and insertion size, import a v1 spec or explicitly authorize a configured model, refine nodes and arrows in points, and export vector SVG/PDF and high-resolution PNG with an audit. See [Studio documentation](docs/studio.md). Nature AI planning is disabled pending author-policy review. Model planning requires separately configured credentials; manual mode and demo are local and free. PDF/PNG require Inkscape. This is an author-supervised preview, not a venue-compliance certification.

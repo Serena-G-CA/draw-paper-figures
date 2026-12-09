@@ -65,3 +65,7 @@ dot -Tpdf assets/audit.dot -o audit.pdf
 `paperfig render examples/independent-audit.json --out build/auto --layout auto --palette audit` 比较六种布局候选，保留原始科学语义，记录所有候选评分和失败原因。默认仍使用固定方向。
 
 `paperfig atlas "forecasting time grid" --limit 5` 检索已有24篇论文案例的结构化记录，包含原文链接、图号、迁移原则和误导风险。未增加未核验的论文或实测效果。
+
+## PaperFig Studio v0.5 预览版
+
+运行 `paperfig studio` 打开本地编辑器。导入 PDF、DOCX、Markdown、LaTeX 或文本，选择目标会议/期刊和实际插入宽度。可通过配置的模型自动生成带原文证据的 JSON 图稿，也可直接导入人工/Agent 图稿。支持拖拽节点、0.1 pt 数值编辑、配色、箭头端口与折点、标签位置、图注和证据，导出 SVG、PDF、PNG 及审计包。Nature 图像生成式 AI 政策有明确限制，本配置禁用 AI 自动规划。论文文本仅在明确授权模型调用后才发送，导出的 project.json 包含原文，请勿未经授权分享。[详细安装与使用](docs/studio.md)。

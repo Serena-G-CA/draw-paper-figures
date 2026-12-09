@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- v0.5.0 preview: local Studio, manuscript import, optional consented evidence-grounded model planning, editable point-coordinate project, node/edge inspector, SVG/PDF/PNG bundles, publication and evidence audits, CLI draft/export.
 - v0.4.0: six-candidate optional layout search, deterministic quality ranking, auditable selection, packaged searchable 24-case atlas, tighter Nature minimum validation, and font inventory details.
 - v0.3.0: publication profiles, nine executable generic-role palettes, SVG lint CLI, approximate Graphviz label geometry audit and PDF font inventory; publication source notes and regression tests.
 - Times New Roman-first typography for original diagrams and compiler; source font/size lint, regression tests and audit integration.
