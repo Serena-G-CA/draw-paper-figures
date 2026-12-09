@@ -1,0 +1,33 @@
+# Publication-aware design and audit
+
+Last source review: 2026-12-08. These are profiles for scientific diagrams, not a guarantee of acceptance or complete venue compliance.
+
+| Profile | Font | Standard label size at insertion | Source and scope |
+|---|---|---|---|
+| default | Times New Roman | >=8 pt | Project style recommendation |
+| ml | Times New Roman | >=8 pt by default; set --min-pt to actual caption size | [ICML accessibility guidance](https://icml.cc/Conferences/2021/AccessiblePapersAndTalks), [NeurIPS author guidance](https://neurips.cc/Conferences/2021/PaperInformation/Author-Guidelines); historical guidance, verify current call |
+| nature | Arial | 5–7 pt for ordinary labels | [Nature figure specifications](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/), [final submission](https://www.nature.com/nature/for-authors/final-submission); panel letters have separate rules |
+| ieee | Times New Roman | >=8 pt project default | [IEEE graphics guide](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-graphics-for-your-article/), [file formatting](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-graphics-for-your-article/file-formatting/); verify specific journal |
+
+Nature single and double column widths are 89 and 183 mm (about 252 and 519 pt). Set width_pt from the actual target manuscript; the profile never silently changes it. The renderer reports size violations instead of shrinking text or claiming compliance. Nature's sans-serif profile is an explicit exception to the default Times New Roman contract. ICML, ICLR, NeurIPS, KDD and IEEE publication templates vary; the ml and ieee profiles are advisory, not a certification.
+
+## Commands
+
+```bash
+paperfig render examples/independent-audit.json --out build/audit-ml --profile ml --palette audit
+paperfig render examples/independent-audit.json --out build/audit-nature --profile nature --palette architecture
+paperfig lint assets/horizon.svg --profile default --width-pt 240
+```
+
+Nine palette choices: classic, architecture, audit, control, multimodal, agent, theory, teaser and monochrome. These map explicit generic node roles, not hidden inferred semantics. Fine-grained semantic roles in the visual atlas are still manual. Always retain labels and shape differences; never rely on hue alone.
+
+The audit reports declared typography, approximate text bounding-box overlaps and possible clipping using Graphviz JSON metrics, and actual PDF font inventory via Poppler when available. Geometry is approximate, not a glyph-level proof; unsupported/missing tools are explicitly reported. It does not test arrow crossings, non-text collisions, color-vision simulation, or source-manuscript truth. An SVG lint exit of zero means no detected source typography error, not publication approval. Inspect all warnings and the rendered figure at actual insertion size. In Nature mode, standard label checks do not apply to separately styled panel letters; handle those manually.
+
+## Design checklist
+
+1. One clear scientific question per figure; choose topology before color.
+2. Align shared branches, preserve true input/output ports and label merge operators.
+3. Use whitespace rather than heavy boxes; emphasize the actual contribution, not arbitrary modules.
+4. Use editable vector art, accessible colors and redundant encodings; inspect grayscale.
+5. Keep graph evidence pointers and forbidden information paths; verify those pointers against the actual manuscript.
+6. Inspect caption, panel letters, line weights, final glyphs, geometry and actual font embedding before submission.

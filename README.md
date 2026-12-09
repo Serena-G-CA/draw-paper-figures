@@ -94,3 +94,7 @@ The [starter benchmark](benchmark/README.md) defines synthetic tasks with expect
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CITATION.cff](CITATION.cff). Created by Yifan Guo (Serena Guo). Original code, templates and guidance are MIT-licensed; linked papers retain their own rights.
 
 Original figures request Times New Roman first; see [typography contract](references/style-system.md#mandatory-typography-contract). Verify actual embedded fonts separately.
+
+## Publication-aware rendering (0.3.0)
+
+Select a publication profile and semantic palette independently; Times New Roman remains the default. Nature's standard-label profile explicitly uses Arial and a 5–7 pt range. The ML/IEEE profiles use advisory defaults. The render audit includes estimated Graphviz label overlap/clipping and a Poppler font inventory if available. Run `paperfig lint assets/horizon.svg --width-pt 240` for source typography checks. See [publication quality and limitations](docs/publication-quality.md). No profile certifies venue compliance.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- v0.3.0: publication profiles, nine executable generic-role palettes, SVG lint CLI, approximate Graphviz label geometry audit and PDF font inventory; publication source notes and regression tests.
 - Times New Roman-first typography for original diagrams and compiler; source font/size lint, regression tests and audit integration.
 - Four caption-verified cases; atlas now 24 papers / 30 figure references, with domain × topology cross-index.
 - Seven original contrast-checked color families, seven paper profiles, twelve diagram topologies; categorized atlas (20 papers / 26 figure references); refreshed shipped diagrams and compiler colors.

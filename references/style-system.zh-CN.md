@@ -46,3 +46,5 @@
 ## 强制字体契约
 
 原创图统一请求 Times New Roman，后备 Times、Liberation Serif、serif；CI 不能证明实际嵌入了 TNR。投稿前安装合法字体并使用 `pdffonts figure.pdf` 核对字体及嵌入。默认有效字号下限 8 pt，建议 8–10 pt，非会议统一标准。`python scripts/check_typography.py assets/horizon.svg --width-pt 240` 检查声明字体和有效字号，复杂变换与 CSS 需人工复核。
+
+默认 Times New Roman 规范可被明确选择的投稿配置覆盖。例如 Nature 标准标签采用无衬线字体与 5–7 pt；ML/IEEE 配置中的 8 pt 为项目建议，非会议统一硬性标准。参见[投稿配置与检测边界](../docs/publication-quality.md)。
