@@ -17,6 +17,7 @@ from .publication import node_colors
 from .layout import select_layout
 from .manuscript import brief, evidence_report, normalize_source
 from .quality import pdf_fonts
+from .routing import detour, route_hits, crossing_pairs
 from .typography import check_svg
 
 NS="http://www.w3.org/2000/svg"
@@ -199,6 +200,9 @@ def svg_and_geometry(project):
     eg=tag(root,"g",{"id":"edges"})
     for i,(e,s) in enumerate(zip(spec["edges"],layout["edges"])):
         ps=route(nodes[e["source"]],nodes[e["target"]],s,e["source"]==e["target"])
+        if not s["bends"] and e["source"]!=e["target"]:
+            obstacles=[n for nid,n in nodes.items() if nid not in (e["source"],e["target"])]
+            ps=detour(ps,nodes[e["source"]],nodes[e["target"]],obstacles,W,H)
         routes.append(ps)
         group=tag(eg,"g",{"id":"edge_%d"%i,"data-edge":i})
         m=tag(defs,"marker",{"id":"arrow_%d"%i,"viewBox":"0 0 10 10","refX":9,"refY":5,"markerWidth":6,"markerHeight":6,"orient":"auto-start-reverse","markerUnits":"strokeWidth"})
@@ -233,22 +237,16 @@ def svg_and_geometry(project):
     for a,b in combinations(phase_boxes,2):
         if min(a[1]+a[3],b[1]+b[3])-max(a[1],b[1])>.5 and min(a[2]+a[4],b[2]+b[4])-max(a[2],b[2])>.5:
             problems.append("Phase boundaries overlap: "+a[0]+" / "+b[0])
-    # Liang–Barsky segment/rectangle intersection, with a small interior inset.
-    def hits(a,b,n):
-        x,y,w,h=(n[k] for k in ("x","y","w","h"));eps=.5
-        dx,dy=b[0]-a[0],b[1]-a[1];t0,t1=0.,1.
-        for p,q in ((-dx,a[0]-x-eps),(dx,x+w-eps-a[0]),(-dy,a[1]-y-eps),(dy,y+h-eps-a[1])):
-            if abs(p)<1e-9:
-                if q<0:return False
-            elif p<0:t0=max(t0,q/p)
-            else:t1=min(t1,q/p)
-            if t0>t1:return False
-        return t1-t0>1e-6
     for i,(e,ps) in enumerate(zip(spec["edges"],routes)):
         for nid,n in nodes.items():
-            if nid not in (e["source"],e["target"]) and any(hits(a,b,n) for a,b in zip(ps,ps[1:])):
+            if nid not in (e["source"],e["target"]) and route_hits(ps,n):
                 problems.append("Edge %d crosses node %s"%(i,nid))
-    return ET.tostring(root,encoding="unicode"),{"warnings":problems,"labels":label_ids,"routes":routes,"manual_review_required":True}
+    crossings=crossing_pairs(routes)
+    for i,j in crossings["pairs"]:
+        problems.append("Possible transverse edge crossing: %d / %d"%(i,j))
+    if crossings["status"]!="estimated":
+        problems.append("Edge crossing audit partial; inspect remaining pairs manually")
+    return ET.tostring(root,encoding="unicode"),{"warnings":problems,"labels":label_ids,"routes":routes,"edge_crossings":crossings,"manual_review_required":True}
 
 def measured_labels(path, label_ids, width, height):
     exe=shutil.which("inkscape")
@@ -274,7 +272,7 @@ def inspect(project, path, geometry):
     d=check_project(project);p=d["publication"]
     result={"semantic":validate(project["spec"]),"evidence":evidence_report(project["spec"],project.get("source","")),
             "venue":d,"generation":project.get("generation",{"method":"unknown"}),
-            "geometry":{"warnings":geometry["warnings"],"manual_review_required":True},
+            "geometry":{"warnings":geometry["warnings"],"edge_crossings":geometry.get("edge_crossings",{"status":"unavailable"}),"manual_review_required":True},
             "typography":check_svg(path,project["layout"]["width"],p["minimum_pt"],p["font"],p["maximum_pt"]),
             "measured_labels":measured_labels(path,geometry["labels"],project["layout"]["width"],project["layout"]["height"]),
             "limitations":["A quote match does not establish scientific entailment.","Verify arrow meaning, visual reading order, equations and publication/AI policy manually."]}

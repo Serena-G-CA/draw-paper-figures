@@ -25,8 +25,10 @@ def score_candidate(typography, geometry, height_pt, index):
     unknown = int(geometry.get("status") != "estimated")
     outside = len(geometry.get("possible_outside", []))
     overlaps = len(geometry.get("possible_overlaps", []))
+    crossings = geometry.get("edge_crossings", {})
     return (unknown, outside, overlaps, len(typography["errors"]),
-            len(typography["warnings"]), round(height_pt,3), index)
+            len(typography["warnings"]), int(crossings.get("status") != "estimated"),
+            len(crossings.get("pairs", [])), round(height_pt,3), index)
 
 def select_layout(spec, cfg, dot, work, mode):
     """Render candidates without changing labels, edges, roles or evidence.
@@ -53,7 +55,7 @@ def select_layout(spec, cfg, dot, work, mode):
             score = score_candidate(typ,geom,height,i)
             item.update(status="evaluated", score=list(score), insertion_height_pt=round(height,2),
                         minimum_effective_pt=typ["minimum_effective_pt"], geometry_status=geom["status"],
-                        typography_errors=typ["errors"])
+                        typography_errors=typ["errors"], edge_crossings=geom.get("edge_crossings", {"status":"unavailable"}))
             if best is None or score < best[0]:
                 best = (score,source,svg,typ,geom,i)
         except (OSError,ValueError,KeyError,ET.ParseError,subprocess.SubprocessError) as exc:
@@ -67,5 +69,5 @@ def select_layout(spec, cfg, dot, work, mode):
     for path in work.glob("candidate-*"):
         path.unlink()
     return {"mode":mode,"selected_index":index,"selected":records[index],"candidates":records,
-            "policy":"unknown geometry, possible outside, possible overlap, typography errors, typography warnings, height, stable order",
+            "policy":"unknown geometry, possible outside, possible overlap, typography errors, typography warnings, crossing status, sampled transverse crossings, height, stable order",
             "manual_review_required":True},typ,geom

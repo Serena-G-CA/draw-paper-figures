@@ -69,3 +69,7 @@ dot -Tpdf assets/audit.dot -o audit.pdf
 ## PaperFig Studio v0.5 预览版
 
 运行 `paperfig studio` 打开本地编辑器。导入 PDF、DOCX、Markdown、LaTeX 或文本，选择目标会议/期刊和实际插入宽度。可通过配置的模型自动生成带原文证据的 JSON 图稿，也可直接导入人工/Agent 图稿。支持拖拽节点、0.1 pt 数值编辑、配色、箭头端口与折点、标签位置、图注和证据，导出 SVG、PDF、PNG 及审计包。Nature 图像生成式 AI 政策有明确限制，本配置禁用 AI 自动规划。论文文本仅在明确授权模型调用后才发送，导出的 project.json 包含原文，请勿未经授权分享。[详细安装与使用](docs/studio.md)。
+
+## 0.5.1 几何优化
+
+自动布局将估计的箭头交叉纳入候选排序；Studio 自动路径尝试绕开其他节点，保留人工设置的弯折点。审计报告交叉边对及不完整状态，仍需人工检查。

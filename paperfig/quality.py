@@ -3,6 +3,7 @@ from itertools import combinations
 import math
 import shutil
 import subprocess
+from .routing import graphviz_routes
 
 def graphviz_geometry(graph):
     """Approximate label boxes from xdot JSON. Not glyph-level collision detection."""
@@ -42,7 +43,7 @@ def graphviz_geometry(graph):
                 outside.append(a[4])
         return {"status":"estimated" if boxes and not warnings else "partial",
                 "labels":len(boxes),"possible_overlaps":overlaps,"possible_outside":outside,
-                "warnings":warnings,"manual_review_required":True}
+                "warnings":warnings,"edge_crossings":graphviz_routes(graph),"manual_review_required":True}
     except (KeyError, ValueError, TypeError, IndexError, AttributeError) as exc:
         return {"status":"unavailable","reason":str(exc),"manual_review_required":True}
 
