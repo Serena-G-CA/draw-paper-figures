@@ -41,3 +41,7 @@ The output ZIP must not already exist. Open project.json inside the ZIP in Studi
 ## Security and scope
 
 The application listens on 127.0.0.1 only and checks Host, same-origin POST and per-process session token. No arbitrary filesystem write path is exposed to the browser; exports are generated in temporary directories. This is a personal local tool, not a hardened multi-user web service. Do not expose the port publicly. No persistent server storage or cloud hosting is included.
+
+### Precision polish (0.5.3)
+
+Select a node and use Alignment reference / Align to reference to align left, right, top, bottom, either center axis, or match width/height. The edit enters undo history and does not change the scientific graph or manual bends. Fit width adjusts preview zoom only; Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z undo/redo outside text inputs. Automatically positioned edge labels rank local candidates by bounds, node overlap, prior label overlap and proximity to the path midpoint. Explicit label coordinates remain authoritative. New collision warnings use approximate boxes; measured Inkscape audit and human review remain necessary. The store role uses a cylindrical symbol in Studio.

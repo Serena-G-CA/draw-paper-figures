@@ -18,6 +18,7 @@ from .layout import select_layout
 from .manuscript import brief, evidence_report, normalize_source
 from .quality import pdf_fonts
 from .routing import detour, route_hits, crossing_pairs
+from .polish import choose_label, label_box, label_node_conflicts
 from .typography import check_svg
 
 NS="http://www.w3.org/2000/svg"
@@ -184,9 +185,11 @@ def svg_and_geometry(project):
     tag(root,"rect",{"width":W,"height":H,"fill":"#FFFFFF"})
     defs=tag(root,"defs")
     phases=tag(root,"g",{"id":"phases"})
-    problems=[];label_ids=[];routes=[];phase_boxes=[]
+    problems=[];label_ids=[];routes=[];phase_boxes=[];label_boxes={};occupied=[]
     def label(parent,id,x,y,text,size,fill,anchor="middle"):
         label_ids.append(id)
+        label_boxes[id]=label_box(text,x,y,size)
+        if id.startswith(("phase_label_","edge_label_")): occupied.append(label_boxes[id])
         return tag(parent,"text",{"id":id,"x":round(x,4),"y":round(y,4),"font-size":size,"fill":fill,"text-anchor":anchor},text)
     for i,phase in enumerate(spec["phases"]):
         group=[nodes[n["id"]] for n in spec["nodes"] if n["phase"]==phase]
@@ -205,13 +208,13 @@ def svg_and_geometry(project):
             ps=detour(ps,nodes[e["source"]],nodes[e["target"]],obstacles,W,H)
         routes.append(ps)
         group=tag(eg,"g",{"id":"edge_%d"%i,"data-edge":i})
-        m=tag(defs,"marker",{"id":"arrow_%d"%i,"viewBox":"0 0 10 10","refX":9,"refY":5,"markerWidth":6,"markerHeight":6,"orient":"auto-start-reverse","markerUnits":"strokeWidth"})
+        m=tag(defs,"marker",{"id":"arrow_%d"%i,"viewBox":"0 0 10 10","refX":10,"refY":5,"markerWidth":6,"markerHeight":6,"orient":"auto-start-reverse","markerUnits":"strokeWidth"})
         tag(m,"path",{"d":"M0 0 L10 5 L0 10 z","fill":s["stroke"]})
         attrs={"points":" ".join("%.4f,%.4f"%p for p in ps),"fill":"none","stroke":s["stroke"],"stroke-width":s["stroke_width"],"stroke-linejoin":"round","marker-end":"url(#arrow_%d)"%i}
         if e["kind"] in ("feedback","control"): attrs["stroke-dasharray"]="4 3"
         elif e["kind"]=="parameter": attrs["stroke-dasharray"]="1 2"
         tag(group,"polyline",attrs)
-        x,y=s["label_at"] or route_mid(ps)
+        x,y=s["label_at"] or choose_label(e["label"],s["font"],ps,list(nodes.values()),occupied,W,H)
         t=label(group,"edge_label_%d"%i,x,y,e["label"],s["font"],s["text"])
         t.set("paint-order","stroke");t.set("stroke","#FFFFFF");t.set("stroke-width","2");t.set("stroke-linejoin","round")
         if any(not (0<=x<=W and 0<=y<=H) for x,y in ps): problems.append("Edge outside canvas: "+str(i))
@@ -223,6 +226,10 @@ def svg_and_geometry(project):
         shape={"fill":p["fill"],"stroke":p["stroke"],"stroke-width":p["stroke_width"]}
         if n["role"]=="decision":
             tag(g,"polygon",dict(shape,points=" ".join("%.4f,%.4f"%v for v in [(x+w/2,y),(x+w,y+h/2),(x+w/2,y+h),(x,y+h/2)])))
+        elif n["role"]=="store":
+            cap=min(5,h/5)
+            tag(g,"path",dict(shape,d="M %s %s A %s %s 0 0 1 %s %s L %s %s A %s %s 0 0 1 %s %s Z"%(x,y+cap,w/2,cap,x+w,y+cap,x+w,y+h-cap,w/2,cap,x,y+h-cap)))
+            tag(g,"ellipse",dict(shape,cx=x+w/2,cy=y+cap,rx=w/2,ry=cap))
         else:
             tag(g,"rect",dict(shape,x=x,y=y,width=w,height=h,rx=3))
             if n["role"]=="output" and min(w,h)>8: tag(g,"rect",{"x":x+2,"y":y+2,"width":w-4,"height":h-4,"rx":2,"fill":"none","stroke":p["stroke"],"stroke-width":.5})
@@ -241,6 +248,8 @@ def svg_and_geometry(project):
         for nid,n in nodes.items():
             if nid not in (e["source"],e["target"]) and route_hits(ps,n):
                 problems.append("Edge %d crosses node %s"%(i,nid))
+    for lid,nid in label_node_conflicts(label_boxes,nodes,{}):
+        problems.append("Possible label / node collision: "+lid+" / "+nid)
     crossings=crossing_pairs(routes)
     for i,j in crossings["pairs"]:
         problems.append("Possible transverse edge crossing: %d / %d"%(i,j))

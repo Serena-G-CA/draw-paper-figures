@@ -47,6 +47,7 @@ async function render(){
 }
 function sizeSvg(){const svg=$("canvas").querySelector("svg");if(svg&&project)svg.style.width=(project.layout.width*4/3*Number($("zoom").value)/100)+"px";}
 $("zoom").oninput=sizeSvg;
+$("fitZoom").onclick=()=>{if(!project)return;const z=Math.floor(100*Math.max(1,$("canvas").clientWidth-42)/(project.layout.width*4/3));$("zoom").value=Math.max(10,Math.min(400,z));sizeSvg();};
 function highlight(){document.querySelectorAll("#canvas .selected").forEach(e=>e.classList.remove("selected"));if(!selected)return;const elements=$("canvas").querySelectorAll(selected.startsWith("n:")?"[data-node]":"[data-edge]");for(const e of elements){if((e.dataset.node||e.dataset.edge)===selected.slice(2))e.classList.add("selected");}}
 function select(v){place=null;selected=v;$("selection").value=v;inspector();highlight();}
 $("selection").onchange=()=>select($("selection").value);
@@ -90,6 +91,28 @@ function inspector(){
    if(!node){s.bends=JSON.parse(vals.bends);s.label_at=JSON.parse(vals.label_at);}
   });status("Element updated. Audit scientific meaning before export.");
  }));
+ if(node){
+  const peers=project.spec.nodes.filter(n=>n.id!==id);
+  if(peers.length){
+   const ref=field(p,"Alignment reference","reference",peers[0].id,"text",peers.map(n=>n.id));
+   const align=field(p,"Align / match","alignment","center X","text",["left","center X","right","top","center Y","bottom","width","height"]);
+   button("Align to reference",()=>task(async()=>{
+    const target=ref.value,mode=align.value;
+    await commit(q=>{
+     const n=q.layout.nodes[id],r=q.layout.nodes[target];
+     if(mode==="left")n.x=r.x;
+     else if(mode==="center X")n.x=r.x+(r.w-n.w)/2;
+     else if(mode==="right")n.x=r.x+r.w-n.w;
+     else if(mode==="top")n.y=r.y;
+     else if(mode==="center Y")n.y=r.y+(r.h-n.h)/2;
+     else if(mode==="bottom")n.y=r.y+r.h-n.h;
+     else if(mode==="width")n.w=r.w;
+     else if(mode==="height")n.h=r.h;
+     for(const k of ["x","y","w","h"])n[k]=Math.round(n[k]*1000)/1000;
+    });status("Geometry aligned. Manual arrow bends preserved; inspect routes.");
+   }));
+  }
+ }
  if(!node){
   button("Add bend by click",()=>{place={id:Number(id),kind:"bend"};status("Click canvas to append a bend point.");});
   button("Place label by click",()=>{place={id:Number(id),kind:"label"};status("Click canvas to position the selected arrow label.");});
@@ -167,6 +190,7 @@ $("remove").onclick=()=>task(async()=>{
  });select("");status("Element removed. Recheck scientific completeness.");
 });
 document.addEventListener("keydown",e=>{
+ if(!busy&&project&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();$(e.shiftKey?"redo":"undo").click();return;}
  if(busy||!project||!selected.startsWith("n:")||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
  e.preventDefault();let s=Math.max(.1,Number($("snap").value)||.5)*(e.shiftKey?10:1),id=selected.slice(2);
  task(async()=>{await commit(q=>{let n=q.layout.nodes[id];n.x=Math.round((n.x+({"ArrowLeft":-s,"ArrowRight":s}[e.key]||0))*1000)/1000;n.y=Math.round((n.y+({"ArrowUp":-s,"ArrowDown":s}[e.key]||0))*1000)/1000;});});

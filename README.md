@@ -119,3 +119,7 @@ Automatic layout now ranks approximate transverse edge crossings after label and
 ## PaperFig Studio (0.5 preview)
 
 From manuscript text/PDF/DOCX/LaTeX to an evidence-anchored editable figure: launch `paperfig studio`, try the synthetic demo, choose the venue and insertion size, import a v1 spec or explicitly authorize a configured model, refine nodes and arrows in points, and export vector SVG/PDF and high-resolution PNG with an audit. See [Studio documentation](docs/studio.md). Nature AI planning is disabled pending author-policy review. Model planning requires separately configured credentials; manual mode and demo are local and free. PDF/PNG require Inkscape. This is an author-supervised preview, not a venue-compliance certification.
+
+## Precision editing polish (0.5.3)
+
+Reference-based node alignment and size matching, fit-width preview, keyboard undo/redo, automatic edge-label placement, label/node collision warnings and consistent storage symbols. Manual coordinates and semantic constraints remain authoritative. See [Studio documentation](docs/studio.md).

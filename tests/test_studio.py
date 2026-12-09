@@ -88,6 +88,17 @@ class StudioTests(unittest.TestCase):
         bad=copy.deepcopy(p);bad["spec"]["edges"][0]["source"]="nonexistent"
         with self.assertRaises(ValueError):check_project(bad)
 
+    def test_store_shape_and_manual_label(self):
+        p=self.p
+        p["spec"]["nodes"][0]["role"]="store"
+        p["layout"]["edges"][0]["label_at"]=[77.25,55.5]
+        svg,_=svg_and_geometry(p)
+        root=ET.fromstring(svg)
+        self.assertIsNotNone(root.find(".//s:g[@id='node_dev']/s:ellipse",NS))
+        label=root.find(".//s:text[@id='edge_label_0']",NS)
+        self.assertEqual(float(label.attrib["x"]),77.25)
+        self.assertEqual(float(label.attrib["y"]),55.5)
+
     def test_redesign(self):
         new=dispatch("/api/redesign",{"project":self.p,"source":DEMO_SOURCE,"design":{"venue":"NeurIPS","width_pt":420,"figure_type":"audit protocol","palette":"monochrome"}})["project"]
         self.assertEqual(new["layout"]["width"],420)

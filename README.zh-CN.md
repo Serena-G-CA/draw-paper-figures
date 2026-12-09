@@ -77,3 +77,7 @@ dot -Tpdf assets/audit.dot -o audit.pdf
 ## 0.5.2 可复现布局对照实验
 
 运行 `python3 scripts/run_layout_benchmark.py --out build/layout-benchmark`，对五个合成图形案例进行固定/自动布局配对测试，保留矢量图、审计、运行时间及指标。此测试不代表真实论文的人工视觉质量评价。
+
+## 0.5.3 精细编辑
+
+参考节点对齐、等宽等高、适应画布宽度、快捷键撤销重做、自动边标签避让、标签与节点碰撞警告及数据库存储图形。保留手动坐标及科学语义约束。

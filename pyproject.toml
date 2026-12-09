@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "draw-paper-figures"
-version = "0.5.2"
+version = "0.5.3"
 description = "Evidence-aware scientific figure specifications and vector rendering"
 readme = "README.md"
 requires-python = ">=3.9"
