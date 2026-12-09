@@ -98,3 +98,12 @@ Original figures request Times New Roman first; see [typography contract](refere
 ## Publication-aware rendering (0.3.0)
 
 Select a publication profile and semantic palette independently; Times New Roman remains the default. Nature's standard-label profile explicitly uses Arial and a 5–7 pt range. The ML/IEEE profiles use advisory defaults. The render audit includes estimated Graphviz label overlap/clipping and a Poppler font inventory if available. Run `paperfig lint assets/horizon.svg --width-pt 240` for source typography checks. See [publication quality and limitations](docs/publication-quality.md). No profile certifies venue compliance.
+
+## Layout selection and searchable atlas (0.4.0)
+
+```bash
+paperfig render examples/independent-audit.json --out build/auto --layout auto --palette audit
+paperfig atlas "forecasting time grid" --limit 5
+```
+
+Opt-in layout search compares six candidates while retaining the scientific specification. All scores and failures are recorded in audit.json. The installed package includes a structured index of the existing 24 paper cases. See [the audit policy](docs/publication-quality.md#multi-candidate-layout-v04). These checks are conservative estimates and not measured gains in aesthetic quality.

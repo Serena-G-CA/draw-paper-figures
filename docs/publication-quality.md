@@ -5,7 +5,7 @@ Last source review: 2026-12-08. These are profiles for scientific diagrams, not 
 | Profile | Font | Standard label size at insertion | Source and scope |
 |---|---|---|---|
 | default | Times New Roman | >=8 pt | Project style recommendation |
-| ml | Times New Roman | >=8 pt by default; set --min-pt to actual caption size | [ICML accessibility guidance](https://icml.cc/Conferences/2021/AccessiblePapersAndTalks), [NeurIPS author guidance](https://neurips.cc/Conferences/2021/PaperInformation/Author-Guidelines); historical guidance, verify current call |
+| ml | Times New Roman | >=8 pt by default; set --min-pt to actual caption size | [ICML accessibility guidance](https://icml.cc/Conferences/2024/AccessiblePapersAndTalks), [NeurIPS author guidance](https://neurips.cc/Conferences/2021/PaperInformation/Author-Guidelines); historical guidance, verify current call |
 | nature | Arial | 5–7 pt for ordinary labels | [Nature figure specifications](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/), [final submission](https://www.nature.com/nature/for-authors/final-submission); panel letters have separate rules |
 | ieee | Times New Roman | >=8 pt project default | [IEEE graphics guide](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-graphics-for-your-article/), [file formatting](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-graphics-for-your-article/file-formatting/); verify specific journal |
 
@@ -31,3 +31,9 @@ The audit reports declared typography, approximate text bounding-box overlaps an
 4. Use editable vector art, accessible colors and redundant encodings; inspect grayscale.
 5. Keep graph evidence pointers and forbidden information paths; verify those pointers against the actual manuscript.
 6. Inspect caption, panel letters, line weights, final glyphs, geometry and actual font embedding before submission.
+
+## Multi-candidate layout (v0.4)
+
+Use `--layout auto` to evaluate six combinations of LR/TB direction and normal/compact/spacious separation. The default remains fixed to the declared direction. All candidates keep the original semantic graph, node labels, phase membership and evidence. The audit lists every attempt and a deterministic lexicographic selection score prioritizing unavailable geometry, possible out-of-bounds labels, label overlap, typography errors and warnings, then insertion height. These are heuristic proxies, not a visual-quality benchmark. Direction is a visual decision; only enable auto when either direction conveys the same meaning. For time grids, exact panel alignment or mathematical geometry, use the manual vector template instead. The original spec is retained; selected orientation is recorded in audit.json. Inspect all output at insertion size. The [Graphviz JSON format](https://graphviz.org/docs/outputs/json/) supplies estimated text metrics, not final glyph outlines.
+
+The machine-readable atlas contains the existing 24 cases, with source links, figure IDs, lessons, caveats and editorial tags. `paperfig atlas "forecasting time grid" --limit 5` searches locally using lexical token matching. No new papers or figure-color measurements are claimed. 

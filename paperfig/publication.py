@@ -4,7 +4,7 @@ import math
 PROFILES = {
     "default": {"font": "Times New Roman", "minimum_pt": 8, "maximum_pt": None, "source": "Project recommendation"},
     "nature": {"font": "Arial", "minimum_pt": 5, "maximum_pt": 7, "source": "https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/"},
-    "ml": {"font": "Times New Roman", "minimum_pt": 8, "maximum_pt": None, "source": "https://icml.cc/Conferences/2021/AccessiblePapersAndTalks"},
+    "ml": {"font": "Times New Roman", "minimum_pt": 8, "maximum_pt": None, "source": "https://icml.cc/Conferences/2024/AccessiblePapersAndTalks"},
     "ieee": {"font": "Times New Roman", "minimum_pt": 8, "maximum_pt": None, "source": "https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-graphics-for-your-article/"},
 }
 # Only the Nature range is a venue-specific standard-label range.
@@ -65,8 +65,8 @@ def options(profile="default", palette="classic", minimum_pt=None):
     if minimum_pt is not None:
         if not math.isfinite(minimum_pt) or minimum_pt <= 0:
             raise ValueError("minimum font size must be positive and finite")
-        if result["maximum_pt"] is not None and minimum_pt > result["maximum_pt"]:
-            raise ValueError("minimum exceeds profile maximum")
+        if result["maximum_pt"] is not None and not result["minimum_pt"] <= minimum_pt <= result["maximum_pt"]:
+            raise ValueError("minimum outside profile label range")
         result["minimum_pt"] = minimum_pt
     return result
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "draw-paper-figures"
-version = "0.3.0"
+version = "0.4.0"
 description = "Evidence-aware scientific figure specifications and vector rendering"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -20,3 +20,6 @@ paperfig = "paperfig.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["paperfig*"]
+
+[tool.setuptools.package-data]
+paperfig = ["atlas.json"]

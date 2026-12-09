@@ -1,0 +1,71 @@
+"""Bounded, deterministic selection of alternative Graphviz layouts."""
+from pathlib import Path
+import json
+import subprocess
+import math
+from xml.etree import ElementTree as ET
+from .core import compile_dot, SpecError
+from .quality import graphviz_geometry
+from .typography import check_svg, length_pt
+
+def candidate_settings(direction, mode):
+    if mode == "fixed":
+        return [(direction, "normal")]
+    if mode != "auto":
+        raise ValueError("unknown layout mode")
+    other = "TB" if direction == "LR" else "LR"
+    return [(d,s) for d in (direction,other) for s in ("normal","compact","spacious")]
+
+def score_candidate(typography, geometry, height_pt, index):
+    """Lexicographic policy: observable defects first, size violations next.
+    Height is a final preference, not a scientific or aesthetic guarantee.
+    """
+    if not math.isfinite(height_pt) or height_pt <= 0:
+        raise ValueError("invalid candidate height")
+    unknown = int(geometry.get("status") != "estimated")
+    outside = len(geometry.get("possible_outside", []))
+    overlaps = len(geometry.get("possible_overlaps", []))
+    return (unknown, outside, overlaps, len(typography["errors"]),
+            len(typography["warnings"]), round(height_pt,3), index)
+
+def select_layout(spec, cfg, dot, work, mode):
+    """Render candidates without changing labels, edges, roles or evidence.
+    Keep the original scientific spec and report selected geometry separately.
+    """
+    work = Path(work)
+    records, best = [], None
+    for i,(direction,spacing) in enumerate(candidate_settings(spec["direction"],mode)):
+        source = work / ("candidate-%d.dot" % i)
+        svg = work / ("candidate-%d.svg" % i)
+        item = {"direction":direction,"spacing":spacing}
+        try:
+            rendered_spec = dict(spec, direction=direction)
+            source.write_text(compile_dot(rendered_spec,cfg["profile"],cfg["palette"],spacing),encoding="utf-8")
+            subprocess.run([dot,"-Tsvg",str(source),"-o",str(svg)],check=True,capture_output=True,timeout=30)
+            root = ET.parse(svg).getroot()
+            height = length_pt(root.attrib["height"]) * spec["width_pt"] / length_pt(root.attrib["width"])
+            typ = check_svg(svg,spec["width_pt"],cfg["minimum_pt"],cfg["font"],cfg["maximum_pt"])
+            try:
+                result = subprocess.run([dot,"-Tjson",str(source)],check=True,capture_output=True,text=True,timeout=30)
+                geom = graphviz_geometry(json.loads(result.stdout))
+            except (OSError,ValueError,subprocess.SubprocessError) as exc:
+                geom = {"status":"unavailable","reason":str(exc)}
+            score = score_candidate(typ,geom,height,i)
+            item.update(status="evaluated", score=list(score), insertion_height_pt=round(height,2),
+                        minimum_effective_pt=typ["minimum_effective_pt"], geometry_status=geom["status"],
+                        typography_errors=typ["errors"])
+            if best is None or score < best[0]:
+                best = (score,source,svg,typ,geom,i)
+        except (OSError,ValueError,KeyError,ET.ParseError,subprocess.SubprocessError) as exc:
+            item.update(status="failed",reason=str(exc))
+        records.append(item)
+    if best is None:
+        raise SpecError("no layout candidate rendered successfully: " + json.dumps(records))
+    _,source,svg,typ,geom,index = best
+    (work/"figure.dot").write_bytes(source.read_bytes())
+    (work/"figure.svg").write_bytes(svg.read_bytes())
+    for path in work.glob("candidate-*"):
+        path.unlink()
+    return {"mode":mode,"selected_index":index,"selected":records[index],"candidates":records,
+            "policy":"unknown geometry, possible outside, possible overlap, typography errors, typography warnings, height, stable order",
+            "manual_review_required":True},typ,geom

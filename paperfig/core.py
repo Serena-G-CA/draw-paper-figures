@@ -127,14 +127,18 @@ def quote(text):
     # Force literal strings; prevent Graphviz escape expansion.
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
-def compile_dot(spec, profile="default", palette="classic"):
+def compile_dot(spec, profile="default", palette="classic", spacing="normal"):
     validate(spec)
     cfg = options(profile, palette)
     q = quote
+    spacings = {"normal": (0.30, 0.44), "compact": (0.20, 0.30), "spacious": (0.45, 0.65)}
+    need(spacing in spacings, "unknown layout spacing")
+    nodesep, ranksep = spacings[spacing]
     out = ["digraph paperfig {",
-           f"  graph [rankdir={spec['direction']}, bgcolor=\"white\", pad=0.10, nodesep=0.30, ranksep=0.44, fontname=\"Times New Roman\", fontsize=10];",
+           f"  graph [rankdir={spec['direction']}, bgcolor=\"white\", pad=0.10, nodesep={nodesep:.2f}, ranksep={ranksep:.2f}, fontname=\"Times New Roman\", fontsize=10];",
            '  node [shape=box, style="rounded,filled", color="#676D70", fillcolor="#F7F7F5", fontcolor="#25282B", fontname="Times New Roman", fontsize=10, margin="0.12,0.07"];',
            '  edge [color="#676D70", fontcolor="#25282B", fontname="Times New Roman", fontsize=9, arrowsize=0.65];']
+    out = [line.replace('fontname="Times New Roman"', 'fontname=' + q(cfg["font"])) for line in out]
     for i, phase in enumerate(spec["phases"]):
         out.extend([f"  subgraph cluster_{i} {{", f"    label={q(phase.replace('_', ' '))};", '    color="#C3C8CA"; style="rounded";'])
         for n in spec["nodes"]:
@@ -162,4 +166,4 @@ def compile_dot(spec, profile="default", palette="classic"):
         elif e["kind"] == "feedback":
             attrs += ["style=dashed", "constraint=false"]
         out.append(f"  {q(e['source'])} -> {q(e['target'])} [{', '.join(attrs)}];")
-    return "\n".join(out + ["}", ""]).replace('fontname="Times New Roman"', 'fontname=' + q(cfg["font"]))
+    return "\n".join(out + ["}", ""])

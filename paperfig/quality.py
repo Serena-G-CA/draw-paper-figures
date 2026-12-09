@@ -60,7 +60,7 @@ def pdf_fonts(path):
                 continue
             if len(cols) < 8 or cols[-5] not in ("yes","no"):
                 return {"status":"unavailable","reason":"unrecognized pdffonts output"}
-            rows.append({"name":cols[0],"embedded":cols[-5]=="yes"})
+            rows.append({"name":cols[0],"type":" ".join(cols[1:-6]),"encoding":cols[-6],"embedded":cols[-5]=="yes","subset":cols[-4]=="yes","unicode":cols[-3]=="yes"})
         return {"status":"inspected","fonts":rows,
                 "all_embedded":bool(rows) and all(r["embedded"] for r in rows)}
     except (OSError,subprocess.SubprocessError) as exc:
