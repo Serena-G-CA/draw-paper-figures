@@ -23,6 +23,7 @@ jobs:
           python3 -m paperfig render examples/independent-audit.json --out build/audit-auto --layout auto --palette audit
           python3 -m paperfig atlas "forecasting time grid" --limit 3
           node --check paperfig/studio.js
+          python3 scripts/run_layout_benchmark.py --out build/layout-benchmark
       - name: Verify installed command
         run: |
           python3 -m venv /tmp/paperfig-env

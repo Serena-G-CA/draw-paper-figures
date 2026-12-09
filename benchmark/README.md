@@ -7,3 +7,15 @@ Compare the same model with and without SKILL.md, holding model version, task, o
 For each task, score required relations as present and correct (1) or absent/incorrect (0). Count forbidden claims separately; a scientifically invalid diagram cannot be rescued by aesthetics. Also rate legibility, editability and caption accuracy on a prespecified 1–5 scale. Report per-task paired differences and uncertainty; treat this small suite as exploratory. Do not treat repeated generations as independent tasks.
 
 Save source and rendered artifacts. Use two reviewers where practical and report agreement. Run scripts/check_benchmark.py to validate the task file structure. The script does not evaluate AI outputs or claim performance improvement.
+
+## Executable paired layout stress test
+
+Run from the checkout (Graphviz required):
+
+```bash
+python3 scripts/run_layout_benchmark.py --out build/layout-benchmark
+```
+
+The runner compares fixed and auto on the two existing example specifications and three new synthetic graph fixtures (residual fan-out, dual stream, feedback control). It retains every vector bundle and audit, records specification SHA-256, tool version, run time, and paired geometry/typography deltas, and reports failures rather than discarding them. CI runs the same command and uploads the output. No API key is needed.
+
+The fixed candidate is included in auto search, so improving its own objective is expected by construction and **not independent evidence** of publication quality. Crossing counts are approximate; unavailable/partial results are not treated as zero. This is an engineering regression suite, separate from the 12 prompt tasks. A real-paper study with independent human ratings remains future work.

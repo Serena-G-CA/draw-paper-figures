@@ -108,6 +108,10 @@ paperfig atlas "forecasting time grid" --limit 5
 
 Opt-in layout search compares six candidates while retaining the scientific specification. All scores and failures are recorded in audit.json. The installed package includes a structured index of the existing 24 paper cases. See [the audit policy](docs/publication-quality.md#multi-candidate-layout-v04). These checks are conservative estimates and not measured gains in aesthetic quality.
 
+## Reproducible layout stress test (0.5.2)
+
+Run `python3 scripts/run_layout_benchmark.py --out build/layout-benchmark` to compare fixed and automatic layouts on five synthetic graph fixtures, retaining SVG/PDF, all audits and paired metrics. No API key is needed. See [benchmark protocol](benchmark/README.md); this is not a measured aesthetic or AI-model comparison.
+
 ## Geometry-aware routing (0.5.1)
 
 Automatic layout now ranks approximate transverse edge crossings after label and typography defects. Studio reset routes try bounded orthogonal obstacle detours without overwriting manual bends. Audits flag crossing pairs and retain explicit partial/failure states. These are geometry proxies, not proof of visual quality. See [publication quality](docs/publication-quality.md) and [routing regression tests](tests/test_routing.py).

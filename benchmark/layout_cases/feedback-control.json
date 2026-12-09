@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "title": "Closed-loop safety intervention",
+  "caption": "Synthetic fixture: the safety filter modifies a nominal action, the plant returns the next measured state, and the controller replans.",
+  "width_pt": 360,
+  "direction": "LR",
+  "phases": [
+    "Observe",
+    "Decide",
+    "Execute"
+  ],
+  "nodes": [
+    {
+      "id": "obs",
+      "label": "Measured state",
+      "role": "input",
+      "phase": "Observe",
+      "evidence": "Synthetic fixture: Measured state"
+    },
+    {
+      "id": "nom",
+      "label": "Nominal controller",
+      "role": "process",
+      "phase": "Decide",
+      "evidence": "Synthetic fixture: Nominal controller"
+    },
+    {
+      "id": "safe",
+      "label": "Safety filter",
+      "role": "contribution",
+      "phase": "Decide",
+      "evidence": "Synthetic fixture: Safety filter"
+    },
+    {
+      "id": "constraint",
+      "label": "Constraints",
+      "role": "input",
+      "phase": "Decide",
+      "evidence": "Synthetic fixture: Constraints"
+    },
+    {
+      "id": "plant",
+      "label": "Plant dynamics",
+      "role": "process",
+      "phase": "Execute",
+      "evidence": "Synthetic fixture: Plant dynamics"
+    },
+    {
+      "id": "out",
+      "label": "Next state",
+      "role": "output",
+      "phase": "Execute",
+      "evidence": "Synthetic fixture: Next state"
+    }
+  ],
+  "edges": [
+    {
+      "source": "obs",
+      "target": "nom",
+      "label": "state",
+      "kind": "data",
+      "evidence": "Synthetic fixture: obs to nom (state)"
+    },
+    {
+      "source": "obs",
+      "target": "safe",
+      "label": "state",
+      "kind": "data",
+      "evidence": "Synthetic fixture: obs to safe (state)"
+    },
+    {
+      "source": "nom",
+      "target": "safe",
+      "label": "nominal action",
+      "kind": "data",
+      "evidence": "Synthetic fixture: nom to safe (nominal action)"
+    },
+    {
+      "source": "constraint",
+      "target": "safe",
+      "label": "limits",
+      "kind": "parameter",
+      "evidence": "Synthetic fixture: constraint to safe (limits)"
+    },
+    {
+      "source": "safe",
+      "target": "plant",
+      "label": "safe action",
+      "kind": "data",
+      "evidence": "Synthetic fixture: safe to plant (safe action)"
+    },
+    {
+      "source": "plant",
+      "target": "out",
+      "label": "transition",
+      "kind": "data",
+      "evidence": "Synthetic fixture: plant to out (transition)"
+    },
+    {
+      "source": "out",
+      "target": "obs",
+      "label": "next measurement",
+      "kind": "feedback",
+      "evidence": "Synthetic fixture: out to obs (next measurement)"
+    }
+  ],
+  "forbidden_paths": []
+}

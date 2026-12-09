@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "title": "Independent multimodal encoders",
+  "caption": "Synthetic fixture: image and text streams are encoded separately before similarity scoring.",
+  "width_pt": 240,
+  "direction": "LR",
+  "phases": [
+    "Inputs",
+    "Encoders",
+    "Matching"
+  ],
+  "nodes": [
+    {
+      "id": "img",
+      "label": "Images",
+      "role": "input",
+      "phase": "Inputs",
+      "evidence": "Synthetic fixture: Images"
+    },
+    {
+      "id": "txt",
+      "label": "Texts",
+      "role": "input",
+      "phase": "Inputs",
+      "evidence": "Synthetic fixture: Texts"
+    },
+    {
+      "id": "ie",
+      "label": "Image encoder",
+      "role": "process",
+      "phase": "Encoders",
+      "evidence": "Synthetic fixture: Image encoder"
+    },
+    {
+      "id": "te",
+      "label": "Text encoder",
+      "role": "process",
+      "phase": "Encoders",
+      "evidence": "Synthetic fixture: Text encoder"
+    },
+    {
+      "id": "sim",
+      "label": "Pairwise similarity",
+      "role": "contribution",
+      "phase": "Matching",
+      "evidence": "Synthetic fixture: Pairwise similarity"
+    },
+    {
+      "id": "rank",
+      "label": "Ranked pairs",
+      "role": "output",
+      "phase": "Matching",
+      "evidence": "Synthetic fixture: Ranked pairs"
+    }
+  ],
+  "edges": [
+    {
+      "source": "img",
+      "target": "ie",
+      "label": "pixels",
+      "kind": "data",
+      "evidence": "Synthetic fixture: img to ie (pixels)"
+    },
+    {
+      "source": "txt",
+      "target": "te",
+      "label": "tokens",
+      "kind": "data",
+      "evidence": "Synthetic fixture: txt to te (tokens)"
+    },
+    {
+      "source": "ie",
+      "target": "sim",
+      "label": "image features",
+      "kind": "data",
+      "evidence": "Synthetic fixture: ie to sim (image features)"
+    },
+    {
+      "source": "te",
+      "target": "sim",
+      "label": "text features",
+      "kind": "data",
+      "evidence": "Synthetic fixture: te to sim (text features)"
+    },
+    {
+      "source": "sim",
+      "target": "rank",
+      "label": "scores",
+      "kind": "data",
+      "evidence": "Synthetic fixture: sim to rank (scores)"
+    }
+  ],
+  "forbidden_paths": [
+    {
+      "source": "img",
+      "target": "te",
+      "reason": "Independent streams"
+    },
+    {
+      "source": "txt",
+      "target": "ie",
+      "reason": "Independent streams"
+    }
+  ]
+}

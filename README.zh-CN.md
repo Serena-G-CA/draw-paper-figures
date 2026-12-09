@@ -73,3 +73,7 @@ dot -Tpdf assets/audit.dot -o audit.pdf
 ## 0.5.1 几何优化
 
 自动布局将估计的箭头交叉纳入候选排序；Studio 自动路径尝试绕开其他节点，保留人工设置的弯折点。审计报告交叉边对及不完整状态，仍需人工检查。
+
+## 0.5.2 可复现布局对照实验
+
+运行 `python3 scripts/run_layout_benchmark.py --out build/layout-benchmark`，对五个合成图形案例进行固定/自动布局配对测试，保留矢量图、审计、运行时间及指标。此测试不代表真实论文的人工视觉质量评价。

@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "title": "Residual block with auxiliary head",
+  "caption": "Synthetic fixture: the input bypasses the transform into addition; the transformed features also feed an auxiliary head.",
+  "width_pt": 360,
+  "direction": "LR",
+  "phases": [
+    "Input",
+    "Transform",
+    "Output"
+  ],
+  "nodes": [
+    {
+      "id": "x",
+      "label": "Input x",
+      "role": "input",
+      "phase": "Input",
+      "evidence": "Synthetic fixture: Input x"
+    },
+    {
+      "id": "f",
+      "label": "Transform F(x)",
+      "role": "process",
+      "phase": "Transform",
+      "evidence": "Synthetic fixture: Transform F(x)"
+    },
+    {
+      "id": "add",
+      "label": "Elementwise add",
+      "role": "contribution",
+      "phase": "Output",
+      "evidence": "Synthetic fixture: Elementwise add"
+    },
+    {
+      "id": "y",
+      "label": "Output y",
+      "role": "output",
+      "phase": "Output",
+      "evidence": "Synthetic fixture: Output y"
+    },
+    {
+      "id": "aux",
+      "label": "Auxiliary head",
+      "role": "output",
+      "phase": "Output",
+      "evidence": "Synthetic fixture: Auxiliary head"
+    }
+  ],
+  "edges": [
+    {
+      "source": "x",
+      "target": "f",
+      "label": "input",
+      "kind": "data",
+      "evidence": "Synthetic fixture: x to f (input)"
+    },
+    {
+      "source": "x",
+      "target": "add",
+      "label": "identity",
+      "kind": "data",
+      "evidence": "Synthetic fixture: x to add (identity)"
+    },
+    {
+      "source": "f",
+      "target": "add",
+      "label": "features",
+      "kind": "data",
+      "evidence": "Synthetic fixture: f to add (features)"
+    },
+    {
+      "source": "f",
+      "target": "aux",
+      "label": "features",
+      "kind": "data",
+      "evidence": "Synthetic fixture: f to aux (features)"
+    },
+    {
+      "source": "add",
+      "target": "y",
+      "label": "sum",
+      "kind": "data",
+      "evidence": "Synthetic fixture: add to y (sum)"
+    }
+  ],
+  "forbidden_paths": []
+}
