@@ -53,3 +53,7 @@ Use Times New Roman first for all original figures. Run the typography lint at i
 ## Publication-specific override
 
 Read [publication quality profiles](docs/publication-quality.md) before final rendering. Keep Times New Roman for the default; for Nature standard labels explicitly use the sans-serif profile, unless the target journal specifies otherwise. Use actual manuscript insertion width and caption size, not a guessed venue default. Select `--profile` and `--palette` independently, inspect typography, geometry and PDF font inventory in audit.json; missing checks and warnings must be reported. A valid source or a successful render is not publication certification.
+
+## Layout selection and reference retrieval
+
+Use `python -m paperfig atlas "domain topology" --limit 5` for a local shortlist; always inspect the linked original figure before copying a design principle. For graph figures whose reading direction can change, run render with `--layout auto` to evaluate six spacing/direction candidates. Inspect selection records and use fixed layout when direction is semantically meaningful. Never alter labels or scientific edges to obtain a better geometry score. If labels remain crowded, simplify or split the panel and revalidate against the manuscript.

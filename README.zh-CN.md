@@ -59,3 +59,9 @@ dot -Tpdf assets/audit.dot -o audit.pdf
 [完整中文绘图设计规范](references/style-system.zh-CN.md)
 
 原创图统一 Times New Roman 优先，新增字体与有效字号检查；实际嵌入字体需另行验证。
+
+## v0.4 布局搜索与案例检索
+
+`paperfig render examples/independent-audit.json --out build/auto --layout auto --palette audit` 比较六种布局候选，保留原始科学语义，记录所有候选评分和失败原因。默认仍使用固定方向。
+
+`paperfig atlas "forecasting time grid" --limit 5` 检索已有24篇论文案例的结构化记录，包含原文链接、图号、迁移原则和误导风险。未增加未核验的论文或实测效果。
