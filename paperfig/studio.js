@@ -1,0 +1,134 @@
+"use strict";
+const $=id=>document.getElementById(id), token=document.querySelector('meta[name="paperfig-token"]').content;
+let project=null, selected="", history=[], future=[], renderSeq=0, drag=null, place=null, busy=false;
+const clone=x=>JSON.parse(JSON.stringify(x));
+function status(s,error=false){$("status").textContent=s;$("status").classList.toggle("error",error);}
+async function api(path,body,blob=false){
+ const res=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json","X-PaperFig-Token":token},body:JSON.stringify(body)});
+ if(!res.ok){let v=await res.json().catch(()=>({error:"Request failed"}));throw Error(v.error||"Request failed");}
+ return blob?res.blob():res.json();
+}
+async function task(fn){
+ if(busy)return;
+ busy=true;try{await fn();}catch(e){status(e.message,true);}finally{busy=false;}
+}
+function design(){return {venue:$("venue").value,width_pt:Number($("width").value),palette:$("palette").value,figure_type:$("figureType").value,requirements:$("requirements").value};}
+function lines(){ $("lines").textContent=$("source").value.split(/\r?\n/).map((s,i)=>"L"+(i+1)+": "+s).join("\n").slice(0,180000);}
+$("source").addEventListener("input",lines);
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+function fileBase64(file){return new Promise((resolve,reject)=>{let reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);});}
+function push(){if(project){history.push(clone(project));if(history.length>40)history.shift();future=[];}}
+function invalidateAudit(){ $("report").textContent="Edits since last audit. Run audit again."; }
+function setProject(p,remember=true){if(remember)push();project=p;selected="";sync();invalidateAudit();render();}
+function sync(){
+ if(!project)return;
+ const d=project.design; $("venue").value=d.venue;$("width").value=d.width_pt;$("palette").value=d.palette;$("figureType").value=d.figure_type;$("requirements").value=d.requirements||"";
+ $("source").value=project.source||"";lines();$("height").value=project.layout.height;$("phaseFont").value=project.layout.phase_font;$("title").value=project.spec.title;$("caption").value=project.spec.caption;
+ $("spec").value=JSON.stringify(project.spec,null,2);
+ $("dimensions").textContent=project.layout.width+" × "+project.layout.height+" pt";
+ let sel=$("selection");sel.replaceChildren(new Option("—",""));
+ project.spec.nodes.forEach(n=>sel.add(new Option("Node · "+n.label,"n:"+n.id)));
+ project.spec.edges.forEach((e,i)=>sel.add(new Option("Edge · "+e.source+" → "+e.target,"e:"+i)));
+ if(!Array.from(sel.options).some(o=>o.value===selected))selected="";
+ sel.value=selected;inspector();
+}
+function requireProject(){if(!project)throw Error("Generate, import or load a project first.");return project;}
+function commit(mut){
+ requireProject();let next=clone(project);mut(next);
+ return api("preview",{project:next}).then(v=>{push();project=next;sync();invalidateAudit();show(v);});
+}
+function show(v){
+ $("canvas").innerHTML=v.svg; // server creates SVG using XML escaping and validates every editable style.
+ sizeSvg();highlight();$("warnings").textContent=v.geometry.warnings.length?v.geometry.warnings.join("\n"):"No warnings from current basic geometry checks. Run measured audit and inspect visually.";
+}
+async function render(){
+ if(!project)return;let n=++renderSeq;
+ try{let v=await api("preview",{project});if(n===renderSeq)show(v);}catch(e){if(n===renderSeq)status(e.message,true);}
+}
+function sizeSvg(){const svg=$("canvas").querySelector("svg");if(svg&&project)svg.style.width=(project.layout.width*4/3*Number($("zoom").value)/100)+"px";}
+$("zoom").oninput=sizeSvg;
+function highlight(){document.querySelectorAll("#canvas .selected").forEach(e=>e.classList.remove("selected"));if(!selected)return;const elements=$("canvas").querySelectorAll(selected.startsWith("n:")?"[data-node]":"[data-edge]");for(const e of elements){if((e.dataset.node||e.dataset.edge)===selected.slice(2))e.classList.add("selected");}}
+function select(v){selected=v;$("selection").value=v;inspector();highlight();}
+$("selection").onchange=()=>select($("selection").value);
+function field(parent,label,name,value,type="text",options=null){
+ const l=document.createElement("label");l.textContent=label;let el;
+ if(options){el=document.createElement("select");options.forEach(o=>el.add(new Option(o,o)));}else if(type==="textarea"){el=document.createElement("textarea");}else{el=document.createElement("input");el.type=type;if(type==="number")el.step=".1";}
+ el.dataset.field=name;el.value=value??"";l.append(el);parent.append(l);return el;
+}
+function inspector(){
+ let p=$("inspector");p.replaceChildren();if(!project||!selected)return;
+ let node=selected.startsWith("n:"),id=selected.slice(2);
+ let item=node?project.spec.nodes.find(n=>n.id===id):project.spec.edges[Number(id)],g=node?project.layout.nodes[id]:project.layout.edges[Number(id)];
+ if(!item||!g)return;
+ field(p,"Label","label",item.label);field(p,"Evidence (Lx: exact quote)","evidence",item.evidence,"textarea");
+ if(node){
+  field(p,"Role","role",item.role,"text",["input","process","contribution","decision","output","store"]);
+  field(p,"Phase","phase",item.phase,"text",project.spec.phases);
+  const grid=document.createElement("div");grid.className="two";p.append(grid);
+  for(const k of ["x","y","w","h","font","stroke_width"])field(grid,k+" (pt)",k,g[k],"number");
+  for(const k of ["fill","stroke","text"])field(grid,k,k,g[k],"color");
+ }else{
+  const ids=project.spec.nodes.map(n=>n.id);
+  field(p,"Source node","source",item.source,"text",ids);field(p,"Target node","target",item.target,"text",ids);
+  field(p,"Kind","kind",item.kind,"text",["data","control","parameter","feedback"]);
+  for(const k of ["source_port","target_port"])field(p,k,k,g[k]||"auto","text",["auto","left","right","top","bottom"]);
+  field(p,"Bends: [[x,y],…] in pt","bends",JSON.stringify(g.bends),"textarea");
+  field(p,"Label position [x,y] or null","label_at",JSON.stringify(g.label_at),"textarea");
+  const grid=document.createElement("div");grid.className="two";p.append(grid);
+  for(const k of ["font","stroke_width"])field(grid,k+" (pt)",k,g[k],"number");
+  for(const k of ["stroke","text"])field(grid,k,k,g[k],"color");
+ }
+ const row=document.createElement("div");row.className="row";row.style.marginTop="8px";p.append(row);
+ const button=(label,fn)=>{let b=document.createElement("button");b.textContent=label;b.onclick=fn;row.append(b);};
+ button("Apply element",()=>task(async()=>{
+  const vals=Object.fromEntries([...p.querySelectorAll("[data-field]")].map(e=>[e.dataset.field,e.value]));
+  await commit(q=>{
+   const n=node?q.spec.nodes.find(n=>n.id===id):q.spec.edges[Number(id)],s=node?q.layout.nodes[id]:q.layout.edges[Number(id)];
+   for(const k of (node?["label","evidence","role","phase"]:["label","evidence","source","target","kind"]))n[k]=vals[k];
+   for(const k of (node?["x","y","w","h","font","stroke_width"]:["font","stroke_width"]))s[k]=Number(vals[k]);
+   for(const k of (node?["fill","stroke","text"]:["stroke","text","source_port","target_port"]))s[k]=vals[k];
+   if(!node){s.bends=JSON.parse(vals.bends);s.label_at=JSON.parse(vals.label_at);}
+  });status("Element updated. Audit scientific meaning before export.");
+ }));
+ if(!node){
+  button("Add bend by click",()=>{place={id:Number(id),kind:"bend"};status("Click canvas to append a bend point.");});
+  button("Place label by click",()=>{place={id:Number(id),kind:"label"};status("Click canvas to position the selected arrow label.");});
+  button("Reset route",()=>task(async()=>{await commit(q=>{q.layout.edges[Number(id)].bends=[];q.layout.edges[Number(id)].label_at=null;});}));
+ }
+}
+function localPoint(event,svg){let p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function snap(x){let s=Math.max(.1,Number($("snap").value)||.5);return Math.round(x/s)*s;}
+$("canvas").addEventListener("pointerdown",e=>{
+ if(busy||!project)return;const svg=$("canvas").querySelector("svg");if(!svg)return;
+ if(place){const p=localPoint(e,svg),action=place;place=null;task(async()=>{await commit(q=>{let g=q.layout.edges[action.id];if(action.kind==="bend")g.bends.push([snap(p.x),snap(p.y)]);else g.label_at=[snap(p.x),snap(p.y)];});});return;}
+ const n=e.target.closest("[data-node]"),edge=e.target.closest("[data-edge]");
+ if(n){e.preventDefault();select("n:"+n.dataset.node);let p=localPoint(e,svg),g=project.layout.nodes[n.dataset.node];drag={id:n.dataset.node,el:n,x:g.x,y:g.y,start:p,svg,pointer:e.pointerId,dx:0,dy:0};$("canvas").setPointerCapture(e.pointerId);}
+ else if(edge)select("e:"+edge.dataset.edge);
+ else select("");
+});
+$("canvas").addEventListener("pointermove",e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;let p=localPoint(e,drag.svg);drag.dx=snap(drag.x+p.x-drag.start.x)-drag.x;drag.dy=snap(drag.y+p.y-drag.start.y)-drag.y;drag.el.setAttribute("transform","translate("+drag.dx+" "+drag.dy+")");
+});
+$("canvas").addEventListener("pointerup",e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;const d=drag;drag=null;d.el.removeAttribute("transform");
+ if(d.dx||d.dy)task(async()=>{await commit(q=>{q.layout.nodes[d.id].x=Math.round((d.x+d.dx)*1000)/1000;q.layout.nodes[d.id].y=Math.round((d.y+d.dy)*1000)/1000;});});
+});
+$("canvas").addEventListener("pointercancel",()=>{if(drag)drag.el.removeAttribute("transform");drag=null;});
+$("manuscript").onchange=()=>task(async()=>{const file=$("manuscript").files[0];if(!file)return;if(file.size>15*1024*1024)throw Error("Maximum upload size is 15 MiB.");status("Extracting text locally…");let v=await api("import",{filename:file.name,base64:await fileBase64(file)});$("source").value=v.source;lines();status("Manuscript extracted locally. Select the relevant sections and review extraction before generating.");});
+$("natureSingle").onclick=()=>{$("width").value=(89*72/25.4).toFixed(2);};
+$("natureDouble").onclick=()=>{$("width").value=(183*72/25.4).toFixed(2);};
+$("brief").onclick=()=>task(async()=>{let v=await api("brief",{design:design()});$("policy").textContent="Profile: "+v.profile+" · "+v.publication.font+" · "+v.policy_warnings.join(" ");status("Venue brief checked; use exact template width.");});
+$("generate").onclick=()=>task(async()=>{if(!$("consent").checked)throw Error("Explicit consent is required to send manuscript text to the configured model provider.");status("Planning and rendering draft…");let v=await api("generate",{source:$("source").value,design:design(),consent:true,mode:"auto"});setProject(v.project);status("Draft generated. Literal evidence checked; author must verify scientific meaning.");});
+$("prompt").onclick=()=>task(async()=>{let v=await api("prompt",{source:$("source").value,design:design()});if(navigator.clipboard){await navigator.clipboard.writeText(v.prompt);status("Prompt copied. Paste into your preferred Agent only if permitted to share the manuscript.");}else{download(new Blob([v.prompt],{type:"text/plain"}),"planner-prompt.txt");status("Planner prompt saved locally.");}});
+$("apply").onclick=()=>task(async()=>{let v=await api("project",{source:$("source").value,design:design(),spec:JSON.parse($("spec").value),mode:"auto"});setProject(v.project);status("Imported spec rendered. Verify evidence and publication policy.");});
+$("demo").onclick=()=>task(async()=>{status("Rendering synthetic demo…");let v=await api("demo",{});setProject(v.project);status("Synthetic demo loaded. Drag a node or select an arrow.");});
+$("relayout").onclick=()=>task(async()=>{let v=await api("relayout",{project:requireProject(),mode:"auto"});setProject(v.project);status("New automatic layout. Undo to recover previous precision edits.");});
+$("applyPage").onclick=()=>task(async()=>{await commit(q=>{q.layout.height=Number($("height").value);q.layout.phase_font=Number($("phaseFont").value);});});
+$("applyCaption").onclick=()=>task(async()=>{await commit(q=>{q.spec.title=$("title").value;q.spec.caption=$("caption").value;});});
+$("undo").onclick=()=>{if(!history.length||busy)return;future.push(clone(project));project=history.pop();sync();invalidateAudit();render();};
+$("redo").onclick=()=>{if(!future.length||busy)return;history.push(clone(project));project=future.pop();sync();invalidateAudit();render();};
+$("audit").onclick=()=>task(async()=>{status("Running local publication and evidence audit…");let v=await api("audit",{project:requireProject()});$("report").textContent=JSON.stringify(v,null,2);$("report").parentElement.open=true;status("Audit complete. Evidence matches: "+v.evidence.matched+"/"+v.evidence.checked+". Review typography, geometry and policy warnings.");});
+$("save").onclick=()=>task(async()=>{download(new Blob([JSON.stringify(requireProject(),null,2)],{type:"application/json"}),"paperfig-project.json");status("Project saved locally. It includes manuscript text; share only with permission.");});
+$("load").onclick=()=>$("projectFile").click();
+$("projectFile").onchange=()=>task(async()=>{const f=$("projectFile").files[0];if(!f)return;if(f.size>2_000_000)throw Error("Project too large.");const p=JSON.parse(await f.text());await api("preview",{project:p});setProject(p);status("Editable project reopened.");});
+$("export").onclick=()=>task(async()=>{status("Exporting edited vector artwork and audit…");const b=await api("export",{project:requireProject(),dpi:Number($("dpi").value)},true);download(b,"paperfig-export.zip");status("Bundle saved. Open audit.json to check PDF/PNG export status and remaining publication warnings.");});

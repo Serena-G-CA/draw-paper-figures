@@ -57,3 +57,7 @@ Read [publication quality profiles](docs/publication-quality.md) before final re
 ## Layout selection and reference retrieval
 
 Use `python -m paperfig atlas "domain topology" --limit 5` for a local shortlist; always inspect the linked original figure before copying a design principle. For graph figures whose reading direction can change, run render with `--layout auto` to evaluate six spacing/direction candidates. Inspect selection records and use fixed layout when direction is semantically meaningful. Never alter labels or scientific edges to obtain a better geometry score. If labels remain crowded, simplify or split the panel and revalidate against the manuscript.
+
+## Manuscript-to-figure Studio
+
+Read [Studio documentation](docs/studio.md). Use actual venue/year instructions and insertion width. In Agent sessions, author a v1 spec using exact line quotations as evidence, then import it in Studio or run `paperfig draft MANUSCRIPT --venue VENUE --width-pt WIDTH --spec SPEC --out draft.zip`. Model planning is optional, requires explicit authorization to share manuscript text, and is disabled for Nature profile because of publisher AI restrictions. Do not claim compliance for any venue without checking its actual policy. Retain project.json for precision editing; export from the edited geometry, not by re-running Graphviz over the original spec. Inspect audit and final vector at publication scale. Never interpret exact evidence-quote matching as entailment.

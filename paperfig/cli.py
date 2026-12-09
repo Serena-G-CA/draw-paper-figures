@@ -82,8 +82,52 @@ def main(argv=None):
     lint.add_argument("--profile", choices=PROFILES, default="default")
     lint.add_argument("--width-pt", type=float, required=True)
     lint.add_argument("--min-pt", type=float)
+    studio = sub.add_parser("studio", help="launch the local precision editor")
+    studio.add_argument("--port", type=int, default=8765)
+    studio.add_argument("--no-browser", action="store_true")
+    draft = sub.add_parser("draft", help="plan manuscript and export an editable project")
+    draft.add_argument("manuscript", type=Path)
+    draft.add_argument("--venue", required=True)
+    draft.add_argument("--width-pt", type=float, required=True)
+    draft.add_argument("--figure", default="method overview")
+    draft.add_argument("--palette", choices=PALETTES, default="architecture")
+    draft.add_argument("--requirements", default="")
+    draft.add_argument("--out", type=Path, required=True)
+    source_group=draft.add_mutually_exclusive_group(required=True)
+    source_group.add_argument("--spec", type=Path, help="author/agent supplied JSON specification")
+    source_group.add_argument("--send-to-model", action="store_true", help="authorize sending source to configured model")
+    draft.add_argument("--dpi",type=int,default=600)
+    export = sub.add_parser("export", help="export manually edited project to ZIP")
+    export.add_argument("project",type=Path)
+    export.add_argument("--out",type=Path,required=True)
+    export.add_argument("--dpi",type=int,default=600)
     args = parser.parse_args(argv)
     try:
+        if args.command == "studio":
+            from .studio import serve
+            return serve(args.port,not args.no_browser)
+        if args.command in ("draft","export"):
+            from .editor import new_project, export_bundle
+            from .manuscript import extract, brief, accept_spec, plan, MAX_BYTES
+            if args.out.exists(): raise SpecError("Output already exists")
+            if args.command=="draft":
+                if args.manuscript.stat().st_size>MAX_BYTES: raise SpecError("Manuscript too large")
+                source=extract(args.manuscript.name,args.manuscript.read_bytes())
+                d=brief(args.venue,args.width_pt,args.figure,args.palette,args.requirements)
+                if args.spec:
+                    spec=accept_spec(read_spec(args.spec),source,d)
+                    generation={"method":"external-import","model":None}
+                else:
+                    spec,generation=plan(source,d,True)
+                project=new_project(spec,source,d,generation)
+            else:
+                if args.project.stat().st_size>2_000_000: raise SpecError("Project too large")
+                project=json.loads(args.project.read_text(encoding="utf-8"))
+            payload=export_bundle(project,args.dpi)
+            args.out.parent.mkdir(parents=True,exist_ok=True)
+            with args.out.open("xb") as handle:handle.write(payload)
+            print(str(args.out))
+            return 0
         if args.command == "atlas":
             print(json.dumps(search_atlas(args.query,args.limit),ensure_ascii=False,indent=2))
             return 0
@@ -100,6 +144,6 @@ def main(argv=None):
         else:
             print(json.dumps(render(spec, args.out, args.profile, args.palette, args.min_pt, args.layout), indent=2))
         return 0
-    except (ValueError, OSError, subprocess.SubprocessError, ET.ParseError, UnicodeError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, IndexError, subprocess.SubprocessError, ET.ParseError, UnicodeError) as exc:
         print(f"paperfig: {exc}", file=sys.stderr)
         return 2

@@ -81,7 +81,7 @@ def new_project(spec, source, design, generation=None, mode="auto"):
         raw=subprocess.run([dot,"-Tjson",str(work/"figure.dot")],check=True,capture_output=True,text=True,timeout=30)
         g=json.loads(raw.stdout)
     x0,y0,x1,y1=map(float,g["bb"].split(","))
-    width=float(spec["width_pt"]);margin=8
+    width=float(spec["width_pt"]);margin=18
     scale=(width-2*margin)/max(x1-x0,1)
     height=max(60,(y1-y0)*scale+2*margin)
     if height>2000: raise ValueError("Graph too tall at insertion width; simplify or split the figure")
@@ -99,8 +99,19 @@ def new_project(spec, source, design, generation=None, mode="auto"):
                         "font":font,"fill":cols["fill"],"stroke":cols["stroke"],"text":cols["text"] if cfg["profile"]!="nature" else "#25282B",
                         "stroke_width":1 if n["role"]=="contribution" else .7}
     edges=[]
+    by_index={o.get("_gvid"):o.get("name") for o in g.get("objects",[]) if "pos" in o}
+    candidates={}
+    for e in g.get("edges",[]):
+        key=(by_index.get(e.get("tail")),by_index.get(e.get("head")),e.get("label",""))
+        candidates.setdefault(key,[]).append(e)
     for e in spec["edges"]:
-        edges.append({"bends":[],"label_at":None,"source_port":"auto","target_port":"auto",
+        key=(e["source"],e["target"],e["label"])
+        raw_edge=(candidates.get(key) or [{}]).pop(0)
+        label_at=None
+        if raw_edge.get("lp"):
+            label_at=xy(*map(float,raw_edge["lp"].split(",")))
+            label_at[1]+=font*.32
+        edges.append({"bends":[],"label_at":label_at,"source_port":"auto","target_port":"auto",
                       "font":font,"stroke_width":.7,"stroke":"#676D70","text":"#25282B"})
     project={"version":1,"spec":copy.deepcopy(spec),"source":source,"design":design,
              "generation":generation or {"method":"author-imported","model":None},
@@ -160,7 +171,7 @@ def svg_and_geometry(project):
     tag(root,"rect",{"width":W,"height":H,"fill":"#FFFFFF"})
     defs=tag(root,"defs")
     phases=tag(root,"g",{"id":"phases"})
-    problems=[];label_ids=[];routes=[]
+    problems=[];label_ids=[];routes=[];phase_boxes=[]
     def label(parent,id,x,y,text,size,fill,anchor="middle"):
         label_ids.append(id)
         return tag(parent,"text",{"id":id,"x":round(x,4),"y":round(y,4),"font-size":size,"fill":fill,"text-anchor":anchor},text)
@@ -171,6 +182,7 @@ def svg_and_geometry(project):
         w=max(n["x"]+n["w"] for n in group)-x+4;h=max(n["y"]+n["h"] for n in group)-y+4
         tag(phases,"rect",{"x":x,"y":y,"width":w,"height":h,"rx":3,"fill":"none","stroke":"#C3C8CA","stroke-width":.6,"stroke-dasharray":"3 2"})
         label(phases,"phase_label_%d"%i,x+w/2,y+layout["phase_font"]+2,phase.replace("_"," "),layout["phase_font"],"#25282B")
+        phase_boxes.append((phase,x,y,w,h))
         if x<0 or y<0 or x+w>W or y+h>H: problems.append("Phase boundary outside canvas: "+phase)
     eg=tag(root,"g",{"id":"edges"})
     for i,(e,s) in enumerate(zip(spec["edges"],layout["edges"])):
@@ -206,6 +218,24 @@ def svg_and_geometry(project):
         if contrast(p["text"],p["fill"])<4.5 or contrast(p["stroke"],p["fill"])<3: problems.append("Low node contrast: "+n["id"])
     for (a,p),(b,q) in combinations(nodes.items(),2):
         if min(p["x"]+p["w"],q["x"]+q["w"])-max(p["x"],q["x"])>.5 and min(p["y"]+p["h"],q["y"]+q["h"])-max(p["y"],q["y"])>.5: problems.append("Node overlap: "+a+" / "+b)
+    for a,b in combinations(phase_boxes,2):
+        if min(a[1]+a[3],b[1]+b[3])-max(a[1],b[1])>.5 and min(a[2]+a[4],b[2]+b[4])-max(a[2],b[2])>.5:
+            problems.append("Phase boundaries overlap: "+a[0]+" / "+b[0])
+    # Liang–Barsky segment/rectangle intersection, with a small interior inset.
+    def hits(a,b,n):
+        x,y,w,h=(n[k] for k in ("x","y","w","h"));eps=.5
+        dx,dy=b[0]-a[0],b[1]-a[1];t0,t1=0.,1.
+        for p,q in ((-dx,a[0]-x-eps),(dx,x+w-eps-a[0]),(-dy,a[1]-y-eps),(dy,y+h-eps-a[1])):
+            if abs(p)<1e-9:
+                if q<0:return False
+            elif p<0:t0=max(t0,q/p)
+            else:t1=min(t1,q/p)
+            if t0>t1:return False
+        return t1-t0>1e-6
+    for i,(e,ps) in enumerate(zip(spec["edges"],routes)):
+        for nid,n in nodes.items():
+            if nid not in (e["source"],e["target"]) and any(hits(a,b,n) for a,b in zip(ps,ps[1:])):
+                problems.append("Edge %d crosses node %s"%(i,nid))
     return ET.tostring(root,encoding="unicode"),{"warnings":problems,"labels":label_ids,"routes":routes,"manual_review_required":True}
 
 def measured_labels(path, label_ids, width, height):
