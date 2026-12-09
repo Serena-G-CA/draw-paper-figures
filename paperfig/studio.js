@@ -19,11 +19,11 @@ function download(blob,name){const a=document.createElement("a");a.href=URL.crea
 function fileBase64(file){return new Promise((resolve,reject)=>{let reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);});}
 function push(){if(project){history.push(clone(project));if(history.length>40)history.shift();future=[];}}
 function invalidateAudit(){ $("report").textContent="Edits since last audit. Run audit again."; }
-function setProject(p,remember=true){if(remember)push();project=p;selected="";sync();invalidateAudit();render();}
+function setProject(p,remember=true){if(remember)push();project=p;selected="";place=null;sync();invalidateAudit();render();}
 function sync(){
  if(!project)return;
  const d=project.design; $("venue").value=d.venue;$("width").value=d.width_pt;$("palette").value=d.palette;$("figureType").value=d.figure_type;$("requirements").value=d.requirements||"";
- $("source").value=project.source||"";lines();$("height").value=project.layout.height;$("phaseFont").value=project.layout.phase_font;$("title").value=project.spec.title;$("caption").value=project.spec.caption;
+ $("source").value=project.source||"";lines();$("policy").textContent=(d.policy_warnings||[]).join(" ");$("height").value=project.layout.height;$("phaseFont").value=project.layout.phase_font;$("title").value=project.spec.title;$("caption").value=project.spec.caption;
  $("spec").value=JSON.stringify(project.spec,null,2);
  $("dimensions").textContent=project.layout.width+" × "+project.layout.height+" pt";
  let sel=$("selection");sel.replaceChildren(new Option("—",""));
@@ -35,7 +35,7 @@ function sync(){
 function requireProject(){if(!project)throw Error("Generate, import or load a project first.");return project;}
 function commit(mut){
  requireProject();let next=clone(project);mut(next);
- return api("preview",{project:next}).then(v=>{push();project=next;sync();invalidateAudit();show(v);});
+ return api("preview",{project:next}).then(v=>{++renderSeq;push();project=next;sync();invalidateAudit();show(v);});
 }
 function show(v){
  $("canvas").innerHTML=v.svg; // server creates SVG using XML escaping and validates every editable style.
@@ -48,7 +48,7 @@ async function render(){
 function sizeSvg(){const svg=$("canvas").querySelector("svg");if(svg&&project)svg.style.width=(project.layout.width*4/3*Number($("zoom").value)/100)+"px";}
 $("zoom").oninput=sizeSvg;
 function highlight(){document.querySelectorAll("#canvas .selected").forEach(e=>e.classList.remove("selected"));if(!selected)return;const elements=$("canvas").querySelectorAll(selected.startsWith("n:")?"[data-node]":"[data-edge]");for(const e of elements){if((e.dataset.node||e.dataset.edge)===selected.slice(2))e.classList.add("selected");}}
-function select(v){selected=v;$("selection").value=v;inspector();highlight();}
+function select(v){place=null;selected=v;$("selection").value=v;inspector();highlight();}
 $("selection").onchange=()=>select($("selection").value);
 function field(parent,label,name,value,type="text",options=null){
  const l=document.createElement("label");l.textContent=label;let el;
@@ -122,6 +122,55 @@ $("generate").onclick=()=>task(async()=>{if(!$("consent").checked)throw Error("E
 $("prompt").onclick=()=>task(async()=>{let v=await api("prompt",{source:$("source").value,design:design()});if(navigator.clipboard){await navigator.clipboard.writeText(v.prompt);status("Prompt copied. Paste into your preferred Agent only if permitted to share the manuscript.");}else{download(new Blob([v.prompt],{type:"text/plain"}),"planner-prompt.txt");status("Planner prompt saved locally.");}});
 $("apply").onclick=()=>task(async()=>{let v=await api("project",{source:$("source").value,design:design(),spec:JSON.parse($("spec").value),mode:"auto"});setProject(v.project);status("Imported spec rendered. Verify evidence and publication policy.");});
 $("demo").onclick=()=>task(async()=>{status("Rendering synthetic demo…");let v=await api("demo",{});setProject(v.project);status("Synthetic demo loaded. Drag a node or select an arrow.");});
+$("redesign").onclick=()=>task(async()=>{
+ if(!confirm("Apply new venue, size and palette? Geometry will be recomputed; Undo restores your previous project."))return;
+ let v=await api("redesign",{project:requireProject(),design:design(),source:$("source").value,mode:"auto"});
+ setProject(v.project);status("Brief applied and layout recomputed. Review evidence against any changed source text.");
+});
+$("addNode").onclick=()=>task(async()=>{
+ requireProject();const label=prompt("New node label");if(!label||!label.trim())return;
+ let id="node1",i=1;while(project.spec.nodes.some(n=>n.id===id))id="node"+(++i);
+ const phase=selected.startsWith("n:")?project.spec.nodes.find(n=>n.id===selected.slice(2)).phase:project.spec.phases[0];
+ const font=project.design.profile==="nature"?6:8;
+ await commit(q=>{
+   q.spec.nodes.push({id,label:label.trim(),role:"process",phase,evidence:"Unverified: author must supply source evidence"});
+   q.layout.nodes[id]={x:10,y:20,w:Math.min(100,q.layout.width-20),h:26,font,fill:"#F7F7F5",stroke:"#676D70",text:"#25282B",stroke_width:.7};
+ });
+ select("n:"+id);status("Node added. Move it to the intended location and supply evidence.");
+});
+$("addEdge").onclick=()=>{
+ if(busy||!project)return;
+ selected="";highlight();const p=$("inspector");p.replaceChildren();
+ const ids=project.spec.nodes.map(n=>n.id);
+ const a=field(p,"From","source",ids[0],"text",ids),b=field(p,"To","target",ids[1]||ids[0],"text",ids);
+ const l=field(p,"Payload / label","label","data"),k=field(p,"Kind","kind","data","text",["data","control","parameter","feedback"]);
+ const ev=field(p,"Evidence","evidence","Unverified: author must supply source evidence","textarea");
+ const btn=document.createElement("button");btn.textContent="Create arrow";p.append(btn);
+ btn.onclick=()=>task(async()=>{
+  const index=project.spec.edges.length,font=project.design.profile==="nature"?6:8;
+  await commit(q=>{
+   q.spec.edges.push({source:a.value,target:b.value,label:l.value,kind:k.value,evidence:ev.value});
+   q.layout.edges.push({bends:[],label_at:null,source_port:"auto",target_port:"auto",font,stroke_width:.7,stroke:"#676D70",text:"#25282B"});
+  });select("e:"+index);status("Arrow added. Scientific constraints checked; verify its source evidence.");
+ });
+};
+$("remove").onclick=()=>task(async()=>{
+ requireProject();if(!selected)throw Error("Select an element first.");
+ const s=selected;if(!confirm(s.startsWith("n:")?"Delete node, connected arrows, and any forbidden paths that reference it? This changes scientific meaning.":"Delete selected arrow? This changes scientific meaning."))return;
+ await commit(q=>{
+  if(s.startsWith("n:")){
+   const id=s.slice(2);q.spec.nodes=q.spec.nodes.filter(n=>n.id!==id);delete q.layout.nodes[id];
+   const keep=q.spec.edges.map((e,i)=>({e,g:q.layout.edges[i]})).filter(x=>x.e.source!==id&&x.e.target!==id);
+   q.spec.edges=keep.map(x=>x.e);q.layout.edges=keep.map(x=>x.g);
+   q.spec.forbidden_paths=q.spec.forbidden_paths.filter(e=>e.source!==id&&e.target!==id);
+  }else{let i=Number(s.slice(2));q.spec.edges.splice(i,1);q.layout.edges.splice(i,1);}
+ });select("");status("Element removed. Recheck scientific completeness.");
+});
+document.addEventListener("keydown",e=>{
+ if(busy||!project||!selected.startsWith("n:")||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
+ e.preventDefault();let s=Math.max(.1,Number($("snap").value)||.5)*(e.shiftKey?10:1),id=selected.slice(2);
+ task(async()=>{await commit(q=>{let n=q.layout.nodes[id];n.x=Math.round((n.x+({"ArrowLeft":-s,"ArrowRight":s}[e.key]||0))*1000)/1000;n.y=Math.round((n.y+({"ArrowUp":-s,"ArrowDown":s}[e.key]||0))*1000)/1000;});});
+});
 $("relayout").onclick=()=>task(async()=>{let v=await api("relayout",{project:requireProject(),mode:"auto"});setProject(v.project);status("New automatic layout. Undo to recover previous precision edits.");});
 $("applyPage").onclick=()=>task(async()=>{await commit(q=>{q.layout.height=Number($("height").value);q.layout.phase_font=Number($("phaseFont").value);});});
 $("applyCaption").onclick=()=>task(async()=>{await commit(q=>{q.spec.title=$("title").value;q.spec.caption=$("caption").value;});});

@@ -60,6 +60,12 @@ def dispatch(path,data):
             gen={"method":"external-import","model":None}
         return {"project":new_project(spec,source,d,gen,data.get("mode","auto"))}
     project=data["project"]
+    if path=="/api/redesign":
+        d=design_from(data["design"])
+        check_project(project)
+        spec=dict(project["spec"],width_pt=d["width_pt"])
+        source=normalize_source(data["source"]) if data.get("source") else ""
+        return {"project":new_project(spec,source,d,project.get("generation"),data.get("mode","auto"))}
     if path=="/api/relayout":
         d=check_project(project)
         return {"project":new_project(project["spec"],project.get("source",""),d,project.get("generation"),data.get("mode","auto"))}

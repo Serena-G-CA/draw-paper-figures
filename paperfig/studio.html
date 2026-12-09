@@ -13,7 +13,7 @@
 <label>Relevant manuscript text<textarea id="source" placeholder="Paste abstract and methods. Evidence references use extracted line numbers."></textarea></label>
 <label>Target venue<input id="venue" value="ICML" placeholder="e.g. ICML, NeurIPS, RAL"></label>
 <div class="two"><label>Insertion width (pt)<input id="width" type="number" min="72" max="1200" step=".1" value="360"></label><label>Paper profile / palette<select id="palette"><option>architecture</option><option>audit</option><option>control</option><option>multimodal</option><option>agent</option><option>theory</option><option>teaser</option><option>classic</option><option>monochrome</option></select></label></div>
-<div class="row"><button id="natureSingle">89 mm</button><button id="natureDouble">183 mm</button><button id="brief">Check venue</button></div>
+<div class="row"><button id="natureSingle">89 mm</button><button id="natureDouble">183 mm</button><button id="brief">Check venue</button><button id="redesign">Apply brief &amp; relayout</button></div>
 <label>Figure type<select id="figureType"><option>method overview</option><option>architecture</option><option>training/inference</option><option>audit protocol</option><option>control loop</option><option>experimental workflow</option><option>theoretical mechanism</option><option>custom</option></select></label>
 <label>Specific requirements<textarea id="requirements" placeholder="Column width, notation, emphasis, layout, journal instructions…"></textarea></label>
 <div id="policy" class="muted"></div>
@@ -23,7 +23,7 @@
 <details><summary>Numbered source lines</summary><pre id="lines">No source yet.</pre></details>
 </section>
 <section><h2>2 · Figure canvas</h2>
-<div class="toolbar"><button id="undo">Undo</button><button id="redo">Redo</button><button id="relayout">Auto layout</button><button id="audit" class="primary">Run audit</button><label style="margin:0">Zoom <input id="zoom" type="range" min="60" max="260" value="140"></label><label style="margin:0">Snap (pt)<input id="snap" type="number" min=".1" max="20" step=".1" value=".5" style="width:65px"></label></div>
+<div class="toolbar"><button id="addNode">+ Node</button><button id="addEdge">+ Arrow</button><button id="remove">Delete selected</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="relayout">Auto layout</button><button id="audit" class="primary">Run audit</button><label style="margin:0">Zoom <input id="zoom" type="range" min="60" max="260" value="140"></label><label style="margin:0">Snap (pt)<input id="snap" type="number" min=".1" max="20" step=".1" value=".5" style="width:65px"></label></div>
 <div class="canvas" id="canvas"><div class="muted">Generate or load an editable figure.</div></div>
 <div class="row" style="justify-content:space-between;margin-top:6px"><small id="dimensions">Physical page dimensions appear here</small><small>Drag nodes · select arrows · precise properties at right</small></div>
 <details open><summary>Live geometry warnings</summary><pre id="warnings">No figure yet.</pre></details>

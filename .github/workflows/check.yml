@@ -22,12 +22,15 @@ jobs:
           python3 -m paperfig render examples/train-deploy.json --out build/train-deploy
           python3 -m paperfig render examples/independent-audit.json --out build/audit-auto --layout auto --palette audit
           python3 -m paperfig atlas "forecasting time grid" --limit 3
+          node --check paperfig/studio.js
       - name: Verify installed command
         run: |
           python3 -m venv /tmp/paperfig-env
           /tmp/paperfig-env/bin/python -m pip install .
           /tmp/paperfig-env/bin/paperfig validate examples/independent-audit.json
           /tmp/paperfig-env/bin/paperfig atlas "forecasting" --limit 3
+          /tmp/paperfig-env/bin/paperfig studio --help
+          /tmp/paperfig-env/bin/python -c 'from importlib.resources import files; assert files("paperfig").joinpath("studio.html").is_file(); assert files("paperfig").joinpath("studio.js").is_file()'
       - name: Upload generated examples
         uses: actions/upload-artifact@v4
         with:

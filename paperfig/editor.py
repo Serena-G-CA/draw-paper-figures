@@ -111,7 +111,19 @@ def new_project(spec, source, design, generation=None, mode="auto"):
         if raw_edge.get("lp"):
             label_at=xy(*map(float,raw_edge["lp"].split(",")))
             label_at[1]+=font*.32
-        edges.append({"bends":[],"label_at":label_at,"source_port":"auto","target_port":"auto",
+        bends=[]
+        for op in raw_edge.get("_draw_",[]):
+            if op.get("op") not in ("b","B"): continue
+            pts=op.get("points",[])
+            if len(pts)<4 or (len(pts)-1)%3: continue
+            for j in range(0,len(pts)-1,3):
+                p0,p1,p2,p3=pts[j:j+4]
+                for t in (.25,.5,.75,1.):
+                    u=1-t
+                    bends.append(xy(*[u**3*p0[k]+3*u*u*t*p1[k]+3*u*t*t*p2[k]+t**3*p3[k] for k in (0,1)]))
+        if len(bends)>16:
+            bends=[bends[round(i*(len(bends)-1)/15)] for i in range(16)]
+        edges.append({"bends":bends,"label_at":label_at,"source_port":"auto","target_port":"auto",
                       "font":font,"stroke_width":.7,"stroke":"#676D70","text":"#25282B"})
     project={"version":1,"spec":copy.deepcopy(spec),"source":source,"design":design,
              "generation":generation or {"method":"author-imported","model":None},
@@ -268,6 +280,9 @@ def inspect(project, path, geometry):
             "limitations":["A quote match does not establish scientific entailment.","Verify arrow meaning, visual reading order, equations and publication/AI policy manually."]}
     if d["profile"]=="nature" and project["layout"]["height"]>170*72/25.4:
         result["geometry"]["warnings"].append("Nature primary figure exceeds 170 mm height")
+    original=project.get("generation",{}).get("source_sha256")
+    if original and original!=result["evidence"]["source_sha256"]:
+        result["geometry"]["warnings"].append("Source differs from the manuscript used for model planning; recheck evidence and semantics")
     if d["profile"]=="nature" and project.get("generation",{}).get("method")!="author-imported":
         result["geometry"]["warnings"].append("Nature AI policy: author-origin not established; not submission-certified")
     return result

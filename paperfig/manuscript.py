@@ -102,7 +102,7 @@ def evidence_report(spec, source):
     def squish(s): return " ".join(s.split())
     for kind, entries in (("node",spec["nodes"]),("edge",spec["edges"])):
         for i,e in enumerate(entries):
-            m=re.fullmatch(r"L([1-9]\d*)(?:-L([1-9]\d*))?:\s*(.+)",e["evidence"])
+            m=re.fullmatch(r"L([1-9]\d{0,5})(?:-L([1-9]\d{0,5}))?:\s*(.+)",e["evidence"])
             good=False
             if m:
                 a,b=int(m[1]),int(m[2] or m[1])
