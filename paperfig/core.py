@@ -2,6 +2,7 @@
 import json
 import re
 from collections import deque
+from .publication import options, node_colors
 
 ID = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,63}$")
 ROLES = {"input", "process", "contribution", "decision", "output", "store"}
@@ -126,8 +127,9 @@ def quote(text):
     # Force literal strings; prevent Graphviz escape expansion.
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
-def compile_dot(spec):
+def compile_dot(spec, profile="default", palette="classic"):
     validate(spec)
+    cfg = options(profile, palette)
     q = quote
     out = ["digraph paperfig {",
            f"  graph [rankdir={spec['direction']}, bgcolor=\"white\", pad=0.10, nodesep=0.30, ranksep=0.44, fontname=\"Times New Roman\", fontsize=10];",
@@ -139,8 +141,10 @@ def compile_dot(spec):
             if n["phase"] != phase:
                 continue
             attrs = [f"label={q(n['label'])}"]
+            colors = node_colors(n["role"], palette)
+            attrs += [f"fillcolor={q(colors['fill'])}", f"color={q(colors['stroke'])}", f"fontcolor={q(colors['text'])}"]
             if n["role"] == "contribution":
-                attrs += ['fillcolor="#E3EDE5"', 'color="#4A7458"', 'penwidth=1.4']
+                attrs += ['penwidth=1.4']
             elif n["role"] == "decision":
                 attrs += ["shape=diamond", 'style="filled"']
             elif n["role"] == "store":
@@ -158,4 +162,4 @@ def compile_dot(spec):
         elif e["kind"] == "feedback":
             attrs += ["style=dashed", "constraint=false"]
         out.append(f"  {q(e['source'])} -> {q(e['target'])} [{', '.join(attrs)}];")
-    return "\n".join(out + ["}", ""])
+    return "\n".join(out + ["}", ""]).replace('fontname="Times New Roman"', 'fontname=' + q(cfg["font"]))

@@ -14,7 +14,8 @@ def length_pt(value):
         raise ValueError(f"unsupported SVG length: {value!r}")
     return float(m[1]) * {None:.75,"px":.75,"pt":1,"in":72,"mm":72/25.4,"cm":72/2.54}[m[2]]
 
-def check_svg(path, insertion_width=None, minimum_pt=8):
+def check_svg(path, insertion_width=None, minimum_pt=8, font=FONT, maximum_pt=None):
+    allowed = FALLBACKS if font == FONT else {font.lower(), "helvetica", "liberation sans", "sans-serif"}
     root = ET.parse(path).getroot()
     width = length_pt(root.get("width"))
     if insertion_width is None:
@@ -50,8 +51,8 @@ def check_svg(path, insertion_width=None, minimum_pt=8):
             label=el.text.strip()[:80]
             names=[n.strip().strip("'\"").lower() for n in (family or "").split(",")]
             families.add(family or "(unset)")
-            if names[0]!=FONT.lower() or any(n not in FALLBACKS for n in names):
-                errors.append(f"{label}: expected Times New Roman first and serif-only fallbacks, got {family!r}")
+            if names[0]!=font.lower() or any(n not in allowed for n in names):
+                errors.append(f"{label}: expected {font} first and compatible fallbacks, got {family!r}")
             m=re.fullmatch(f"({NUM})(px|pt)?",size or "")
             if not m:
                 errors.append(f"{label}: unsupported or missing font-size {size!r}")
@@ -60,6 +61,8 @@ def check_svg(path, insertion_width=None, minimum_pt=8):
                 sizes.append(pt)
                 if pt+.02<minimum_pt:
                     errors.append(f"{label}: effective size {pt:.2f} pt below {minimum_pt:g} pt")
+                if maximum_pt is not None and pt-.02>maximum_pt:
+                    errors.append(f"{label}: effective size {pt:.2f} pt above {maximum_pt:g} pt")
         for child in el:
             walk(child,family,size)
             if tag in (SVG+"text",SVG+"tspan") and (child.tail or "").strip():

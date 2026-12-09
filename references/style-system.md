@@ -70,3 +70,5 @@ Trace each edge against the manuscript; check phase/access boundaries and failur
 ## Mandatory typography contract
 
 All original diagrams request Times New Roman first. SVG fallbacks: Times, Liberation Serif, serif. Graphviz resolves the requested family via the host font system. CI uses available serif fallbacks; it does not certify exact embedded fonts. Install licensed Times New Roman locally and inspect `pdffonts figure.pdf` before claiming actual TNR. Do not redistribute proprietary fonts. Keep prose and operators upright, variables italic, bold limited to panel headings, and at most three type sizes. Target 8–10 pt at insertion (8 pt lint floor, not a universal venue rule). Run `python scripts/check_typography.py assets/horizon.svg --width-pt 240`; unsupported SVG geometry or CSS requires review. The source audit does not verify text overlap, clipping or actual font embedding.
+
+The default Times New Roman contract is overridden by an explicitly selected venue profile when its documented typography differs (e.g. Nature). See [publication profiles](../docs/publication-quality.md). Do not present house palette choices as venue mandates.
