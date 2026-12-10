@@ -221,5 +221,16 @@
     "status": "partial_pilot_compared",
     "round": "rounds/mixer-axis/README.md",
     "remaining": "Full architecture, independent transfer, grayscale contrast and actual insertion proof; figure-description leakage before freeze"
+  },
+  {
+    "id": "swin-2",
+    "paper": "Swin Transformer",
+    "url": "https://arxiv.org/pdf/2103.14030v2#page=2",
+    "figure": "2",
+    "focus": "coordinate-preserving partition geometry and boundary semantics",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/15-swin.md",
+    "remaining": "Caption cue exposure; baseline raster not frozen; insertion-width and grayscale proof, cyclic masking and independent transfer"
   }
 ]

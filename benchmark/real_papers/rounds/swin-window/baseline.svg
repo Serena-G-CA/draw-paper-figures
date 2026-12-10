@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="190" viewBox="0 0 640 190">
+<title>Initial text-driven Swin attention schematic</title>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#46566a"/></marker></defs>
+<g font-family="Times New Roman,serif" font-size="17" text-anchor="middle" fill="#263343" stroke-linejoin="round">
+<g stroke="#63798c" fill="#edf2f6"><rect x="15" y="62" width="115" height="62" rx="6"/><rect x="160" y="62" width="140" height="62" rx="6"/><rect x="330" y="62" width="145" height="62" rx="6" fill="#f9ead5" stroke="#ad8050"/><rect x="505" y="62" width="120" height="62" rx="6"/></g>
+<g stroke="#46566a" stroke-width="1.5" marker-end="url(#a)"><path d="M130 93H157"/><path d="M300 93H327"/><path d="M475 93H502"/></g>
+<text x="72" y="89">Feature</text><text x="72" y="109">patches</text><text x="230" y="89">Local window</text><text x="230" y="109">attention</text><text x="402" y="89">Shifted window</text><text x="402" y="109">attention</text><text x="565" y="89">Cross-window</text><text x="565" y="109">features</text>
+<text x="320" y="153" font-size="14">Consecutive layers enable communication across initial windows.</text>
+</g></svg>
