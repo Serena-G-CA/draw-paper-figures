@@ -108,3 +108,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 22
 
 [Neural ODE](rounds/22-neural-ode.md): Figure 1 target fixed before PDF reveal; matched coordinate panels, explicit curve/evaluation separation and vector arrows. Development comparison only.
+
+## Round 23
+
+[Control Barrier Functions](rounds/23-cbf.md): preselected Figure 1 and geometric baseline, physical task-to-constraint comparison, reusable region glyph and claim-first form selection. Development only.

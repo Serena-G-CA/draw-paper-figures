@@ -342,5 +342,16 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/22-neural-ode.md",
     "remaining": "Illustrative field and evaluation locations, no actual solver output or pre-reveal raster, independent visual review and transfer"
+  },
+  {
+    "id": "cbf-1",
+    "paper": "Control Barrier Functions: Theory and Applications",
+    "url": "https://arxiv.org/pdf/1903.11199v1#page=7",
+    "figure": "1",
+    "focus": "physical task and constraint geometry, terminal target versus pointwise constraints",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/23-cbf.md",
+    "remaining": "Illustrative geometry, no real robot render or control validation; no frozen baseline raster, independent review or print proof"
   }
 ]

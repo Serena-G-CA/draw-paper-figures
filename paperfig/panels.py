@@ -67,6 +67,23 @@ def glyph(group, item, w, h):
                 for j, role in enumerate(row):
                     element(group, "rect", x=x+j*a/n, y=y+i*b/len(rows), width=a/n,
                             height=b/len(rows), fill=color(role), stroke=ink, stroke_width=.4)
+    elif kind == "region":
+        rings = item["rings"]
+        if not isinstance(rings, list) or not 1 <= len(rings) <= 16:
+            raise ValueError("invalid region rings")
+        segments = []
+        for ring in rings:
+            if not isinstance(ring, list) or not 3 <= len(ring) <= 400:
+                raise ValueError("invalid boundary")
+            pts = [point(p, w, h) for p in ring]
+            if len(set(pts)) < 3:
+                raise ValueError("degenerate boundary")
+            area = sum(x*v-u*y for (x,y),(u,v) in zip(pts, pts[1:]+pts[:1]))
+            if abs(area) < 1e-8:
+                raise ValueError("zero-area boundary")
+            segments.append("M " + " L ".join(f"{x},{y}" for x,y in pts) + " Z")
+        element(group, "path", d=" ".join(segments), fill=fill, fill_rule="evenodd",
+                fill_opacity=.65, stroke=ink, stroke_width=.8)
     elif kind == "curve":
         points = item["points"]
         if not isinstance(points, list) or not 2 <= len(points) <= 400:

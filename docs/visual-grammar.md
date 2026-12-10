@@ -45,3 +45,9 @@ For statistical and empirical figures, distinguish a mechanism explanation from 
 ## Continuous dynamics grammar
 
 For continuous dynamics, preserve matched state/depth axes, separate the sampled rendering of a continuous solution from numerical evaluation locations, and distinguish local vector directions from state trajectories. Mark illustrative dynamics and evaluation schedules as schematic unless supplied by a real solver. Do not encode time as a chain of boxes when the scientific contribution is a transformation law. Reuse explicit curves, evaluation indices and vector arrows in the panel compositor. Avoid equating displayed sample density with actual function evaluations.
+
+## Constraint geometry and claim-first form selection
+
+For constrained control, distinguish the physical workspace, state space and control-input space. Show the actual task and intersecting constraints in the coordinates they restrict; distinguish admissible regions, excluded regions, target sets and trajectories. A drawn feasible area is not a safety certificate. Separate a geometric illustration from simulation and hardware evidence. Use task geometry and a separate or overlaid mathematical view if it explains the same coordinates. Do not confuse a state constraint with an admissible input set. See [Round 23](../benchmark/real_papers/rounds/23-cbf.md).
+
+Before composing, identify the relation that must be visible: execution dependency → graph; continuous law → axes and curves; feasibility → boundaries and region; physical structure → spatial glyphs; experimental claim → measured evidence panels. Multiple forms are warranted only if each contributes distinct evidence or explanation. This is an authoring heuristic, not an automatic classifier.

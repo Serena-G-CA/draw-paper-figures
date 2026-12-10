@@ -55,3 +55,18 @@ class PanelTests(unittest.TestCase):
         for to in ([10, 20], [101, 20]):
             with self.assertRaises(ValueError):
                 render("A", 100, 100, [dict(panel, glyphs=[{"kind": "vector", "at": [10, 20], "to": to}])])
+
+    def test_constraint_region_fixture(self):
+        p = ROOT / "benchmark/real_papers/rounds/cbf/revised.json"
+        root = ET.fromstring(render(**json.loads(p.read_text())))
+        path = root.find(".//s:path[@fill-rule='evenodd']", NS)
+        self.assertIsNotNone(path)
+        self.assertEqual(path.get("d").count(" Z"), 2)
+
+    def test_region_validation(self):
+        panel = {"id": "a", "at": [0, 0], "size": [100, 100],
+                 "title": "Region", "evidence": "schematic"}
+        for rings in ([], [[[1, 1], [2, 2], [3, 3]]],
+                      [[[1, 1], [20, 2], [101, 3]]]):
+            with self.assertRaises(ValueError):
+                render("A", 100, 100, [dict(panel, glyphs=[{"kind": "region", "rings": rings}])])
