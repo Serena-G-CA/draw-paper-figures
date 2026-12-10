@@ -1,0 +1,3 @@
+# Round 27 pre-reveal
+
+Target: A generative model for inorganic materials design (MatterGen), Nature 639, 624–632 (2025), final published Figure 6, DOI 10.1038/s41586-025-08628-5. Chosen before inspecting target image or PDF. Input: title/abstract and indexed search excerpts, including the statement that synthesis and measured property provide proof of concept. Not strictly abstract-only: target number and result context were visible in search snippets. No target pixels inspected in this session before freeze. One assistant, one source-only baseline, prior training exposure possible; no independent blind control. Baseline is a simple conceptual diagram, not a fair comparison against an unaided model.

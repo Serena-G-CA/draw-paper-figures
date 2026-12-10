@@ -60,3 +60,6 @@ For a mathematical claim, record assumptions, quantified variables, domain, stri
 
 ### Physical scenes and time
 Choose a physical scene or sourced photograph when hardware, contact or environment is the claim. Separate teleoperation, autonomous trial, simulation and schematic. Independent tasks form a captioned gallery, not a timeline. For a single sampled trajectory preserve frame, scale, robot identity, orientation, static scene and timestamp units across snapshots; show only recorded prefix history. Do not infer intervening motion, collision clearance, contacts or success from a sparse sequence. See [Mobile ALOHA development comparison](../benchmark/real_papers/rounds/26-mobile-aloha.md).
+
+### Evidence-first multi-panel composition
+Give the decisive claim or measurement a focal region rather than defaulting to equal-size boxes. Use supporting panels to explain, compare, qualify or validate it; keep measured, computed and schematic evidence distinct. Match dimensions, frames and units for paired views. Record reading order and cross-panel dependencies without implying causality; a shared sample ID is not a process arrow. Use a grid with bounded gutters and nominal insertion-size checks, then visually inspect the result. See [Round 27](../benchmark/real_papers/rounds/27-mattergen-narrative.md).

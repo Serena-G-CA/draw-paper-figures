@@ -1,0 +1,80 @@
+{
+  "title": "Experimental validation narrative — evidence inventory",
+  "width": 480,
+  "height": 330,
+  "grid": [
+    4,
+    4
+  ],
+  "gap": 8,
+  "panels": [
+    {
+      "id": "xrd",
+      "title": "Diffraction and refinement",
+      "cell": [
+        0,
+        0,
+        4,
+        2
+      ],
+      "role": "measurement",
+      "priority": "focus",
+      "claim": "Does the measured diffraction pattern support the refined structure?",
+      "evidence": "missing"
+    },
+    {
+      "id": "predicted",
+      "title": "Predicted ordered structure",
+      "cell": [
+        0,
+        2,
+        2,
+        1
+      ],
+      "role": "structure",
+      "priority": "support",
+      "claim": "What structure was proposed for synthesis?",
+      "evidence": "missing",
+      "comparison_group": "crystal",
+      "frame": "matched structure views (required; not available)"
+    },
+    {
+      "id": "property",
+      "title": "Target vs computed property",
+      "cell": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "role": "comparison",
+      "priority": "support",
+      "claim": "How do computed properties compare with conditioning targets?",
+      "evidence": "missing",
+      "after": [
+        "xrd",
+        "predicted"
+      ]
+    },
+    {
+      "id": "refined",
+      "title": "Refined disordered structure",
+      "cell": [
+        0,
+        3,
+        2,
+        1
+      ],
+      "role": "structure",
+      "priority": "support",
+      "claim": "How does the experimentally refined structure differ?",
+      "evidence": "missing",
+      "after": [
+        "xrd",
+        "predicted"
+      ],
+      "comparison_group": "crystal",
+      "frame": "matched structure views (required; not available)"
+    }
+  ]
+}

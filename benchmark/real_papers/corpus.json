@@ -386,5 +386,16 @@
     "status": "partial_pilot_compared",
     "round": "rounds/26-mobile-aloha.md",
     "remaining": "No actual photos or measured pose logs in revised figure; symbolic separate storyboard, source-only freeze, no print proof or independent rating."
+  },
+  {
+    "id": "mattergen-6",
+    "paper": "A generative model for inorganic materials design",
+    "url": "https://doi.org/10.1038/s41586-025-08628-5",
+    "figure": "6",
+    "focus": "primary evidence, heterogeneous supporting panels, matched comparison, reading order",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/27-mattergen-narrative.md",
+    "remaining": "Cropped publisher preview and caption only; no PDF screenshot, underlying data, reconstructed views, independent visual review or print proof."
   }
 ]
