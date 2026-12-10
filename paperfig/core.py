@@ -23,7 +23,7 @@ def obj(value, required, optional, where):
 
 def string(value, where, limit=1000):
     need(isinstance(value, str) and 0 < len(value.strip()) <= limit and len(value) <= limit, f"{where}: expected nonempty string (max {limit})")
-    need(not any(ord(c) < 32 or ord(c) == 127 for c in value), f"{where}: control characters prohibited")
+    need(not any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF or ord(c) in (0xFFFE, 0xFFFF) for c in value), f"{where}: control characters or invalid XML characters prohibited")
 
 def ident(value, where):
     need(isinstance(value, str) and ID.fullmatch(value) is not None, f"{where}: invalid identifier")
@@ -34,20 +34,28 @@ def array(value, where, maximum, minimum=0):
 def enum(value, values, where):
     need(isinstance(value, str) and value in values, f"{where}: unexpected value")
 
-def read_spec(path):
+def parse_json(text):
+    """Parse strict JSON without duplicate keys or nonstandard constants."""
     def unique(pairs):
         result = {}
         for k, v in pairs:
             need(k not in result, f"duplicate JSON key: {k}")
             result[k] = v
         return result
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read(1_000_001)
-    need(len(text) <= 1_000_000, "specification exceeds 1 MB")
+    def reject_constant(value):
+        raise SpecError(f"invalid JSON constant: {value}")
     try:
-        return json.loads(text, object_pairs_hook=unique)
-    except (json.JSONDecodeError, RecursionError) as exc:
+        return json.loads(text, object_pairs_hook=unique, parse_constant=reject_constant)
+    except (ValueError, RecursionError) as exc:
+        if isinstance(exc, SpecError):
+            raise
         raise SpecError(f"invalid JSON: {exc}") from exc
+
+def read_spec(path):
+    with open(path, "rb") as handle:
+        raw = handle.read(1_000_001)
+    need(len(raw) <= 1_000_000, "specification exceeds 1 MB")
+    return parse_json(raw.decode("utf-8"))
 
 def find_path(adjacency, source, target):
     queue = deque([(source, [source])])

@@ -103,6 +103,20 @@ class CompilerTests(unittest.TestCase):
             with self.assertRaisesRegex(SpecError, "duplicate JSON key"):
                 read_spec(path)
 
+    def test_nonstandard_json_constants(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.json"
+            for constant in ("NaN", "Infinity", "-Infinity"):
+                path.write_text('{"width_pt":' + constant + "}", encoding="utf-8")
+                with self.assertRaisesRegex(SpecError, "invalid JSON constant"):
+                    read_spec(path)
+
+    def test_invalid_xml_character(self):
+        for value in ("\ud800", "\uffff"):
+            self.spec["nodes"][0]["label"] = "invalid" + value
+            with self.assertRaises(SpecError):
+                validate(self.spec)
+
     def test_cli_invalid(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "invalid.json"

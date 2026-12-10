@@ -12,7 +12,7 @@ import urllib.error
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from .core import validate, SpecError
+from .core import validate, SpecError, parse_json
 from .publication import options
 
 MAX_BYTES = 15 * 1024 * 1024
@@ -52,16 +52,19 @@ def extract(filename, data):
                 raise ValueError("Extracted PDF text too large; select relevant sections")
             return normalize_source(out.read_text(encoding="utf-8"))
     if ext == ".docx":
-        with zipfile.ZipFile(io.BytesIO(data)) as z:
-            info=z.getinfo("word/document.xml")
-            if info.file_size>2_000_000:
-                raise ValueError("DOCX document XML too large")
-            raw=z.read(info)
-            if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
-                raise ValueError("XML declarations are not supported")
-            root=ET.fromstring(raw)
-            ns="{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-            return normalize_source("\n".join("".join(t.text or "" for t in p.iter(ns+"t")) for p in root.iter(ns+"p")))
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                info=z.getinfo("word/document.xml")
+                if info.file_size>2_000_000:
+                    raise ValueError("DOCX document XML too large")
+                raw=z.read(info)
+        except (zipfile.BadZipFile, KeyError, RuntimeError) as exc:
+            raise ValueError("Invalid or unreadable DOCX document") from exc
+        if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
+            raise ValueError("XML declarations are not supported")
+        root=ET.fromstring(raw)
+        ns="{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        return normalize_source("\n".join("".join(t.text or "" for t in p.iter(ns+"t")) for p in root.iter(ns+"p")))
     raise ValueError("Supported files: PDF, DOCX, TXT, Markdown, LaTeX (.tex). No code is executed.")
 
 def venue_profile(venue):
@@ -70,9 +73,9 @@ def venue_profile(venue):
     key=venue.casefold()
     if "nature" in key or "springer nature" in key:
         return "nature"
-    if any(s in key for s in ("ieee","ral","ra-l","t-ro","tro","icra","iros","tnnls","t-ase","tase","t-pami","tpami")):
+    if any(re.search(r"(?<!\w)"+re.escape(s)+r"(?!\w)",key) for s in ("ieee","ral","ra-l","t-ro","tro","icra","iros","tnnls","t-ase","tase","t-pami","tpami")):
         return "ieee"
-    if any(s in key for s in ("icml","iclr","neurips","nips","kdd","aistats","uai","cvpr","eccv","iccv","acl","emnlp","wsdm","jmlr","aaai","ijcai","colm")):
+    if any(re.search(r"(?<!\w)"+re.escape(s)+r"(?!\w)",key) for s in ("icml","iclr","neurips","nips","kdd","aistats","uai","cvpr","eccv","iccv","acl","emnlp","wsdm","jmlr","aaai","ijcai","colm")):
         return "ml"
     return "default"
 
@@ -166,8 +169,8 @@ def plan(source, design, consent=False, opener=None):
         with (opener or urllib.request.urlopen)(req,timeout=120) as res:
             raw=res.read(1_000_001)
         if len(raw)>1_000_000: raise ValueError("Model response too large")
-        result=json.loads(raw)
-        spec=json.loads(result["choices"][0]["message"]["content"])
+        result=parse_json(raw)
+        spec=parse_json(result["choices"][0]["message"]["content"])
     except urllib.error.HTTPError as exc:
         raise ValueError("Configured model provider returned HTTP %d; check model and account settings"%exc.code) from None
     except (urllib.error.URLError,KeyError,IndexError,TypeError,json.JSONDecodeError) as exc:
