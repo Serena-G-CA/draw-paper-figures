@@ -150,5 +150,16 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/10-densenet.md",
     "remaining": "Full manuscript-text input, independent transfer, original-size proof, spatial feature-map glyphs"
+  },
+  {
+    "id": "senet-1",
+    "paper": "SENet",
+    "url": "https://arxiv.org/abs/1709.01507",
+    "figure": "1",
+    "focus": "rank-aware tensor glyphs and channel recalibration",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/11-senet.md",
+    "remaining": "Independent transfer, original insertion-width proof, measured weights absent"
   }
 ]
