@@ -161,5 +161,16 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/11-senet.md",
     "remaining": "Independent transfer, original insertion-width proof, measured weights absent"
+  },
+  {
+    "id": "mlp-mixer-1",
+    "paper": "MLP-Mixer",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2021/file/cba0a4ee5ccd02fda0fe3f9a3e7b89fe-Paper.pdf",
+    "figure": "1",
+    "focus": "axis-aware tensor mixing and shared parameters",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/mixer-axis/README.md",
+    "remaining": "Full architecture overview, independent transfer, stronger grayscale contrast, actual insertion proof; figure-description leakage before freeze"
   }
 ]
