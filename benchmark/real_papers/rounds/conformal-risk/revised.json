@@ -1,0 +1,111 @@
+{
+  "title": "FNR control: observation, risk and set-size cost",
+  "width": 480,
+  "height": 180,
+  "panels": [
+    {
+      "id": "example",
+      "at": [
+        5,
+        4
+      ],
+      "size": [
+        470,
+        91
+      ],
+      "title": "a  Pixelwise errors — symbolic example",
+      "evidence": "schematic",
+      "glyphs": [
+        {
+          "kind": "matrix",
+          "at": [
+            6,
+            17
+          ],
+          "size": [
+            48,
+            48
+          ],
+          "cells": [
+            [
+              "neutral",
+              "neutral",
+              "neutral",
+              "neutral"
+            ],
+            [
+              "neutral",
+              "white",
+              "white",
+              "neutral"
+            ],
+            [
+              "input",
+              "white",
+              "warning",
+              "neutral"
+            ],
+            [
+              "neutral",
+              "neutral",
+              "neutral",
+              "neutral"
+            ]
+          ]
+        },
+        {
+          "kind": "text",
+          "at": [
+            64,
+            31
+          ],
+          "text": "White: correct foreground; blue: false positive; red: false negative"
+        },
+        {
+          "kind": "text",
+          "at": [
+            64,
+            49
+          ],
+          "text": "FNR = missed true pixels / true pixels"
+        },
+        {
+          "kind": "text",
+          "at": [
+            64,
+            65
+          ],
+          "text": "Target: expected FNR ≤ α (not a guarantee for every split)"
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "at": [
+        5,
+        99
+      ],
+      "size": [
+        229,
+        75
+      ],
+      "title": "b  FNR across random splits",
+      "evidence": "missing",
+      "glyphs": []
+    },
+    {
+      "id": "cost",
+      "at": [
+        246,
+        99
+      ],
+      "size": [
+        229,
+        75
+      ],
+      "title": "c  Set size / true object size",
+      "evidence": "missing",
+      "glyphs": []
+    }
+  ]
+}

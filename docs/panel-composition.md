@@ -1,0 +1,12 @@
+# Composable scientific panels (experimental)
+
+Run `python -m paperfig.panels SPEC.json OUTPUT.svg`. See the [CRC fixture](../benchmark/real_papers/rounds/conformal-risk/revised.json). Coordinates are in points; each panel has an ID, title, origin, size and evidence status. Compose matrices, rectangles, ellipses, explicit graphs, trajectories and text with one renderer. A matrix can express masked sets or occupancy; an ellipse represents schematic set geometry, not a mathematical proof. The palette is shared within this composer. Native tensor depth, general constraints, automatic layout, cross-panel edges and measured chart support are not implemented yet.
+
+## Whole-manuscript design record
+Before drawing any figure, record each claim, source section, figure role (mechanism, evidence, limitation), required evidence, target width, shared symbol/color map and planned panel reading order. Cross-check repeated objects and units across figures. Use one publication profile and explicitly justify deviations. This is a manual workflow, not yet automatic multi-figure generation.
+
+## Visual Critic protocol
+Render before/after at the same physical width. Inspect the image, not just the source. Record per-panel (1) scientific fidelity, (2) focal hierarchy, (3) spacing and text readability, (4) redundant color cues and grayscale, (5) unnecessary boxes or repeated labels. Describe concrete visible defects and locations, suggest a bounded edit, rerender and compare without silently changing semantics. Preserve failure artifacts. Use geometric lint as a separate check, never as an aesthetic score. A vision model or human reviewer is required; no integrated autonomous visual critic is claimed.
+
+## Independent evaluation
+Development paper identities are public and cannot be used as held-out cases. An independent curator should seal a paper-level split (related versions together), record a hash and freeze the skill commit before generation. Compare the same base model with/without Skill; if comparing GPT and Claude, hold tools, prompts, source excerpts, token/time budget and output constraints fixed. Randomize output labels; two raters should inspect insertion-sized renderings, include failures and report per-paper differences and uncertainty. No scores until actual independent reviews exist.
