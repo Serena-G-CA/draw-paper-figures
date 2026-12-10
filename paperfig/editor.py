@@ -30,7 +30,7 @@ def tag(parent,name,attrs=None,text=None):
     return e
 
 def num(v,lo,hi,name):
-    if type(v) not in (int,float) or not math.isfinite(v) or not lo<=v<=hi:
+    if type(v) not in (int,float) or not lo<=v<=hi:
         raise ValueError(name+" out of range")
     return v
 
@@ -43,7 +43,7 @@ def point(p):
     return [num(v,-2000,4000,"point") for v in p]
 
 def check_project(project):
-    if not isinstance(project,dict) or project.get("version")!=1: raise ValueError("Unknown project format")
+    if not isinstance(project,dict) or type(project.get("version")) is not int or project.get("version")!=1: raise ValueError("Unknown project format")
     spec=project["spec"]
     validate(spec)
     d=project["design"]

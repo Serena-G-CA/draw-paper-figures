@@ -38,3 +38,10 @@ class TypographyTests(unittest.TestCase):
 
     def test_compiler_font(self):
         self.assertEqual(compile_dot(read_spec(ROOT/"examples/independent-audit.json")).count('fontname="Times New Roman"'),3)
+
+    def test_repository_assets_obey_typography_contract(self):
+        for path in sorted((ROOT / "assets").glob("*.svg")):
+            with self.subTest(asset=path.name):
+                report = check_svg(path)
+                self.assertEqual(report["errors"], [])
+                self.assertEqual(report["warnings"], [])

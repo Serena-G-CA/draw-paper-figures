@@ -9,7 +9,7 @@ import tempfile
 from xml.etree import ElementTree as ET
 
 from . import __version__
-from .core import SpecError, compile_dot, read_spec, validate
+from .core import SpecError, compile_dot, read_spec, validate, parse_json
 from .typography import check_svg
 from .publication import options, PROFILES, PALETTES
 from .quality import pdf_fonts, quality_gate
@@ -119,7 +119,7 @@ def main(argv=None):
                 project=new_project(spec,source,d,generation)
             else:
                 if args.project.stat().st_size>2_000_000: raise SpecError("Project too large")
-                project=json.loads(args.project.read_text(encoding="utf-8"))
+                project=parse_json(args.project.read_text(encoding="utf-8"))
             payload=export_bundle(project,args.dpi)
             args.out.parent.mkdir(parents=True,exist_ok=True)
             with args.out.open("xb") as handle:handle.write(payload)
@@ -144,6 +144,6 @@ def main(argv=None):
             if args.strict and report["quality_gate"]["status"] != "checks_clear":
                 return 2
         return 0
-    except (ValueError, OSError, KeyError, TypeError, IndexError, subprocess.SubprocessError, ET.ParseError, UnicodeError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, IndexError, RecursionError, OverflowError, subprocess.SubprocessError, ET.ParseError, UnicodeError) as exc:
         print(f"paperfig: {exc}", file=sys.stderr)
         return 2

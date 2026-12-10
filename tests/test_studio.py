@@ -36,7 +36,12 @@ class ManuscriptTests(unittest.TestCase):
             f.writestr("word/document.xml",'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Evidence</w:t></w:r></w:p></w:body></w:document>')
         self.assertEqual(extract("paper.docx",z.getvalue()),"Evidence")
 
+    def test_invalid_docx(self):
+        with self.assertRaisesRegex(ValueError,"Invalid or unreadable DOCX"):
+            extract("broken.docx", b"not a zip archive")
+
     def test_policy_and_profiles(self):
+        self.assertEqual(brief("Control Systems",240,"control loop","control")["profile"],"default")
         self.assertEqual(brief("IEEE RA-L",240,"control loop","control")["profile"],"ieee")
         self.assertEqual(brief("ICML 2027",240,"method overview","architecture")["profile"],"ml")
         d=brief("Nature",89*72/25.4,"method overview","architecture")
@@ -103,6 +108,12 @@ class StudioTests(unittest.TestCase):
         new=dispatch("/api/redesign",{"project":self.p,"source":DEMO_SOURCE,"design":{"venue":"NeurIPS","width_pt":420,"figure_type":"audit protocol","palette":"monochrome"}})["project"]
         self.assertEqual(new["layout"]["width"],420)
         self.assertEqual(new["spec"]["edges"],self.p["spec"]["edges"])
+
+    def test_redesign_retains_source_when_omitted(self):
+        design={"venue":"NeurIPS","width_pt":420,"figure_type":"audit protocol","palette":"monochrome"}
+        new=dispatch("/api/redesign",{"project":self.p,"design":design})["project"]
+        self.assertEqual(new["source"],self.p["source"])
+        self.assertEqual(evidence_report(new["spec"],new["source"])["matched"],11)
 
     def test_audit_export_and_reload(self):
         self.p["layout"]["nodes"]["dev"]["x"]=11.125
