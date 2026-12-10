@@ -80,3 +80,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 15
 
 [Swin partition geometry](rounds/15-swin.md) compares a frozen source with the actual arXiv Figure 2 and adds a parameterized coordinate-preserving partition renderer. Caption cue exposure and missing pre-reveal preview are documented; no independent gain claim.
+
+## Round 16
+
+[MaxViT transfer](rounds/16-maxvit.md) reuses the Swin coordinate-preserving grammar for noncontiguous groups, corrects group cardinality and uses redundant membership cues. Sequential development comparison only; no independent quality claim.

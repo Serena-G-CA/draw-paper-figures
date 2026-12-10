@@ -232,5 +232,16 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/15-swin.md",
     "remaining": "Caption cue exposure; baseline raster not frozen; insertion-width and grayscale proof, cyclic masking and independent transfer"
+  },
+  {
+    "id": "maxvit-3",
+    "paper": "MaxViT",
+    "url": "https://arxiv.org/pdf/2204.01697v4#page=6",
+    "figure": "3",
+    "focus": "transfer of fixed-lattice grammar to noncontiguous equal-cardinality groups",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/16-maxvit.md",
+    "remaining": "Full block composition, independent comparison, grayscale and insertion-width proof; no pre-reveal raster"
   }
 ]
