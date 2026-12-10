@@ -1,0 +1,3 @@
+# Round 28 pre-reveal
+
+Target: Price et al., Probabilistic weather forecasting with machine learning, Nature 637 (2025), final published Figures 2 and 3, DOI 10.1038/s41586-024-08252-9. Selected before opening target images or PDF in this round. Search snippets already described forecast samples and skill comparisons; not strictly abstract-only. No target pixels inspected before freeze. One assistant, source-only freeze, prior exposure possible. Baseline is an illustrative planning artifact, not a fair unaided-model control. No measured data. The inconsistent model color across the two panels is retained as a concrete testable design defect.
