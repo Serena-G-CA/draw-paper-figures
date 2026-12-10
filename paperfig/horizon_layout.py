@@ -1,12 +1,8 @@
 """Index-aligned receding-horizon schematic; inference iterations are not time steps."""
-import argparse
-import json
-from pathlib import Path
 if __package__:
-    from ._svg import arrow_marker, document, finish
+    from . import _svg as svg
 else:
-    from _svg import arrow_marker, document, finish
-from xml.sax.saxutils import escape
+    import _svg as svg
 
 
 def render(observation, prediction, execution):
@@ -17,18 +13,16 @@ def render(observation, prediction, execution):
     count = last-first+1
     if count > 18:
         raise ValueError('timeline too dense: split the panel rather than truncate')
-    width, height = 480, 228
     step = min(34, 344/count)
     left = 120
     x = lambda i: left+(i-first)*step
-    p = document(228, arrow_marker())
+    p = svg.document(228, svg.arrow_marker())
     def text(a,b,s,size=9,anchor='start',weight='normal'):
-        p.append(f'<text x="{a:.2f}" y="{b}" font-size="{size}" text-anchor="{anchor}" font-weight="{weight}">{escape(s)}</text>')
+        svg.text(p, f'{a:.2f}', b, s, size, anchor, weight)
     def line(a,b,c,d,arrow=False,dash=False):
-        more = (' marker-end="url(#arrow)"' if arrow else '')+(' stroke-dasharray="3 2"' if dash else '')
-        p.append(f'<path d="M{a:.2f} {b} L{c:.2f} {d}" fill="none" stroke="#676D70" stroke-width="0.7"{more}/>')
+        svg.path(p, f'M{a:.2f} {b} L{c:.2f} {d}', arrow, dash, width=0.7)
     def rect(a,b,w,h,fill,stroke,attrs=''):
-        p.append(f'<rect x="{a:.2f}" y="{b}" width="{w:.2f}" height="{h}" rx="1.5" fill="{fill}" stroke="{stroke}" stroke-width="0.7" {attrs}/>')
+        svg.rect(p, f'{a:.2f}', b, f'{w:.2f}', h, fill, stroke, attrs)
     def time_label(i):
         return 't' if not i else f't{i:+d}'
     text(8,13,'(a) Inference at each decision',11,weight='bold')
@@ -60,15 +54,11 @@ def render(observation, prediction, execution):
         bx=x(decision+execution)
         line(bx,y+32,bx,y+47,dash=True)
     text(8,218,f'Illustrative: Tₒ={observation}, Tₚ={prediction}, Tₐ={execution}; dashed cells = unexecuted plan tail.',8)
-    return finish(p)
+    return svg.finish(p)
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('spec',type=Path)
-    parser.add_argument('output',type=Path)
-    args=parser.parse_args()
-    args.output.write_text(render(**json.loads(args.spec.read_text(encoding='utf-8'))),encoding='utf-8')
+    svg.run_cli(render, __doc__, spec=True)
 
 if __name__=='__main__':
     main()

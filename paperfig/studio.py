@@ -59,21 +59,19 @@ def dispatch(path,data):
             gen={"method":"external-import","model":None}
         return {"project":new_project(spec,source,d,gen,data.get("mode","auto"))}
     project=data["project"]
-    if path=="/api/redesign":
-        d=design_from(data["design"])
-        check_project(project)
-        spec=dict(project["spec"],width_pt=d["width_pt"])
-        source=data.get("source",project.get("source",""))
-        source=normalize_source(source) if source else ""
-        return {"project":new_project(spec,source,d,project.get("generation"),data.get("mode","auto"))}
-    if path=="/api/relayout":
-        d=check_project(project)
-        return {"project":new_project(project["spec"],project.get("source",""),d,project.get("generation"),data.get("mode","auto"))}
-    if path=="/api/preview":
+    if path in ("/api/redesign","/api/relayout"):
+        redesign=path=="/api/redesign"
+        current=design_from(data["design"]) if redesign else check_project(project)
+        spec,source=project["spec"],project.get("source","")
+        if redesign:
+            check_project(project)
+            spec=dict(spec,width_pt=current["width_pt"])
+            source=data.get("source",source)
+            source=normalize_source(source) if source else ""
+        return {"project":new_project(spec,source,current,project.get("generation"),data.get("mode","auto"))}
+    if path in ("/api/preview","/api/audit"):
         svg,geom=svg_and_geometry(project)
-        return {"svg":svg,"geometry":geom}
-    if path=="/api/audit":
-        svg,geom=svg_and_geometry(project)
+        if path=="/api/preview": return {"svg":svg,"geometry":geom}
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/"figure.svg";p.write_text(svg,encoding="utf-8")
             return inspect(project,p,geom)

@@ -129,6 +129,10 @@ def new_project(spec, source, design, generation=None, mode="auto"):
     return project
 
 def center(n): return (n["x"]+n["w"]/2,n["y"]+n["h"]/2)
+
+def intersects(a,b):
+    """Rectangle overlap greater than half a point on both axes."""
+    return all(min(a[i]+a[i+2],b[i]+b[i+2])-max(a[i],b[i])>.5 for i in (0,1))
 def side(n, toward, preferred="auto"):
     cx,cy=center(n)
     dx,dy=toward[0]-cx,toward[1]-cy
@@ -218,9 +222,9 @@ def svg_and_geometry(project):
         if x<0 or y<0 or x+w>W or y+h>H: problems.append("Node outside canvas: "+n["id"])
         if contrast(p["text"],p["fill"])<4.5 or contrast(p["stroke"],p["fill"])<3: problems.append("Low node contrast: "+n["id"])
     for (a,p),(b,q) in combinations(nodes.items(),2):
-        if min(p["x"]+p["w"],q["x"]+q["w"])-max(p["x"],q["x"])>.5 and min(p["y"]+p["h"],q["y"]+q["h"])-max(p["y"],q["y"])>.5: problems.append("Node overlap: "+a+" / "+b)
+        if intersects(tuple(p[k] for k in ("x","y","w","h")),tuple(q[k] for k in ("x","y","w","h"))): problems.append("Node overlap: "+a+" / "+b)
     for a,b in combinations(phase_boxes,2):
-        if min(a[1]+a[3],b[1]+b[3])-max(a[1],b[1])>.5 and min(a[2]+a[4],b[2]+b[4])-max(a[2],b[2])>.5:
+        if intersects(a[1:],b[1:]):
             problems.append("Phase boundaries overlap: "+a[0]+" / "+b[0])
     for i,(e,ps) in enumerate(zip(spec["edges"],routes)):
         for nid,n in nodes.items():
@@ -250,7 +254,7 @@ def measured_labels(path, label_ids, width, height):
         for k,(x,y,w,h) in boxes.items():
             if x<-.5 or y<-.5 or x+w>width+.5 or y+h>height+.5: outside.append(k)
         for (a,p),(b,q) in combinations(boxes.items(),2):
-            if min(p[0]+p[2],q[0]+q[2])-max(p[0],q[0])>.5 and min(p[1]+p[3],q[1]+q[3])-max(p[1],q[1])>.5: overlaps.append([a,b])
+            if intersects(p,q): overlaps.append([a,b])
         return {"status":"measured" if len(boxes)==len(label_ids) else "partial","measured":len(boxes),"expected":len(label_ids),"possible_overlaps":overlaps,"outside":outside}
     except (ValueError,OSError,subprocess.SubprocessError) as exc:
         return {"status":"unavailable","reason":str(exc)}
