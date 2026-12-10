@@ -120,3 +120,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 25
 
 [Randomized smoothing Figure 3](rounds/25-smoothing-proof.md): frozen abstract-informed certificate baseline, actual PDF screenshot, matched mathematical regions and analytic binary halfspace witness. Development comparison only.
+
+## Round 26
+
+[Mobile ALOHA Figure 1](rounds/26-mobile-aloha.md): frozen abstract-informed pipeline, actual PDF screenshot, separate physical evidence galleries and explicit sampled pose storyboards. Missing photographs and symbolic pose data labelled; development comparison only.

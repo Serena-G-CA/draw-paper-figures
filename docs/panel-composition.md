@@ -22,3 +22,6 @@ A `spatial` glyph takes a panel origin `at`, positive `scale`, and `entities` wi
 
 ## Matched theorem geometry
 A `curve` may specify `style: "solid"` (default) or `"dashed"` to distinguish identities without color. The [binary Gaussian halfspace example](../benchmark/real_papers/rounds/25-smoothing-proof.md) derives probabilities and geometry from shared parameters and illustrates an existential outside-radius witness. The renderer is a bounded teaching profile, not a general theorem prover or empirical certification tool.
+
+## Sampled pose storyboards
+Use `python -m paperfig.scene_storyboard SPEC.json OUTPUT.svg` for two to six ordered frames, one to four stable tracks, a common 2D world extent, static rectangles, explicit [x,y,heading-degrees] poses and a declared time unit. A circular footprint plus heading triangle is symbolic, not CAD geometry. History shows sampled positions only; dashed connecting lines do not imply interpolation or feasibility. All frame identities must match; footprints must fit the world; supplied tracks require a provenance string. Do not interpret a gallery of independent tasks as a rollout. Missing photo panels are labelled rather than invented. See [Round 26](../benchmark/real_papers/rounds/26-mobile-aloha.md). Inspect track labels and overlapping histories manually.

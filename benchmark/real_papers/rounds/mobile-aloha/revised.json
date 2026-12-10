@@ -1,0 +1,72 @@
+{
+  "world": [
+    100,
+    64
+  ],
+  "objects": [
+    {
+      "at": [
+        75,
+        20
+      ],
+      "size": [
+        19,
+        34
+      ],
+      "role": "neutral"
+    },
+    {
+      "at": [
+        63,
+        27
+      ],
+      "size": [
+        9,
+        15
+      ],
+      "role": "contribution"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "R",
+      "role": "input",
+      "radius": 5
+    }
+  ],
+  "frames": [
+    {
+      "time": 0,
+      "poses": {
+        "R": [
+          18,
+          16,
+          20
+        ]
+      }
+    },
+    {
+      "time": 1,
+      "poses": {
+        "R": [
+          39,
+          31,
+          0
+        ]
+      }
+    },
+    {
+      "time": 2,
+      "poses": {
+        "R": [
+          57,
+          34,
+          0
+        ]
+      }
+    }
+  ],
+  "evidence": "schematic",
+  "time_unit": "step",
+  "include_missing_photos": true
+}
