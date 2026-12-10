@@ -40,3 +40,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Rounds 04–05
 
 [Matched policy geometry](rounds/04-policy-geometry.md) and [SAM prompt fusion](rounds/05-prompt-fusion.md) add analytic insets and cache-aware, multi-input/multi-output architecture schematics. Both are partial development comparisons, not independent performance measurements.
+
+## Round 06
+
+[Two-way mask decoder](rounds/06-decoder.md) adds a repeat-count schematic with query/update semantics, separate mask and IoU heads, and regression tests. Partial reference coverage only; automatic cross-figure composition and transfer validation remain open.

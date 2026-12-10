@@ -59,7 +59,9 @@
     "figure": "14",
     "focus": "zoom and provenance",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/06-decoder.md",
+    "remaining": "Exact tensor dimensions, residual and positional encoding detail; general nested layout and transfer validation"
   },
   {
     "id": "voyager-2",
