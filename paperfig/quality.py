@@ -1,9 +1,8 @@
 """Conservative geometry and PDF checks for locally generated figures."""
-from itertools import combinations
 import math
 import shutil
 import subprocess
-from .routing import graphviz_routes
+from .routing import graphviz_routes, intersects, overlapping_pairs
 
 def graphviz_geometry(graph):
     """Approximate label boxes from xdot JSON. Not glyph-level collision detection."""
@@ -40,18 +39,12 @@ def graphviz_geometry(graph):
                         boxes.append((left, y-font*.25, left+w, y+font*.75, op["text"], i))
         if not boxes:
             warnings.append("no label geometry found")
-        overlaps, outside = [], []
-        for a,b in combinations(boxes,2):
-            ix = min(a[2],b[2])-max(a[0],b[0])
-            iy = min(a[3],b[3])-max(a[1],b[1])
-            if ix > 1 and iy > 1:
-                overlaps.append([a[4],b[4]])
+        overlaps = overlapping_pairs([(b[4],b[:4]) for b in boxes],1,corners=True)
+        outside = []
         label_node_overlaps = []
         for a in boxes:
             for owner, node in node_boxes.items():
-                if a[5] == owner:
-                    continue
-                if min(a[2], node[2])-max(a[0], node[0]) > 1 and min(a[3], node[3])-max(a[1], node[1]) > 1:
+                if a[5] != owner and intersects(a,node,1,corners=True):
                     label_node_overlaps.append([a[4], node[4]])
             if a[0] < x0-2 or a[1] < y0-2 or a[2] > x1+2 or a[3] > y1+2:
                 outside.append(a[4])

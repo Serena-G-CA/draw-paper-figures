@@ -122,6 +122,15 @@ def graphviz_routes(graph):
     return report
 
 
+def intersects(a,b,threshold=.5,*,corners=False):
+    """Strict per-axis overlap, retaining each audit's coordinate convention."""
+    return all(min(a[i+2] if corners else a[i]+a[i+2],
+                   b[i+2] if corners else b[i]+b[i+2])-max(a[i],b[i])>threshold for i in (0,1))
+
+def overlapping_pairs(boxes,threshold=.5,*,corners=False):
+    return [[a,b] for (a,p),(b,q) in combinations(boxes,2)
+            if intersects(p,q,threshold,corners=corners)]
+
 def overlap(a,b):
     return max(0,min(a[0]+a[2],b[0]+b[2])-max(a[0],b[0]))*max(0,min(a[1]+a[3],b[1]+b[3])-max(a[1],b[1]))
 

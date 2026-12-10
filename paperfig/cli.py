@@ -107,13 +107,12 @@ def main(argv=None):
             if args.out.exists(): raise SpecError("Output already exists")
             if args.command=="draft":
                 from .editor import new_project
-                from .manuscript import extract, brief, accept_spec, plan, MAX_BYTES
+                from .manuscript import extract, brief, imported_spec, plan, MAX_BYTES
                 if args.manuscript.stat().st_size>MAX_BYTES: raise SpecError("Manuscript too large")
                 source=extract(args.manuscript.name,args.manuscript.read_bytes())
                 d=brief(args.venue,args.width_pt,args.figure,args.palette,args.requirements)
                 if args.spec:
-                    spec=accept_spec(read_spec(args.spec),source,d)
-                    generation={"method":"external-import","model":None}
+                    spec,generation=imported_spec(read_spec(args.spec),source,d)
                 else:
                     spec,generation=plan(source,d,True)
                 project=new_project(spec,source,d,generation)

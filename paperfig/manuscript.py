@@ -145,6 +145,10 @@ def accept_spec(spec, source, design, require_quotes=False):
         raise SpecError("Generated specification has %d unverified evidence quotations; inspect or regenerate."%(report["checked"]-report["matched"]))
     return spec
 
+def imported_spec(spec, source, design):
+    # External specifications do not establish human authorship.
+    return accept_spec(spec,source,design), {"method":"external-import","model":None}
+
 def plan(source, design, consent=False, opener=None):
     """Send only on explicit consent to the locally configured provider."""
     if design["profile"]=="nature":
