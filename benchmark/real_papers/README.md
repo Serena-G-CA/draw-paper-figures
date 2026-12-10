@@ -1,0 +1,30 @@
+# Real-paper development protocol
+
+The 13 references in corpus.json have already been studied by the author; all are development cases, not blind tests. Split future cases by paper (including related versions); reserve a sealed held-out list. Never store third-party figure pixels in this repository without permission.
+
+1. Record paper version, figure number, exact target width, textual evidence, model/version, skill commit, sampling parameters, allowed tools, token/time budget, and repetitions. Remove target figures and layout descriptions from generation input; use methods, equations and caption. Note possible pretraining exposure.
+2. Freeze the initial output and all failures. Reveal the original to the evaluator only after generation. Score original and generated diagrams under identical insertion-size conditions.
+3. Use the following rubric (weights total 100). Each criterion is rated 0–5; weight times rating / 5. Missing ratings are not zero; no total until all are observed.
+   - scientific accuracy 25
+   - scientific narrative 20
+   - layout 15
+   - semantic color 10
+   - information density 10
+   - graphic representation 10
+   - typography 5
+   - engineering deliverable 5
+
+   Anchors: 0 absent/unusable; 1 major defects; 2 substantial repair; 3 adequate; 4 minor defects; 5 strong with explicit evidence. Incorrect scientific relations, leakage, invented evidence or unsupported guarantees are independent hard failures. Original references can also fail; reference similarity is not an objective. When editability cannot be assessed, report missing and no total.
+4. Record per-criterion evidence, failure mechanism, transferable fix, regression test and remaining gap. Distinguish reviewer judgment from executable checks. Freeze the next skill revision before paired evaluation on other development cases. Do not tune on sealed cases.
+5. Prefer two randomized independent reviewers; preserve disagreement and all failed outputs. Report paired per-paper differences, budget and failure counts. Do not claim independent gains from author self-review or from an intentionally simplified baseline.
+
+## Round 01
+
+See [MAE pilot](rounds/01-mae.md). Reproduce the new schematic:
+```sh
+python -m paperfig.token_layout benchmark/real_papers/mae.json mae.svg
+python -m unittest discover -s tests -p test_token_layout.py -v
+inkscape mae.svg --export-type=pdf --export-filename=mae.pdf
+```
+
+This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns; 1–6 visible indices, with at least one masked). Do not silently truncate larger sequences: adapt the geometry or label a representative schematic. It is not a general tensor renderer.

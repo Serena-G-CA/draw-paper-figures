@@ -46,3 +46,7 @@ paperfig draft MANUSCRIPT --venue VENUE --width-pt WIDTH --spec SPEC --out draft
 Retain project.json and export from edited geometry. Model planning requires explicit consent to transmit text; it is disabled for the Nature profile. Check actual publisher policy. Exact quotation matching is not entailment.
 
 Run `python scripts/check_templates.py` after modifying shipped examples. Report actual validation and benchmark results only; see [evaluation protocol](benchmark/README.md).
+
+## Reference-driven development
+
+Follow [real-paper evaluation](benchmark/real_papers/README.md) when improving the skill. Freeze generation before revealing the target figure; known atlas cases are development only. Turn observed failures into reusable geometry and regression tests, rather than copying artwork. For small masked-reconstruction schematics, use `python -m paperfig.token_layout SPEC.json OUTPUT.svg` with the [example](benchmark/real_papers/mae.json); preserve visible indices and restore missing positions explicitly. Document illustrative dimensions and actual insertion size. Do not claim improvements without matched independent evaluation.

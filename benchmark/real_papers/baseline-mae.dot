@@ -1,0 +1,14 @@
+digraph MAE {
+ graph [rankdir=LR,bgcolor=white,pad=0.05,nodesep=0.22,ranksep=0.26];
+ node [shape=box,style="rounded,filled",fillcolor="#F7F7F5",color="#676D70",fontname="Liberation Serif",fontsize=10];
+ edge [color="#676D70",arrowsize=0.6];
+ input [label="Masked input",fillcolor="#E3ECF5"];
+ encoder [label="Encoder\nvisible only"];
+ encoded [label="Encoded visible\ntokens"];
+ masks [label="Learned mask\ntokens"];
+ restored [label="Restore\npositions"];
+ decoder [label="Lightweight\ndecoder"];
+ output [label="Reconstruction",fillcolor="#E3EDE5"];
+ input -> encoder -> encoded -> restored -> decoder -> output;
+ masks -> restored;
+}
