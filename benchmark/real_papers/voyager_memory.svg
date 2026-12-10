@@ -18,8 +18,8 @@
 <rect id="results" data-memory-role="results" x="350" y="188" width="121" height="28" rx="2" fill="#E3EDE5" stroke="#4A7458"/>
 </g>
 <g text-anchor="middle">
-<text x="46" y="51">Verified</text><text x="46" y="63">program</text>
-<text x="144.5" y="51">Text</text><text x="144.5" y="63">description</text>
+<text x="46" y="51">GPT-4 verified</text><text x="46" y="63">program</text>
+<text x="144.5" y="51">GPT-3.5</text><text x="144.5" y="63">description</text>
 <text x="242" y="51">Description</text><text x="242" y="63">embedding</text>
 <text x="410.5" y="42" font-weight="bold">Skill library</text>
 <rect x="359" y="52" width="103" height="26" rx="1" fill="white" stroke="#89652F" stroke-width=".6"/>
@@ -27,11 +27,11 @@
 <rect x="359" y="84" width="103" height="26" rx="1" fill="white" stroke="#89652F" stroke-width=".6"/>
 <text x="410.5" y="95" font-weight="bold">Value</text><text x="410.5" y="105" font-size="8">executable code</text>
 <text x="410.5" y="132">Match query</text><text x="410.5" y="144">against keys</text><text x="410.5" y="156" font-size="8">rank and select</text>
-<text x="46" y="149">New task</text><text x="144.5" y="149">Task plan</text>
+<text x="46" y="149">New task</text><text x="144.5" y="149">GPT-3.5 plan</text>
 <text x="46" y="185">Environment</text><text x="46" y="196">feedback</text>
 <text x="242" y="162">Combine</text><text x="242" y="175">query context</text>
 <text x="315.5" y="162">Query</text><text x="315.5" y="175">embed</text>
-<text x="410.5" y="199" font-weight="bold">Top-k skills</text><text x="410.5" y="210" font-size="8">returned programs</text>
+<text x="410.5" y="199" font-weight="bold">Top-5 skills</text><text x="410.5" y="210" font-size="8">returned programs</text>
 </g>
 <g fill="none" stroke="#676D70" stroke-width=".85" marker-end="url(#arr)">
 <path data-source="program" data-target="description" data-payload="describe" d="M83 55H101"/>
