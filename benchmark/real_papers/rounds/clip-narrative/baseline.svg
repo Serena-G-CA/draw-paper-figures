@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240">
+<title>CLIP abstract-only narrative baseline</title>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#506171"/></marker></defs>
+<g font-family="Times New Roman,serif" fill="#273747" text-anchor="middle" font-size="15">
+<g fill="#eef1f3" stroke="#7e8d99">
+<rect x="16" y="25" width="120" height="42"/><rect x="16" y="90" width="120" height="42"/><rect x="162" y="25" width="120" height="42"/><rect x="162" y="90" width="120" height="42"/><rect x="310" y="49" width="136" height="58" fill="#e3ede5"/><rect x="480" y="49" width="120" height="58"/>
+<rect x="16" y="170" width="120" height="42"/><rect x="162" y="170" width="120" height="42"/><rect x="310" y="170" width="136" height="42"/><rect x="480" y="170" width="120" height="42" fill="#e3ede5"/>
+</g><g stroke="#506171" fill="none" marker-end="url(#a)"><path d="M136 46H160"/><path d="M136 111H160"/><path d="M282 46H298V68H308"/><path d="M282 111H298V88H308"/><path d="M446 78H478"/><path d="M136 191H160"/><path d="M282 191H308"/><path d="M446 191H478"/></g>
+<text x="76" y="51">Image pairs</text><text x="76" y="116">Text captions</text><text x="222" y="51">Image encoder</text><text x="222" y="116">Text encoder</text><text x="378" y="73">Predict matching</text><text x="378" y="91">image and text</text><text x="540" y="83">Learn features</text>
+<path d="M16 146H704" stroke="#aab1b8" stroke-dasharray="3 3"/><text x="665" y="83">Pre-train</text><text x="665" y="194">Zero-shot</text>
+<text x="76" y="195">New task text</text><text x="222" y="195">Learned model</text><text x="378" y="195">Visual concepts</text><text x="540" y="195">Classification</text>
+</g></svg>
