@@ -12,7 +12,11 @@ async function task(fn){
  if(busy)return;
  busy=true;try{await fn();}catch(e){status(e.message,true);}finally{busy=false;}
 }
-function design(){return {venue:$("venue").value,width_pt:Number($("width").value),palette:$("palette").value,figure_type:$("figureType").value,requirements:$("requirements").value};}
+const designFields={venue:"venue",width_pt:"width",palette:"palette",figure_type:"figureType",requirements:"requirements"};
+function design(){
+ const d=Object.fromEntries(Object.entries(designFields).map(([k,id])=>[k,$(id).value]));
+ d.width_pt=Number(d.width_pt);return d;
+}
 function lines(){ $("lines").textContent=$("source").value.split(/\r?\n/).map((s,i)=>"L"+(i+1)+": "+s).join("\n").slice(0,180000);}
 $("source").addEventListener("input",lines);
 function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
@@ -22,7 +26,8 @@ function invalidateAudit(){ $("report").textContent="Edits since last audit. Run
 function setProject(p,remember=true){if(remember)push();project=p;selected="";place=null;sync();invalidateAudit();render();}
 function sync(){
  if(!project)return;
- const d=project.design; $("venue").value=d.venue;$("width").value=d.width_pt;$("palette").value=d.palette;$("figureType").value=d.figure_type;$("requirements").value=d.requirements||"";
+ const d=project.design;
+ for(const [k,id] of Object.entries(designFields))$(id).value=d[k]??"";
  $("source").value=project.source||"";lines();$("policy").textContent=(d.policy_warnings||[]).join(" ");$("height").value=project.layout.height;$("phaseFont").value=project.layout.phase_font;$("title").value=project.spec.title;$("caption").value=project.spec.caption;
  $("spec").value=JSON.stringify(project.spec,null,2);
  $("dimensions").textContent=project.layout.width+" × "+project.layout.height+" pt";
@@ -33,6 +38,7 @@ function sync(){
  sel.value=selected;inspector();
 }
 function requireProject(){if(!project)throw Error("Generate, import or load a project first.");return project;}
+async function loadProject(path,body,message){setProject((await api(path,body)).project);status(message);}
 function commit(mut){
  requireProject();let next=clone(project);mut(next);
  return api("preview",{project:next}).then(v=>{++renderSeq;push();project=next;sync();invalidateAudit();show(v);});
@@ -74,8 +80,10 @@ function inspector(){
   field(p,"Label position [x,y] or null","label_at",JSON.stringify(g.label_at),"textarea");
  }
  const grid=document.createElement("div");grid.className="two";p.append(grid);
- for(const k of (node?["x","y","w","h","font","stroke_width"]:["font","stroke_width"]))field(grid,k+" (pt)",k,g[k],"number");
- for(const k of (node?["fill","stroke","text"]:["stroke","text"]))field(grid,k,k,g[k],"color");
+ const numbers=node?["x","y","w","h","font","stroke_width"]:["font","stroke_width"];
+ const colors=node?["fill","stroke","text"]:["stroke","text"];
+ for(const k of numbers)field(grid,k+" (pt)",k,g[k],"number");
+ for(const k of colors)field(grid,k,k,g[k],"color");
  const row=document.createElement("div");row.className="row";row.style.marginTop="8px";p.append(row);
  const button=(label,fn)=>{let b=document.createElement("button");b.textContent=label;b.onclick=fn;row.append(b);};
  button("Apply element",()=>task(async()=>{
@@ -83,9 +91,9 @@ function inspector(){
   await commit(q=>{
    const n=node?q.spec.nodes.find(n=>n.id===id):q.spec.edges[Number(id)],s=node?q.layout.nodes[id]:q.layout.edges[Number(id)];
    for(const k of (node?["label","evidence","role","phase"]:["label","evidence","source","target","kind"]))n[k]=vals[k];
-   for(const k of (node?["x","y","w","h","font","stroke_width"]:["font","stroke_width"]))s[k]=Number(vals[k]);
-   for(const k of (node?["fill","stroke","text"]:["stroke","text","source_port","target_port"]))s[k]=vals[k];
-   if(!node){s.bends=JSON.parse(vals.bends);s.label_at=JSON.parse(vals.label_at);}
+   for(const k of numbers)s[k]=Number(vals[k]);
+   for(const k of colors)s[k]=vals[k];
+   if(!node){for(const k of ["source_port","target_port"])s[k]=vals[k];s.bends=JSON.parse(vals.bends);s.label_at=JSON.parse(vals.label_at);}
   });status("Element updated. Audit scientific meaning before export.");
  }));
  if(node){
@@ -139,14 +147,13 @@ $("manuscript").onchange=()=>task(async()=>{const file=$("manuscript").files[0];
 $("natureSingle").onclick=()=>{$("width").value=(89*72/25.4).toFixed(2);};
 $("natureDouble").onclick=()=>{$("width").value=(183*72/25.4).toFixed(2);};
 $("brief").onclick=()=>task(async()=>{let v=await api("brief",{design:design()});$("policy").textContent="Profile: "+v.profile+" · "+v.publication.font+" · "+v.policy_warnings.join(" ");status("Venue brief checked; use exact template width.");});
-$("generate").onclick=()=>task(async()=>{if(!$("consent").checked)throw Error("Explicit consent is required to send manuscript text to the configured model provider.");status("Planning and rendering draft…");let v=await api("generate",{source:$("source").value,design:design(),consent:true,mode:"auto"});setProject(v.project);status("Draft generated. Literal evidence checked; author must verify scientific meaning.");});
+$("generate").onclick=()=>task(async()=>{if(!$("consent").checked)throw Error("Explicit consent is required to send manuscript text to the configured model provider.");status("Planning and rendering draft…");await loadProject("generate",{source:$("source").value,design:design(),consent:true,mode:"auto"},"Draft generated. Literal evidence checked; author must verify scientific meaning.");});
 $("prompt").onclick=()=>task(async()=>{let v=await api("prompt",{source:$("source").value,design:design()});if(navigator.clipboard){await navigator.clipboard.writeText(v.prompt);status("Prompt copied. Paste into your preferred Agent only if permitted to share the manuscript.");}else{download(new Blob([v.prompt],{type:"text/plain"}),"planner-prompt.txt");status("Planner prompt saved locally.");}});
-$("apply").onclick=()=>task(async()=>{let v=await api("project",{source:$("source").value,design:design(),spec:JSON.parse($("spec").value),mode:"auto"});setProject(v.project);status("Imported spec rendered. Verify evidence and publication policy.");});
-$("demo").onclick=()=>task(async()=>{status("Rendering synthetic demo…");let v=await api("demo",{});setProject(v.project);status("Synthetic demo loaded. Drag a node or select an arrow.");});
+$("apply").onclick=()=>task(async()=>{await loadProject("project",{source:$("source").value,design:design(),spec:JSON.parse($("spec").value),mode:"auto"},"Imported spec rendered. Verify evidence and publication policy.");});
+$("demo").onclick=()=>task(async()=>{status("Rendering synthetic demo…");await loadProject("demo",{},"Synthetic demo loaded. Drag a node or select an arrow.");});
 $("redesign").onclick=()=>task(async()=>{
  if(!confirm("Apply new venue, size and palette? Geometry will be recomputed; Undo restores your previous project."))return;
- let v=await api("redesign",{project:requireProject(),design:design(),source:$("source").value,mode:"auto"});
- setProject(v.project);status("Brief applied and layout recomputed. Review evidence against any changed source text.");
+ await loadProject("redesign",{project:requireProject(),design:design(),source:$("source").value,mode:"auto"},"Brief applied and layout recomputed. Review evidence against any changed source text.");
 });
 $("addNode").onclick=()=>task(async()=>{
  requireProject();const label=prompt("New node label");if(!label||!label.trim())return;
@@ -193,7 +200,7 @@ document.addEventListener("keydown",e=>{
  e.preventDefault();let s=Math.max(.1,Number($("snap").value)||.5)*(e.shiftKey?10:1),id=selected.slice(2);
  task(async()=>{await commit(q=>{let n=q.layout.nodes[id];n.x=round(n.x+({"ArrowLeft":-s,"ArrowRight":s}[e.key]||0));n.y=round(n.y+({"ArrowUp":-s,"ArrowDown":s}[e.key]||0));});});
 });
-$("relayout").onclick=()=>task(async()=>{let v=await api("relayout",{project:requireProject(),mode:"auto"});setProject(v.project);status("New automatic layout. Undo to recover previous precision edits.");});
+$("relayout").onclick=()=>task(async()=>{await loadProject("relayout",{project:requireProject(),mode:"auto"},"New automatic layout. Undo to recover previous precision edits.");});
 $("applyPage").onclick=()=>task(async()=>{await commit(q=>{q.layout.height=Number($("height").value);q.layout.phase_font=Number($("phaseFont").value);});});
 $("applyCaption").onclick=()=>task(async()=>{await commit(q=>{q.spec.title=$("title").value;q.spec.caption=$("caption").value;});});
 function restore(from,to){if(!from.length||busy)return;to.push(clone(project));project=from.pop();sync();invalidateAudit();render();}
