@@ -68,7 +68,7 @@ def main(argv=None):
         if cmd == "render":
             p.add_argument("--out", type=Path, required=True)
             p.add_argument("--min-pt", type=float)
-            p.add_argument("--layout", choices=("fixed","auto"), default="fixed")
+            p.add_argument("--layout", choices=("fixed","auto","auto-fixed-direction"), default="fixed")
             p.add_argument("--strict", action="store_true", help="exit 2 on detected issues or review flags; retain bundle")
     sub.add_parser("palettes", help="list built-in color families and presets as JSON")
     atlas = sub.add_parser("atlas", help="search the structured figure case index")

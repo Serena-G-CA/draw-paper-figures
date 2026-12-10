@@ -29,3 +29,7 @@ See [DETR comparison](../benchmark/real_papers/rounds/17-detr.md) for an actual 
 ## Relation-first planning
 
 Draw the mathematical relation (matrix, set matching, graph or time alignment) instead of naming it in a process box. Reuse object identity across phases when it truly persists. The built-in model planner requests claim-first selection and safe omissions; validation returns advisory `narrative_review` fields based on declared roles, not scientific entailment or automatic visual synthesis. Use native editable SVG when v1 graph geometry cannot express a relation. Never remove protected boundaries or nodes merely to clear an advisory.
+
+## Resource-aware visual grammar
+
+Before using a process box, identify the constrained object: memory residency, logical/physical identity, capacity, occupancy or an absent intermediate. Draw the relevant geometry and preserve indices. Distinguish absence from an allocation, and empirical evidence from a symbolic illustration. See [FlashAttention and PagedAttention](../benchmark/real_papers/rounds/19-resource-grammar.md). For process-chain compression review, inspect `compression_review_candidates` but preserve source-supported semantics; a degree-two node may still be essential. For meaningful axes use `--layout auto-fixed-direction` to compare spacing without flipping the declared direction. Similar node area is descriptive, never an automatic penalty.

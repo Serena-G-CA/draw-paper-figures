@@ -265,5 +265,27 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/18-clip.md",
     "remaining": "No pre-reveal raster, independent review, actual insertion-width proof, or automatic native matrix layout"
+  },
+  {
+    "id": "flash-1",
+    "paper": "FlashAttention",
+    "url": "https://arxiv.org/pdf/2205.14135v2#page=2",
+    "figure": "1",
+    "focus": "resource residency, nonmaterialized intermediates and mechanism/evidence separation",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/19-resource-grammar.md",
+    "remaining": "Nested tile schedule, empirical panel, print proof and independent transfer"
+  },
+  {
+    "id": "paged-6",
+    "paper": "PagedAttention",
+    "url": "https://arxiv.org/pdf/2309.06180v1#page=6",
+    "figure": "6",
+    "focus": "logical-to-physical mapping, occupancy and resource identity",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/19-resource-grammar.md",
+    "remaining": "Post-reveal target selection, fill-count updates, sharing, fragmentation comparison and independent transfer"
   }
 ]

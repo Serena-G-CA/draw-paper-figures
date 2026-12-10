@@ -76,12 +76,20 @@ def narrative_review(spec):
     degrees = Counter(end for e in spec["edges"] for end in (e["source"], e["target"]))
     keys = {n["id"]: (n["phase"], " ".join(n["label"].casefold().split())) for n in nodes}
     counts = Counter(keys.values())
+    protected = {c[k] for c in spec["forbidden_paths"] for k in ("source", "target")}
+    incoming = Counter(e["target"] for e in spec["edges"] if e["kind"] == "data")
+    outgoing = Counter(e["source"] for e in spec["edges"] if e["kind"] == "data")
+    phases = {n["id"]: n["phase"] for n in nodes}
+    boundaries = {end for e in spec["edges"] if e["kind"] != "data" or phases[e["source"]] != phases[e["target"]] for end in (e["source"], e["target"])}
     return {
         "foreground_candidates": [n["id"] for n in nodes if n["role"] == "contribution"],
         "context_candidates": [n["id"] for n in nodes if n["role"] == "process"],
         "isolated_nodes": [n["id"] for n in nodes if not degrees[n["id"]]],
         "repeated_labels": [i for i, k in keys.items() if counts[k] > 1],
-        "protected_endpoints": sorted({c[k] for c in spec["forbidden_paths"] for k in ("source", "target")}),
+        "protected_endpoints": sorted(protected),
+        "compression_review_candidates": [n["id"] for n in nodes if n["role"] == "process"
+            and n["id"] not in protected | boundaries and incoming[n["id"]] == outgoing[n["id"]] == 1
+            and degrees[n["id"]] == 2],
         "scope": "Declared roles only; review manually. No salience inference or automatic deletion.",
     }
 
