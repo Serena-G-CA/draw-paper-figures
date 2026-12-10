@@ -128,3 +128,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 27
 
 [MatterGen Figure 6](rounds/27-mattergen-narrative.md): frozen conceptual pipeline, publisher figure preview/caption, claim-first grid composition and declared comparison/reading-order audit. Missing underlying evidence labelled; partial development comparison only.
+
+## Round 28
+
+[GenCast Figures 2–3](rounds/28-gencast-style.md): frozen cross-figure source, partial figure previews and published descriptions, semantic identity contract and SVG mutation tests. No weather data or independent quality claim.

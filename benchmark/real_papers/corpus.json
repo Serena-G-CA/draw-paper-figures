@@ -397,5 +397,16 @@
     "status": "partial_pilot_compared",
     "round": "rounds/27-mattergen-narrative.md",
     "remaining": "Cropped publisher preview and caption only; no PDF screenshot, underlying data, reconstructed views, independent visual review or print proof."
+  },
+  {
+    "id": "gencast-2-3",
+    "paper": "Probabilistic weather forecasting with machine learning",
+    "url": "https://doi.org/10.1038/s41586-024-08252-9",
+    "figure": "2–3",
+    "focus": "cross-figure semantic identity, categorical versus quantitative palettes and physical typography",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/28-gencast-style.md",
+    "remaining": "Cropped image previews only, no PDF screenshot or underlying data, no full manuscript or independent visual review."
   }
 ]
