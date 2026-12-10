@@ -37,6 +37,26 @@
       "fill": "#DDEDEC",
       "stroke": "#457575",
       "text": "#294E50"
+    },
+    "paper_blue": {
+      "fill": "#DFEAF5",
+      "stroke": "#416990",
+      "text": "#213D58"
+    },
+    "paper_ochre": {
+      "fill": "#F6E5CD",
+      "stroke": "#976126",
+      "text": "#553718"
+    },
+    "paper_teal": {
+      "fill": "#DDEDE7",
+      "stroke": "#39766D",
+      "text": "#214B43"
+    },
+    "paper_violet": {
+      "fill": "#EAE4F2",
+      "stroke": "#735B91",
+      "text": "#443357"
     }
   },
   "profiles": {
@@ -88,6 +108,14 @@
     "teaser": {
       "backbone": "neutral",
       "highlight": "blue"
+    },
+    "conference": {
+      "backbone": "neutral",
+      "input": "paper_blue",
+      "contribution": "paper_ochre",
+      "output": "paper_teal",
+      "memory": "paper_violet",
+      "decision": "neutral"
     }
   },
   "compiler_palettes": {
@@ -134,6 +162,12 @@
     "teaser": {
       "contribution": "blue"
     },
-    "monochrome": {}
+    "monochrome": {},
+    "conference": {
+      "input": "paper_blue",
+      "contribution": "paper_ochre",
+      "output": "paper_teal",
+      "store": "paper_violet"
+    }
   }
 }
