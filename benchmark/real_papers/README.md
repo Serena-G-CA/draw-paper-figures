@@ -96,3 +96,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 19
 
 [Resource-aware grammar](rounds/19-resource-grammar.md) records two abstract-first source baselines and partial revisions after actual PDF screenshots. Adds advisory compression/composition checks and fixed-direction layout selection. No independent improvement claim.
+
+## Round 20
+
+[Cross-domain grammar](rounds/20-cross-domain.md): GraphCast, AlphaGeometry, GNoME; partial comparisons with documented access limits and shared layout/overlap refactor.

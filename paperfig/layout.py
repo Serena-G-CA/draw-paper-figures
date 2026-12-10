@@ -32,7 +32,11 @@ def score_candidate(typography, geometry, height_pt, index):
             len(typography["warnings"]), int(crossings.get("status") != "estimated"),
             len(crossings.get("pairs", [])), round(height_pt,3), index)
 
-def select_layout(spec, cfg, dot, work, mode):
+def graphviz_json(dot, source):
+    return json.loads(subprocess.run([dot,"-Tjson",str(source)],check=True,capture_output=True,text=True,timeout=30).stdout)
+
+
+def select_layout(spec, cfg, dot, work, mode, *, graph_out=None):
     """Render candidates without changing labels, edges, roles or evidence.
     Keep the original scientific spec and report selected geometry separately.
     """
@@ -49,9 +53,10 @@ def select_layout(spec, cfg, dot, work, mode):
             root = ET.parse(svg).getroot()
             height = length_pt(root.attrib["height"]) * spec["width_pt"] / length_pt(root.attrib["width"])
             typ = check_svg(svg,spec["width_pt"],cfg["minimum_pt"],cfg["font"],cfg["maximum_pt"])
+            graph = None
             try:
-                result = subprocess.run([dot,"-Tjson",str(source)],check=True,capture_output=True,text=True,timeout=30)
-                geom = graphviz_geometry(json.loads(result.stdout))
+                graph = graphviz_json(dot, source)
+                geom = graphviz_geometry(graph)
             except (OSError,ValueError,subprocess.SubprocessError) as exc:
                 geom = {"status":"unavailable","reason":str(exc)}
             score = score_candidate(typ,geom,height,i)
@@ -60,13 +65,15 @@ def select_layout(spec, cfg, dot, work, mode):
                         typography_errors=typ["errors"], size_violation_pt=typ["size_violation_pt"],
                         possible_label_node_overlaps=geom.get("possible_label_node_overlaps", []), composition_review=geom.get("composition_review", {}), edge_crossings=geom.get("edge_crossings", {"status":"unavailable"}))
             if best is None or score < best[0]:
-                best = (score,source,svg,typ,geom,i)
+                best = (score,source,svg,typ,geom,i,graph)
         except (OSError,ValueError,KeyError,ET.ParseError,subprocess.SubprocessError) as exc:
             item.update(status="failed",reason=str(exc))
         records.append(item)
     if best is None:
         raise SpecError("no layout candidate rendered successfully: " + json.dumps(records))
-    _,source,svg,typ,geom,index = best
+    _,source,svg,typ,geom,index,graph = best
+    if graph_out is not None:
+        graph_out["graph"] = graph
     (work/"figure.dot").write_bytes(source.read_bytes())
     (work/"figure.svg").write_bytes(svg.read_bytes())
     for path in work.glob("candidate-*"):

@@ -26,6 +26,19 @@ class LayoutAtlasTests(unittest.TestCase):
         self.assertTrue(overlap((0,0,10,10),(8,8,12,12)))
         self.assertFalse(overlap((0,0,10,10),(9,9,12,12)))
 
+    @unittest.skipUnless(shutil.which("dot"), "Graphviz unavailable")
+    def test_selected_graph_reused(self):
+        from paperfig.layout import select_layout
+        from unittest.mock import patch
+        from paperfig import layout
+        spec = read_spec(ROOT/"examples/independent-audit.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            result = {}
+            with patch.object(layout, "graphviz_json", wraps=layout.graphviz_json) as call:
+                select_layout(spec, options(), shutil.which("dot"), Path(tmp), "fixed", graph_out=result)
+                self.assertEqual(call.call_count,1)
+            self.assertIn("bb",result["graph"])
+
     def test_score(self):
         typo = {"errors":[],"warnings":[]}
         good = {"status":"estimated","possible_overlaps":[],"possible_outside":[]}
