@@ -10,15 +10,14 @@ import tempfile
 import textwrap
 import zipfile
 from pathlib import Path
-from itertools import combinations
 from xml.etree import ElementTree as ET
 from .core import validate
 from .publication import contrast, node_colors
-from .layout import select_layout
+from .layout import select_layout, graphviz_json
 from .manuscript import brief, evidence_report, normalize_source
 from .quality import pdf_fonts
 from .routing import (detour, route_hits, crossing_pairs, choose_label,
-                      label_box, label_node_conflicts, cubic_points)
+                      label_box, label_node_conflicts, cubic_points, intersects, overlapping_pairs)
 from .typography import check_svg
 
 NS="http://www.w3.org/2000/svg"
@@ -79,9 +78,9 @@ def new_project(spec, source, design, generation=None, mode="auto"):
     if not dot: raise ValueError("Install Graphviz (dot) for automatic layout")
     with tempfile.TemporaryDirectory() as tmp:
         work=Path(tmp)
-        selection,_,_=select_layout(spec,cfg,dot,work,mode)
-        raw=subprocess.run([dot,"-Tjson",str(work/"figure.dot")],check=True,capture_output=True,text=True,timeout=30)
-        g=json.loads(raw.stdout)
+        result={}
+        selection,_,_=select_layout(spec,cfg,dot,work,mode,graph_out=result)
+        g=result["graph"] if "graph" in result else graphviz_json(dot,work/"figure.dot")
     x0,y0,x1,y1=map(float,g["bb"].split(","))
     width=float(spec["width_pt"]);margin=18
     scale=(width-2*margin)/max(x1-x0,1)
@@ -130,9 +129,6 @@ def new_project(spec, source, design, generation=None, mode="auto"):
 
 def center(n): return (n["x"]+n["w"]/2,n["y"]+n["h"]/2)
 
-def intersects(a,b):
-    """Rectangle overlap greater than half a point on both axes."""
-    return all(min(a[i]+a[i+2],b[i]+b[i+2])-max(a[i],b[i])>.5 for i in (0,1))
 def side(n, toward, preferred="auto"):
     cx,cy=center(n)
     dx,dy=toward[0]-cx,toward[1]-cy
@@ -221,11 +217,9 @@ def svg_and_geometry(project):
         if len(lines)*p["font"]*1.15+4>h: problems.append("Estimated label overflow: "+n["id"])
         if x<0 or y<0 or x+w>W or y+h>H: problems.append("Node outside canvas: "+n["id"])
         if contrast(p["text"],p["fill"])<4.5 or contrast(p["stroke"],p["fill"])<3: problems.append("Low node contrast: "+n["id"])
-    for (a,p),(b,q) in combinations(nodes.items(),2):
-        if intersects(tuple(p[k] for k in ("x","y","w","h")),tuple(q[k] for k in ("x","y","w","h"))): problems.append("Node overlap: "+a+" / "+b)
-    for a,b in combinations(phase_boxes,2):
-        if intersects(a[1:],b[1:]):
-            problems.append("Phase boundaries overlap: "+a[0]+" / "+b[0])
+    for items,message in (([(nid,tuple(n[k] for k in ("x","y","w","h"))) for nid,n in nodes.items()],"Node overlap"),
+                          ([(p[0],p[1:]) for p in phase_boxes],"Phase boundaries overlap")):
+        problems.extend(message+": "+a+" / "+b for a,b in overlapping_pairs(items))
     for i,(e,ps) in enumerate(zip(spec["edges"],routes)):
         for nid,n in nodes.items():
             if nid not in (e["source"],e["target"]) and route_hits(ps,n):
@@ -250,11 +244,8 @@ def measured_labels(path, label_ids, width, height):
             cols=row.split(",")
             if len(cols)==5 and cols[0] in label_ids:
                 boxes[cols[0]]=[float(v)*.75 for v in cols[1:]]
-        overlaps=[];outside=[]
-        for k,(x,y,w,h) in boxes.items():
-            if x<-.5 or y<-.5 or x+w>width+.5 or y+h>height+.5: outside.append(k)
-        for (a,p),(b,q) in combinations(boxes.items(),2):
-            if intersects(p,q): overlaps.append([a,b])
+        outside=[k for k,(x,y,w,h) in boxes.items() if x<-.5 or y<-.5 or x+w>width+.5 or y+h>height+.5]
+        overlaps=overlapping_pairs(boxes.items())
         return {"status":"measured" if len(boxes)==len(label_ids) else "partial","measured":len(boxes),"expected":len(label_ids),"possible_overlaps":overlaps,"outside":outside}
     except (ValueError,OSError,subprocess.SubprocessError) as exc:
         return {"status":"unavailable","reason":str(exc)}
