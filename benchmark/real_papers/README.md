@@ -84,3 +84,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 16
 
 [MaxViT transfer](rounds/16-maxvit.md) reuses the Swin coordinate-preserving grammar for noncontiguous groups, corrects group cardinality and uses redundant membership cues. Sequential development comparison only; no independent quality claim.
+
+## Round 17
+
+[DETR narrative hierarchy](rounds/17-detr.md) adds a claim-first composition plan, source-only pre-reveal baseline, revised SVG and assignment/phase test. Known-case conceptual transfer checks only; no independent quality claim.

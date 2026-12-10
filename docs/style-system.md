@@ -4,6 +4,8 @@ Based on Serena Guo's original study of 8 papers and 13 figures (7 December 2026
 
 ## 1. Grammar before color
 
+Use the [scientific visual grammar plan](visual-grammar.md) to decide information selection, foreground, visual abstraction, asymmetric composition and semantic whitespace before drawing.
+
 Write the single scientific claim, choose a topology from the [taxonomy](style-system.md#figure-taxonomy), inventory nodes, payloads, transformations, time and access permissions. Sketch in monochrome. Use neutral routine components and two to four chromatic families actually needed; status colors are local exceptions. Never assign a hue merely because a box is different.
 
 Maintain a paper-wide registry: role ID, meaning, fill, stroke, text, glyph, edge encoding, figure IDs and evidence. Freeze it across teaser, method and appendix. If two independent attributes compete for hue, use labels, symbols or line styles for the second. As in AlphaFold 3, node fill can encode module type while edges encode payload. As in SAM and OpenVLA, tokens can inherit their provenance color. After a merge label the new object instead of arbitrarily choosing a source hue.
