@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540pt" height="252pt" viewBox="0 0 540 252" font-family="Times New Roman, Liberation Serif, serif" font-size="10" fill="#25282B">
+<defs>
+<marker id="neutral" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto" viewBox="0 0 6 6"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker>
+<marker id="blue" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto" viewBox="0 0 6 6"><path d="M0 0L6 3L0 6Z" fill="#496A8A"/></marker>
+<marker id="green" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto" viewBox="0 0 6 6"><path d="M0 0L6 3L0 6Z" fill="#4A7458"/></marker>
+</defs>
+<rect width="540" height="252" fill="white"/>
+<g text-anchor="middle" font-size="11" font-weight="bold"><text x="65" y="13">Automatic curriculum</text><text x="262.5" y="13">Iterative prompting</text><text x="474" y="13">Skill library</text></g>
+<g stroke-width="0.8">
+<rect data-step="curriculum" data-effect="reset" data-start="true" x="12" y="29" width="106" height="48" rx="3" fill="#ECE5F1" stroke="#765C88"/>
+<rect data-step="generate" data-effect="reset" x="187" y="29" width="150" height="48" rx="3" fill="#E3ECF5" stroke="#496A8A"/>
+<rect data-step="library" data-effect="store" x="414" y="29" width="118" height="58" rx="3" fill="#F8EBD7" stroke="#89652F"/>
+<rect data-step="execute" x="187" y="111" width="150" height="34" rx="3" fill="#F7F7F5" stroke="#676D70"/>
+<rect data-step="verify" data-effect="gate" x="187" y="175" width="150" height="35" rx="3" fill="#F7F7F5" stroke="#676D70"/>
+<rect data-step="retry" x="12" y="175" width="106" height="35" rx="3" fill="#ECE5F1" stroke="#765C88"/>
+<rect data-step="commit" data-effect="write" x="414" y="175" width="118" height="35" rx="3" fill="#E3EDE5" stroke="#4A7458"/>
+</g>
+<g text-anchor="middle">
+<text x="65" y="48" font-weight="bold">Propose task</text><text x="65" y="62" font-size="8">state + progress</text>
+<text x="262" y="45" font-weight="bold">Generate / refine code</text><text x="262" y="60" font-size="9">task + skills + feedback</text>
+<text x="473" y="43" font-weight="bold">Description → program</text><path d="M427 48H519M427 61H519" stroke="#C8B58E" stroke-width="0.6"/><text x="473" y="57" font-size="8">indexed descriptions</text><text x="473" y="74" font-size="8">executable skills</text>
+<text x="262" y="125" font-weight="bold">Execute in environment</text><text x="262" y="137" font-size="8">code as actions</text>
+<text x="262" y="189" font-weight="bold">Self-verification</text><text x="262" y="201" font-size="8">task + current state</text>
+<text x="65" y="189" font-weight="bold">Attempt budget</text><text x="65" y="201" font-size="8">retry or move on</text>
+<text x="473" y="189" font-weight="bold">Add verified skill</text><text x="473" y="201" font-size="8">describe and index</text>
+</g>
+<g fill="none" stroke="#676D70" stroke-width="0.9" marker-end="url(#neutral)">
+<path data-source="curriculum" data-target="generate" data-kind="control" d="M118 43H187"/>
+<path data-source="generate" data-target="execute" data-kind="control" d="M262 77V111"/>
+<path data-source="execute" data-target="verify" data-kind="control" d="M262 145V175"/>
+<path data-source="verify" data-target="retry" data-kind="control" data-event="fail" d="M187 195H118"/>
+<path data-source="retry" data-target="generate" data-kind="control" d="M118 181H151V69H187"/>
+<path data-source="retry" data-target="curriculum" data-kind="control" d="M65 175V77"/>
+</g>
+<g fill="none" stroke="#496A8A" stroke-width="0.85" stroke-dasharray="3 2" marker-end="url(#blue)">
+<path data-source="generate" data-target="library" data-kind="query" d="M337 42H414"/>
+<path data-source="library" data-target="generate" data-kind="read" d="M414 66H337"/>
+<path data-source="execute" data-target="generate" data-kind="feedback" d="M337 128H378V102H296V77"/>
+<path data-source="verify" data-target="generate" data-kind="feedback" d="M337 184H395V90H318V77"/>
+</g>
+<g fill="none" stroke="#4A7458" stroke-width="0.95" marker-end="url(#green)">
+<path data-source="verify" data-target="commit" data-kind="control" data-event="pass" d="M337 201H414"/>
+<path data-source="commit" data-target="library" data-kind="write" d="M473 175V87"/>
+<path data-source="commit" data-target="curriculum" data-kind="control" d="M473 210V233H5V53H12"/>
+</g>
+<g font-size="8" text-anchor="middle"><text x="152" y="38">new task</text><text x="375" y="37" fill="#29455E">task/state query</text><text x="375" y="61" fill="#29455E">retrieved code</text><text x="247" y="94">program</text><text x="242" y="160">state</text><text x="152" y="205">fail</text><text x="169" y="64">retry</text><text x="65" y="121" transform="rotate(-90 65 121)" dy="-4">limit reached</text><text x="375" y="196" fill="#294D36">pass</text><text x="468" y="133" transform="rotate(-90 468 133)" fill="#294D36">verified write</text><text x="236" y="229" fill="#294D36">record success; request next task</text></g>
+<g font-size="8" fill="#29455E" text-anchor="middle"><text x="357" y="115">env.</text><text x="357" y="124">errors</text><text x="366" y="179">critique</text></g>
+<text x="270" y="247" text-anchor="middle" font-size="8">Solid: control / verified write · Dashed: information flow. Schematic; no game footage or performance data.</text>
+</svg>
