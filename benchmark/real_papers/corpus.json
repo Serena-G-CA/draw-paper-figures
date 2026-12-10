@@ -82,7 +82,10 @@
     "figure": "4",
     "focus": "retrieval and insertion",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/09-memory-flow.md",
+    "reference_version": "TMLR March 2024, Fig. 4 and §2.2; authors' project-site figure",
+    "remaining": "Concrete code and task examples, actual embedding/index details, and independent real-paper transfer validation"
   },
   {
     "id": "openvla-1",
