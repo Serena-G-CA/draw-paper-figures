@@ -13,3 +13,6 @@ Development paper identities are public and cannot be used as held-out cases. An
 
 ## Curves and local directions
 A `curve` takes `points` (2–400 explicit panel coordinates) and optional unique `marks` indices. Only marked indices are drawn as dots; interpolation is a polyline, not a solver or inferred smoothness. A `vector` takes explicit `at` and `to` coordinates and draws a local direction arrow. For comparable dynamical panels use identical axes, domain, scale and initial states when scientifically justified. The [Neural ODE example](../benchmark/real_papers/rounds/neural-ode/revised.json) uses illustrative trajectories; it does not measure NFE, integrate an ODE or infer a field.
+
+## Regions and excluded areas
+A `region` accepts `rings` (one to sixteen explicit polygon boundaries, each three to 400 coordinates). SVG even-odd fill implements parity, so nested rings can represent holes. This does not compute Boolean intersection, certify containment, reject all self-intersections or establish safety. Use author-supplied boundary coordinates and validate mathematical meaning separately. See [CBF example](../benchmark/real_papers/rounds/cbf/revised.json).
