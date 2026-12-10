@@ -32,6 +32,12 @@ button:disabled { opacity: .45; cursor: default; }
 :where(button,input,select,textarea,summary):focus-visible { outline: 2px solid #487e8a; outline-offset: 2px; }
 input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 5px; background: #fcfdfd; padding: 8px; min-width: 0; }
 input[type=color] { padding: 3px; height: 32px; }
+.swatches { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin:5px 0 10px; }
+.swatch { min-height:32px; padding:4px 2px; font-size:10px; border:1px solid; border-radius:4px; }
+.swatch[aria-pressed=true] { outline:2px solid #315d68; outline-offset:2px; }
+.color-triple { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.color-triple input[type=text] { font:10px ui-monospace,monospace; padding:5px 2px; text-align:center; }
+#colorProof { margin:10px 0 6px; padding:10px; border:1px solid; text-align:center; font:14px "Times New Roman",serif; border-radius:3px; }
 input[type=checkbox] { width: auto; accent-color: var(--accent); }
 input[type=range] { accent-color: var(--accent); padding: 0; }
 input[type=file] { font-size: 11px; }
@@ -96,5 +102,13 @@ summary { cursor: pointer; font-size: 12px; font-weight: 600; }
 <label>Figure title<input id="title"></label><label>Caption<textarea id="caption"></textarea></label><button id="applyCaption" style="margin-top:5px">Apply title / caption</button>
 <label>Select element<select id="selection"><option value="">—</option></select></label>
 <div id="inspector"></div>
+<details open><summary>Scientific color library</summary>
+<p class="muted">Choose a coordinated fill, outline and label. Select a node first to apply a color; role applies to every matching node.</p>
+<div id="colorLibrary" aria-label="Scientific color swatches"></div>
+<div class="color-triple" id="customColors"></div>
+<div id="colorProof">Proposed module</div><small id="colorContrast" aria-live="polite"></small>
+<div class="row" style="margin-top:8px"><button id="applyNodeColor">Apply to node</button><button id="applyRoleColor">Apply to role</button><button id="applyPalette">Apply whole preset</button></div>
+<p class="muted">Whole preset uses the palette selected in the brief. Color-only edits preserve layout and enter undo history.</p>
+</details>
 <details><summary>Export options</summary><label>PNG resolution (DPI)<select id="dpi"><option>300</option><option selected>600</option><option>1200</option></select></label><p class="muted">ZIP includes editable SVG, project JSON (including manuscript text), caption, evidence map, audit and PDF/PNG when Inkscape is installed. Review audit.json before submission.</p></details>
 </section></main><script src="/studio.js"></script></body></html>

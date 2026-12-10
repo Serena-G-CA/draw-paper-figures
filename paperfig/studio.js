@@ -35,7 +35,7 @@ function sync(){
  project.spec.nodes.forEach(n=>sel.add(new Option("Node · "+n.label,"n:"+n.id)));
  project.spec.edges.forEach((e,i)=>sel.add(new Option("Edge · "+e.source+" → "+e.target,"e:"+i)));
  if(!Array.from(sel.options).some(o=>o.value===selected))selected="";
- sel.value=selected;inspector();
+ sel.value=selected;inspector();syncColorShelf();
 }
 function requireProject(){if(!project)throw Error("Generate, import or load a project first.");return project;}
 async function loadProject(path,body,message){setProject((await api(path,body)).project);status(message);}
@@ -55,7 +55,7 @@ function sizeSvg(){const svg=$("canvas").querySelector("svg");if(svg&&project)sv
 $("zoom").oninput=sizeSvg;
 $("fitZoom").onclick=()=>{if(!project)return;const z=Math.floor(100*Math.max(1,$("canvas").clientWidth-42)/(project.layout.width*4/3));$("zoom").value=Math.max(10,Math.min(400,z));sizeSvg();};
 function highlight(){document.querySelectorAll("#canvas .selected").forEach(e=>e.classList.remove("selected"));if(!selected)return;const elements=$("canvas").querySelectorAll(selected.startsWith("n:")?"[data-node]":"[data-edge]");for(const e of elements){if((e.dataset.node||e.dataset.edge)===selected.slice(2))e.classList.add("selected");}}
-function select(v){place=null;selected=v;$("selection").value=v;inspector();highlight();}
+function select(v){place=null;selected=v;$("selection").value=v;inspector();highlight();syncColorShelf();}
 $("selection").onchange=()=>select($("selection").value);
 function field(parent,label,name,value,type="text",options=null){
  const l=document.createElement("label");l.textContent=label;let el;
@@ -211,3 +211,78 @@ $("save").onclick=()=>task(async()=>{download(new Blob([JSON.stringify(requirePr
 $("load").onclick=()=>$("projectFile").click();
 $("projectFile").onchange=()=>task(async()=>{const f=$("projectFile").files[0];if(!f)return;if(f.size>2_000_000)throw Error("Project too large.");const p=JSON.parse(await f.text());await api("preview",{project:p});setProject(p);status("Editable project reopened.");});
 $("export").onclick=()=>task(async()=>{status("Exporting edited vector artwork and audit…");const b=await api("export",{project:requireProject(),dpi:Number($("dpi").value)},true);download(b,"paperfig-export.zip");status("Bundle saved. Open audit.json to check PDF/PNG export status and remaining publication warnings.");});
+
+
+let library=null, colorInputs={};
+const colorKeys=["fill","stroke","text"];
+const hexOK=s=>/^#[0-9a-f]{6}$/i.test(s);
+function luminance(s){
+ const c=[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ return .2126*c[0]+.7152*c[1]+.0722*c[2];
+}
+function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+function pickedColors(){
+ const c=Object.fromEntries(colorKeys.map(k=>[k,colorInputs[k].hex.value.trim().toUpperCase()]));
+ if(!Object.values(c).every(hexOK))throw Error("Enter six-digit HEX colors, e.g. #DFEAF5.");
+ return c;
+}
+function colorProof(){
+ const out=$("colorContrast"), sample=$("colorProof");
+ try{
+  const c=pickedColors(), t=contrast(c.text,c.fill), s=contrast(c.stroke,c.fill), w=contrast(c.stroke,"#FFFFFF");
+  Object.assign(sample.style,{background:c.fill,borderColor:c.stroke,color:c.text});
+  out.textContent="Text "+t.toFixed(2)+":1 · outline "+Math.min(s,w).toFixed(2)+":1"+(t>=4.5&&s>=3&&w>=3?" · local checks pass":" · low contrast; revise");
+ }catch(e){out.textContent=e.message;}
+ $("applyNodeColor").disabled=!selected.startsWith("n:");
+ $("applyRoleColor").disabled=!selected.startsWith("n:");
+ $("applyPalette").disabled=!project;
+}
+function setColors(c,family=""){
+ for(const k of colorKeys){colorInputs[k].hex.value=c[k];colorInputs[k].picker.value=c[k];}
+ for(const b of $("colorLibrary").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.family===family));
+ colorProof();
+}
+function syncColorShelf(){
+ if(!library)return;
+ const g=project&&selected.startsWith("n:")?project.layout.nodes[selected.slice(2)]:null;
+ if(g)setColors(g);else colorProof();
+}
+async function initColors(){
+ const data=await api("palettes",{});
+ const palette=$("palette"), previous=palette.value;
+ palette.replaceChildren(...data.presets.map(x=>new Option(x,x)));
+ palette.value=project?project.design.palette:previous;
+ for(const [group, names] of Object.entries(data.groups)){
+  const h=document.createElement("div");h.className="muted";h.textContent=group;$("colorLibrary").append(h);
+  const grid=document.createElement("div");grid.className="swatches";$("colorLibrary").append(grid);
+  for(const name of names){
+   const c=data.families[name], b=document.createElement("button");b.type="button";b.className="swatch";
+   b.dataset.family=name;b.textContent=name.replace(/^paper_/,"").replaceAll("_"," ");
+   b.title=name+" · "+c.fill;b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed","false");
+   Object.assign(b.style,{background:c.fill,borderColor:c.stroke,color:c.text});
+   b.onclick=()=>setColors(c,name);grid.append(b);
+  }
+ }
+ for(const k of colorKeys){
+  const l=document.createElement("label");l.textContent=k;
+  const picker=document.createElement("input");picker.type="color";picker.setAttribute("aria-label",k+" color");
+  const hex=document.createElement("input");hex.type="text";hex.maxLength=7;hex.setAttribute("aria-label",k+" HEX");
+  picker.oninput=()=>{hex.value=picker.value.toUpperCase();clearFamily();colorProof();};
+  hex.oninput=()=>{if(hexOK(hex.value))picker.value=hex.value;clearFamily();colorProof();};
+  l.append(picker,hex);$("customColors").append(l);colorInputs[k]={picker,hex};
+ }
+ library=data;setColors(data.families.paper_blue,"paper_blue");syncColorShelf();
+}
+function clearFamily(){for(const b of $("colorLibrary").querySelectorAll("button"))b.setAttribute("aria-pressed","false");}
+async function recolor(scope){
+ const p=requireProject(), data=scope==="preset"?{palette:$("palette").value}:{id:selected.slice(2),colors:pickedColors()};
+ if(scope!=="preset"&&!selected.startsWith("n:"))throw Error("Select a node first.");
+ const v=await api("recolor",{project:p,scope,...data});
+ const preview=await api("preview",{project:v.project});++renderSeq;push();project=v.project;sync();invalidateAudit();show(preview);
+ status("Colors updated; geometry, routes and evidence preserved. Inspect contrast warnings.");
+}
+$("applyNodeColor").onclick=()=>task(()=>recolor("node"));
+$("applyRoleColor").onclick=()=>task(()=>recolor("role"));
+$("applyPalette").onclick=()=>task(()=>recolor("preset"));
+$("applyNodeColor").disabled=$("applyRoleColor").disabled=$("applyPalette").disabled=true;
+initColors().catch(e=>status("Color library unavailable: "+e.message,true));
