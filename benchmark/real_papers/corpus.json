@@ -139,5 +139,16 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/09-simsiam.md",
     "remaining": "Independent review and transfer; actual venue width"
+  },
+  {
+    "id": "densenet-1",
+    "paper": "DenseNet",
+    "url": "https://arxiv.org/abs/1608.06993",
+    "figure": "1",
+    "focus": "feature provenance and cumulative concatenation",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/10-densenet.md",
+    "remaining": "Full manuscript-text input, independent transfer, original-size proof, spatial feature-map glyphs"
   }
 ]
