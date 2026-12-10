@@ -44,3 +44,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 06
 
 [Two-way mask decoder](rounds/06-decoder.md) adds a repeat-count schematic with query/update semantics, separate mask and IoU heads, and regression tests. Partial reference coverage only; automatic cross-figure composition and transfer validation remain open.
+
+## Round 07
+
+[Overview/detail interface audit](rounds/07-expansion.md) adds a reusable annotated SVG contract, a SAM decoder boundary example and mutation tests including a synthetic residual transfer. This is a single-module connectivity check, not general layout or independent real-paper validation.
