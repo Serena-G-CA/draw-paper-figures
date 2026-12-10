@@ -84,6 +84,7 @@ class LayoutAtlasTests(unittest.TestCase):
             self.assertEqual(len(choice["candidates"]),6)
             scores = [x["score"] for x in choice["candidates"] if x["status"]=="evaluated"]
             self.assertEqual(choice["selected"]["score"],min(scores))
+            self.assertFalse(result["typography"]["errors"], result["typography"])
             self.assertEqual(spec,before)
             self.assertFalse(list(out.glob("candidate-*")))
             self.assertEqual(read_spec(out/"spec.json"),before)

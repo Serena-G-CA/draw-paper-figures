@@ -19,6 +19,7 @@ jobs:
           python3 -m paperfig render examples/train-deploy.json --out build/train-deploy
           python3 -m paperfig render examples/independent-audit.json --out build/audit-auto --layout auto --palette audit
           python3 -m paperfig atlas "forecasting time grid" --limit 3
+          python3 -m paperfig proof benchmark/real_papers/rounds/final-coverage-proof.svg --width-pt 540
           node --check paperfig/studio.js
           python3 scripts/run_layout_benchmark.py --out build/layout-benchmark
           python3 -m paperfig.critic benchmark/critic_demo/design.json --out build/critic --preview
