@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 from . import __version__
 from .core import SpecError, compile_dot, read_spec, validate, parse_json
 from .typography import check_svg
-from .publication import options, PROFILES, PALETTES
+from .publication import options, PROFILES, PALETTES, PALETTE_REGISTRY
 from .quality import pdf_fonts, quality_gate
 from .layout import select_layout
 from .atlas import search_atlas
@@ -64,12 +64,13 @@ def main(argv=None):
         p.add_argument("spec", type=Path)
         if cmd in ("compile", "render"):
             p.add_argument("--profile", choices=PROFILES, default="default")
-            p.add_argument("--palette", choices=PALETTES, default="classic")
+            p.add_argument("--palette", default="classic", help="preset or preset:role=family,role=family")
         if cmd == "render":
             p.add_argument("--out", type=Path, required=True)
             p.add_argument("--min-pt", type=float)
             p.add_argument("--layout", choices=("fixed","auto"), default="fixed")
             p.add_argument("--strict", action="store_true", help="exit 2 on detected issues or review flags; retain bundle")
+    sub.add_parser("palettes", help="list built-in color families and presets as JSON")
     atlas = sub.add_parser("atlas", help="search the structured figure case index")
     atlas.add_argument("query", nargs="?", default="")
     atlas.add_argument("--limit", type=int, default=5)
@@ -99,6 +100,9 @@ def main(argv=None):
     export.add_argument("--dpi",type=int,default=600)
     args = parser.parse_args(argv)
     try:
+        if args.command == "palettes":
+            print(json.dumps(PALETTE_REGISTRY, indent=2))
+            return 0
         if args.command == "studio":
             from .studio import serve
             return serve(args.port,not args.no_browser)

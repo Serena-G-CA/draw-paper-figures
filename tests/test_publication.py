@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from paperfig.core import compile_dot, read_spec
-from paperfig.publication import options, node_colors, PALETTES
+from paperfig.publication import options, node_colors, PALETTES, PALETTE_REGISTRY, contrast
 from paperfig.quality import graphviz_geometry, quality_gate
 from paperfig.typography import check_svg
 from paperfig.cli import main
@@ -58,6 +58,28 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(quality_gate(t,g,{"status":"unavailable"})["status"],"review")
         self.assertEqual(quality_gate(t,dict(g,possible_label_node_overlaps=[["a","b"]]),fonts)["status"],"issues")
         self.assertTrue(quality_gate(t,g,fonts)["manual_review_required"])
+
+    def test_embedded_color_library(self):
+        r=PALETTE_REGISTRY
+        names=[n for group in r["library_groups"].values() for n in group]
+        self.assertEqual(len(names),29)
+        self.assertEqual(set(names),set(r["families"]))
+        svg=(ROOT/"assets/color-library.svg").read_text(encoding="utf-8")
+        for n,c in r["families"].items():
+            self.assertIn(c["fill"],svg)
+            self.assertGreaterEqual(contrast(c["text"],c["fill"]),4.5)
+            self.assertGreaterEqual(contrast(c["stroke"],c["fill"]),3)
+            self.assertGreaterEqual(contrast(c["stroke"],"#FFFFFF"),3)
+        palette="conference:input=sky,contribution=paper_ochre,output=mint"
+        self.assertEqual(node_colors("input",palette),r["families"]["sky"])
+        self.assertEqual(node_colors("store",palette),r["families"]["paper_violet"])
+        self.assertEqual(options(palette=palette)["palette"],palette)
+        spec=read_spec(ROOT/"examples/independent-audit.json")
+        self.assertIn(r["families"]["sky"]["fill"],compile_dot(spec,palette=palette))
+        self.assertEqual(main(["palettes"]),0)
+        for invalid in ("unknown","conference:","conference:foo=sky","conference:input=bad","conference:input=sky,input=mint"):
+            with self.assertRaises(ValueError):
+                options(palette=invalid)
 
     def test_monochrome(self):
         self.assertEqual(node_colors("input","monochrome"),node_colors("contribution","monochrome"))

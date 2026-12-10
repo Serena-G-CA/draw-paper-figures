@@ -33,10 +33,9 @@ git clone https://github.com/Serena-G-CA/draw-paper-figures.git
 cd draw-paper-figures
 python -m pip install -e .
 paperfig render examples/independent-audit.json --out build/audit
-paperfig studio
 ```
 
-The compiler writes the original JSON specification, DOT, SVG, vector PDF, caption and audit. Studio supports manuscript import, manual point-coordinate editing, node alignment, routing, and export. Optional model planning requires configured credentials and explicit consent to send manuscript text; no model or API key is needed for manual work.
+The compiler writes the original JSON specification, DOT, SVG, vector PDF, caption and audit. The optional Studio supports manuscript import, manual point-coordinate editing, node alignment, routing, and export. Optional model planning requires configured credentials and explicit consent to send manuscript text; no model or API key is needed for manual work.
 
 | Task | Command / reference |
 | --- | --- |
@@ -49,7 +48,9 @@ The compiler writes the original JSON specification, DOT, SVG, vector PDF, capti
 
 ## Design system
 
-![Semantic color families](assets/palette-guide.svg)
+![Scientific color library](assets/color-library.svg)
+
+[Choose from 29 color families and HEX triples](docs/color-library.md) directly in the Skill. Example prompt: `input=sky, contribution=paper_ochre, output=mint`. No local web editor required. For the compiler use `--palette 'conference:input=sky,contribution=paper_ochre,output=mint'`.
 
 Use color to encode roles, not decoration. Retain editable text, an explicit reading order, and consistent visual semantics across the manuscript. The default font is Times New Roman; choose the publication profile independently of the palette.
 

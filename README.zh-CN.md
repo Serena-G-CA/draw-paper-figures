@@ -29,14 +29,15 @@ git clone https://github.com/Serena-G-CA/draw-paper-figures.git
 cd draw-paper-figures
 python -m pip install -e .
 paperfig render examples/independent-audit.json --out build/audit
-paperfig studio
 ```
 
-编译器输出 JSON、DOT、SVG、矢量 PDF、图注和审计报告。Studio 支持论文导入、精确坐标编辑、节点对齐、路径修改和导出。模型规划仅在明确授权且配置凭据后发送论文文本，手动编辑无需 API。
+编译器输出 JSON、DOT、SVG、矢量 PDF、图注和审计报告。可选的 Studio 支持论文导入、精确坐标编辑、节点对齐、路径修改和导出。模型规划仅在明确授权且配置凭据后发送论文文本，手动编辑无需 API。
 
 ## 绘图规范
 
-![科研配色](assets/palette-guide.svg)
+![科研调色盘](assets/color-library.svg)
+
+[29 种科研色系与完整 HEX 色值](docs/color-library.md)。直接向 Agent 指定 `input=sky, contribution=paper_ochre, output=mint`，Skill 自动使用对应色值，无需启动网站。编译器参数：`--palette 'conference:input=sky,contribution=paper_ochre,output=mint'`。
 
 先核对科学语义，再设计布局与配色。统一角色映射，保留可编辑文字，默认 Times New Roman，并依据目标期刊实际规定选择字号。使用 `paperfig render SPEC.json --out build/proof --strict` 启用质量门控；检测问题或需复核时返回退出码 2，并保留输出包。自动几何与字体检查不能替代人工校样。
 
