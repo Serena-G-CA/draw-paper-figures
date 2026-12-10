@@ -124,3 +124,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 26
 
 [Mobile ALOHA Figure 1](rounds/26-mobile-aloha.md): frozen abstract-informed pipeline, actual PDF screenshot, separate physical evidence galleries and explicit sampled pose storyboards. Missing photographs and symbolic pose data labelled; development comparison only.
+
+## Round 27
+
+[MatterGen Figure 6](rounds/27-mattergen-narrative.md): frozen conceptual pipeline, publisher figure preview/caption, claim-first grid composition and declared comparison/reading-order audit. Missing underlying evidence labelled; partial development comparison only.
