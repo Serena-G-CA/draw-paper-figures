@@ -56,3 +56,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 09
 
 [SimSiam text-before-image pilot](rounds/09-simsiam.md) retains a frozen pre-reveal SVG and revised SVG, separates visual and scientific critique, and adds operator-only grammar. No independent blind or quality claim.
+
+## Round 10
+
+[DenseNet feature provenance](rounds/10-densenet.md) compares a frozen abstract-only baseline with an original cumulative-state revision after opening the actual reference. Parameterized feature-identity renderer, tests and freeze hash included. No independent quality or held-out result.

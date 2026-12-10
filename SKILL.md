@@ -71,3 +71,5 @@ For verified-memory agent loops, distinguish control flow, query/read pairs, fee
 4. Render at the same declared width, inspect color and grayscale, and test the rule on a different manuscript in a subsequent round before claiming transfer. Report failed checks, evidence limitations and any possible pretraining exposure. No invented aesthetic score or independent blindness claim.
 
 See [Round 09](benchmark/real_papers/rounds/09-simsiam.md) for a retained before/after pair.
+
+For persistent feature reuse, use stable feature identity across stages (color plus index); prefer cumulative-state geometry when the source explicitly preserves and concatenates all earlier groups. Do not substitute concatenation for a generic residual or attention connection. See [Round 10](benchmark/real_papers/rounds/10-densenet.md), `python -m paperfig.feature_flow OUTPUT.svg --layers 4`. Feature-group glyph dimensions are illustrative unless actual dimensions are encoded. Record any figure-description leakage before freeze; select a different target when necessary.

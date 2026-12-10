@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420pt" height="172pt" viewBox="0 0 420 172" font-family="Times New Roman, Liberation Serif, serif" font-size="10" fill="#25282B">
+<defs><marker id="a" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker></defs><rect width="420" height="172" fill="white"/>
+<path data-source="0" data-target="1" d="M27 87H90" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#a)"/>
+<path data-source="0" data-target="2" d="M27 84 Q35 57 101.0 57 T175 84" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#a)"/>
+<path data-source="1" data-target="2" d="M133 87H175" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#a)"/>
+<path data-source="0" data-target="3" d="M27 84 Q35 42 143.5 42 T260 84" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#a)"/>
+<path data-source="1" data-target="3" d="M133 84 Q141 57 196.5 57 T260 84" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#a)"/>
+<path data-source="2" data-target="3" d="M218 87H260" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#a)"/>
+<path data-source="0" data-target="4" d="M27 84 Q35 27 186.0 27 T345 84" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#a)"/>
+<path data-source="1" data-target="4" d="M133 84 Q141 42 239.0 42 T345 84" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#a)"/>
+<path data-source="2" data-target="4" d="M218 84 Q226 57 281.5 57 T345 84" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#a)"/>
+<path data-source="3" data-target="4" d="M303 87H345" fill="none" stroke="#676D70" stroke-width="0.85" marker-end="url(#a)"/>
+<rect x="90" y="73" width="44" height="28" rx="2" fill="#E3EDE5" stroke="#4A7458" stroke-width="0.8"/><text x="112" y="91" text-anchor="middle">H1</text>
+<rect x="175" y="73" width="44" height="28" rx="2" fill="#E3EDE5" stroke="#4A7458" stroke-width="0.8"/><text x="197" y="91" text-anchor="middle">H2</text>
+<rect x="260" y="73" width="44" height="28" rx="2" fill="#E3EDE5" stroke="#4A7458" stroke-width="0.8"/><text x="282" y="91" text-anchor="middle">H3</text>
+<rect x="345" y="73" width="44" height="28" rx="2" fill="#E3EDE5" stroke="#4A7458" stroke-width="0.8"/><text x="367" y="91" text-anchor="middle">H4</text>
+<text x="20" y="90" font-style="italic">x₀</text>
+<text x="112" y="115" text-anchor="middle" font-style="italic">x₁</text>
+<text x="197" y="115" text-anchor="middle" font-style="italic">x₂</text>
+<text x="282" y="115" text-anchor="middle" font-style="italic">x₃</text>
+<text x="367" y="115" text-anchor="middle" font-style="italic">x₄</text>
+<text x="210" y="145" text-anchor="middle">Each layer receives every preceding feature map.</text><text x="210" y="158" text-anchor="middle" font-size="9">Illustrative four-layer dense block.</text></svg>
