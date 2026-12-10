@@ -4,7 +4,7 @@ Based on Serena Guo's original study of 8 papers and 13 figures (7 December 2026
 
 ## 1. Grammar before color
 
-Write the single scientific claim, choose a topology from the [taxonomy](layout-taxonomy.md), inventory nodes, payloads, transformations, time and access permissions. Sketch in monochrome. Use neutral routine components and two to four chromatic families actually needed; status colors are local exceptions. Never assign a hue merely because a box is different.
+Write the single scientific claim, choose a topology from the [taxonomy](style-system.md#figure-taxonomy), inventory nodes, payloads, transformations, time and access permissions. Sketch in monochrome. Use neutral routine components and two to four chromatic families actually needed; status colors are local exceptions. Never assign a hue merely because a box is different.
 
 Maintain a paper-wide registry: role ID, meaning, fill, stroke, text, glyph, edge encoding, figure IDs and evidence. Freeze it across teaser, method and appendix. If two independent attributes compete for hue, use labels, symbols or line styles for the second. As in AlphaFold 3, node fill can encode module type while edges encode payload. As in SAM and OpenVLA, tokens can inherit their provenance color. After a merge label the new object instead of arbitrarily choosing a source hue.
 
@@ -71,4 +71,56 @@ Trace each edge against the manuscript; check phase/access boundaries and failur
 
 All original diagrams request Times New Roman first. SVG fallbacks: Times, Liberation Serif, serif. Graphviz resolves the requested family via the host font system. CI uses available serif fallbacks; it does not certify exact embedded fonts. Install licensed Times New Roman locally and inspect `pdffonts figure.pdf` before claiming actual TNR. Do not redistribute proprietary fonts. Keep prose and operators upright, variables italic, bold limited to panel headings, and at most three type sizes. Target 8–10 pt at insertion (8 pt lint floor, not a universal venue rule). Run `python scripts/check.py typography assets/horizon.svg --width-pt 240`; unsupported SVG geometry or CSS requires review. The source audit does not verify text overlap, clipping or actual font embedding.
 
-The default Times New Roman contract is overridden by an explicitly selected venue profile when its documented typography differs (e.g. Nature). See [publication profiles](../docs/publication-quality.md). Do not present house palette choices as venue mandates.
+The default Times New Roman contract is overridden by an explicitly selected venue profile when its documented typography differs (e.g. Nature). See [publication profiles](publication-quality.md). Do not present house palette choices as venue mandates.
+
+## Figure taxonomy
+
+Choose topology by scientific claim, not venue. Domain and topology are orthogonal.
+
+| Topology | Question | Construction | Reject if |
+|---|---|---|---|
+| Linear pipeline | What transforms into what? | One reading direction, labeled payloads | Undefined arrows |
+| Matched comparison | What changed? | Align common backbone and first divergence | Unshared weights appear shared |
+| Time-unrolled grid | When is data available? | Align observation, prediction, execution | Future leakage |
+| Overview + inset | How does a module work? | Stable parent identity, matching ports | Inset changes interface |
+| Closed loop | How does state evolve? | State, feedback payload, stop condition | Recurrence confused with bypass |
+| Branching protocol | Who accepts or rejects? | Gate, predicates, separate exits | Missing branch |
+| Phase-separated lanes | What is learned vs deployed? | Freeze marker, train/deploy boundary | Evaluation influences fit |
+| Tensor geometry | What is indexed and combined? | Axes, token glyphs, explicit merge | Invented dimensions |
+| Teaser + evidence | What is the contribution? | Concrete example, gray framing | Illustration presented as results |
+| Mathematical geometry | Where does a guarantee hold? | Axes, sets, boundary assumptions | Schematic treated as measured |
+| Evaluation lifecycle | What is a task and success? | Construction, split, frozen model, score | Changing counts or data leakage |
+| Multi-panel narrative | How do mechanism and evidence connect? | Claim, mechanism, evidence where warranted | Contradictory panel order |
+
+### Domain-specific recipes
+
+**Architecture / multimodal:** neutral routine blocks; role-coded token strips. Keep conditioning signals at the receiving operation. For fusion show both tracks and name the operator. Use MAE, SAM, OpenVLA and CLIP.
+
+**Forecasting / sequence:** horizontal time, vertical series axis. Distinguish past-only and future-known covariates from target labels; mark mask and forecast horizon. Use Chronos-2, TimeCMA and Mamba. Grouping does not permit future target access.
+
+**Robotics / RL / control:** observed/planned/executed bands and current time marker; separate solver iterations from environment time. Align intervention and baseline at first true difference; separate decentralized observation from centralized training. Use Diffusion Policy, QMIX and DreamerV3.
+
+**Agent / evaluation:** separate planner, tool interface, environment and storage; label actions, feedback and memory read/write. Separate benchmark construction from scoring. A passing test is not proof of correctness. Use Voyager, SWE-agent, SWE-bench, OSWorld.
+
+**Statistics / theory:** separate candidate construction, freeze, calibration/test, decision. State independence/exchangeability as applicable. Label axes, feasible-set boundaries and precise guarantee; never imply every accepted candidate is correct. PRISMA provides screening topology, not statistical proof. See the atlas reading queue.
+
+**Scientific AI:** use labeled shape glyphs when dimensions are known; distinguish latent representations from measurements; mark stop-gradient locally and shared weights only if supported. Use AlphaFold 2/3 and CombFold.
+
+See [palette profiles](../paperfig/palettes.json) and the visual language above. Copy role_id, meaning, fill, stroke, text, glyph, edge encoding, figure IDs and evidence to a manuscript registry before designing any panel.
+
+## Print proof
+
+1. Read the actual insertion width from the manuscript class or layout. Several shipped SVG templates are 240 pt wide. A label drawn at 8 pt and inserted at 210 pt width prints at 7 pt (8 × 210 / 240). Increase labels or split panels if that impairs legibility.
+2. Export with Inkscape and inspect the PDF page dimensions and text layer. Run from the repository root:
+
+   ```sh
+   inkscape assets/horizon.svg --export-type=pdf --export-filename=horizon.pdf
+   pdfinfo horizon.pdf
+   pdftotext -layout horizon.pdf -
+   pdftoppm -singlefile -gray -scale-to 900 -png horizon.pdf horizon-gray
+   ```
+
+3. Inspect the grayscale proof and the final manuscript page. At each fork, read the two destinations aloud. Follow dashed edges and confirm their meaning is defined. Check arrows terminate at the intended box. Check subscripts and minus signs, including in PDF text extraction. A legible text layer alone cannot detect collisions.
+4. For a revision, compare old and new against the same list of inputs, branches and outputs. Record intentional scientific changes separately from moved labels. If the manuscript leaves a quantity unknown, use its named symbol or omit the dimension.
+
+Run the typography lint at actual insertion width; inspect `pdffonts figure.pdf` for font names and embedding. A source declaration is not proof of actual font use.

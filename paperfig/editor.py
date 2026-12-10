@@ -17,8 +17,8 @@ from .publication import contrast, node_colors
 from .layout import select_layout
 from .manuscript import brief, evidence_report, normalize_source
 from .quality import pdf_fonts
-from .routing import detour, route_hits, crossing_pairs
-from .polish import choose_label, label_box, label_node_conflicts
+from .routing import (detour, route_hits, crossing_pairs, choose_label,
+                      label_box, label_node_conflicts)
 from .typography import check_svg
 
 NS="http://www.w3.org/2000/svg"

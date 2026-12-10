@@ -19,7 +19,7 @@
 | 评估/Benchmark | 生命周期、过滤分支 | 任务构建、数据划分、评分和审计 | 把通过测试当作完全正确 |
 | 科学 AI | 张量/分子图元、多面板 | 表示维度、梯度边界、真实或预测 | 把示意图当实验观察 |
 
-完整 12 类结构见 [拓扑分类](layout-taxonomy.md)。
+完整 12 类结构见 [拓扑分类](style-system.md#figure-taxonomy)。
 
 ## 3. 建立全文角色表
 
@@ -47,4 +47,4 @@
 
 原创图统一请求 Times New Roman，后备 Times、Liberation Serif、serif；CI 不能证明实际嵌入了 TNR。投稿前安装合法字体并使用 `pdffonts figure.pdf` 核对字体及嵌入。默认有效字号下限 8 pt，建议 8–10 pt，非会议统一标准。`python scripts/check.py typography assets/horizon.svg --width-pt 240` 检查声明字体和有效字号，复杂变换与 CSS 需人工复核。
 
-默认 Times New Roman 规范可被明确选择的投稿配置覆盖。例如 Nature 标准标签采用无衬线字体与 5–7 pt；ML/IEEE 配置中的 8 pt 为项目建议，非会议统一硬性标准。参见[投稿配置与检测边界](../docs/publication-quality.md)。
+默认 Times New Roman 规范可被明确选择的投稿配置覆盖。例如 Nature 标准标签采用无衬线字体与 5–7 pt；ML/IEEE 配置中的 8 pt 为项目建议，非会议统一硬性标准。参见[投稿配置与检测边界](publication-quality.md)。

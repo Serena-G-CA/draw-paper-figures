@@ -2,7 +2,7 @@
 
 **A scientific figure toolkit for research manuscripts.**
 
-[中文](README.zh-CN.md) · [Agent skill](SKILL.md) · [Reference atlas](references/atlas.md) · [Documentation](docs/compiler.md)
+[中文](README.zh-CN.md) · [Agent skill](SKILL.md) · [Reference atlas](docs/atlas.md) · [Documentation](docs/compiler.md)
 
 ![Evidence-to-vector workflow](assets/overview.svg)
 
@@ -52,7 +52,7 @@ The compiler writes the original JSON specification, DOT, SVG, vector PDF, capti
 
 Use color to encode roles, not decoration. Retain editable text, an explicit reading order, and consistent visual semantics across the manuscript. The default font is Times New Roman; choose the publication profile independently of the palette.
 
-[Visual language](references/style-system.md) · [Layout taxonomy](references/layout-taxonomy.md) · [Publication profiles](docs/publication-quality.md) · [Print proof](references/print-proof.md)
+[Design guide](docs/style-system.md) · [Publication profiles](docs/publication-quality.md)
 
 ## Validation
 

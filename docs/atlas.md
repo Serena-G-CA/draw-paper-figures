@@ -1,6 +1,6 @@
 # Figure atlas — categorized paper and figure index
 
-Serena Guo’s study of eight papers and thirteen figures motivates the first eight rows. Choose by scientific relationship and domain. The index has 24 papers and 30 figure references (Fig. 1e counts as one). See the [reported source colors](style-system.md) and [topology taxonomy](layout-taxonomy.md). Follow the links for the authors’ artwork.
+Serena Guo’s study of eight papers and thirteen figures motivates the first eight rows. Choose by scientific relationship and domain. The index has 24 papers and 30 figure references (Fig. 1e counts as one). See the [reported source colors](style-system.md) and [topology taxonomy](style-system.md#figure-taxonomy). Follow the links for the authors’ artwork.
 
 | Paper and figures | What to borrow | When the convention would mislead |
 |---|---|---|

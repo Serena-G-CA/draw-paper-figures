@@ -2,7 +2,7 @@
 
 面向论文方法图、模型架构、时序控制与实验流程的可编辑矢量绘图工具。
 
-[English](README.md) · [Agent Skill](SKILL.md) · [案例索引](references/atlas.md)
+[English](README.md) · [Agent Skill](SKILL.md) · [案例索引](docs/atlas.md)
 
 ![科研绘图工作流](assets/overview.svg)
 
@@ -38,7 +38,7 @@ paperfig studio
 
 先核对科学语义，再设计布局与配色。统一角色映射，保留可编辑文字，默认 Times New Roman，并依据目标期刊实际规定选择字号。自动几何与字体检查不能替代人工校样。
 
-[中文视觉规范](references/style-system.zh-CN.md) · [结构分类](references/layout-taxonomy.md) · [编译器](docs/compiler.md) · [Studio](docs/studio.md) · [印刷校样](references/print-proof.md) · [评估](benchmark/README.md)
+[中文视觉规范](docs/style-system.zh-CN.md) · [结构分类](docs/style-system.md#figure-taxonomy) · [编译器](docs/compiler.md) · [Studio](docs/studio.md) · [印刷校样](docs/style-system.md#print-proof) · [评估](benchmark/README.md)
 
 ---
 
