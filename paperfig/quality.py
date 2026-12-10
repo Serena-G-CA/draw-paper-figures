@@ -102,6 +102,12 @@ def quality_gate(typography, geometry, fonts):
     for key in ("possible_overlaps", "possible_outside", "possible_label_node_overlaps"):
         if geometry.get(key):
             issues.append(key)
+    if "clearance" in geometry:
+        clearance = geometry["clearance"]
+        if clearance.get("issues"):
+            issues.append("text_clearance")
+        if clearance.get("status") != "measured":
+            review.append("clearance_incomplete")
     crossings = geometry.get("edge_crossings", {})
     if crossings.get("status") != "estimated":
         review.append("crossings_incomplete")

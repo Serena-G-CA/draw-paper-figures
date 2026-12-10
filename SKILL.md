@@ -31,7 +31,7 @@ Sketch at the intended insertion width. Keep one visual focal point, concise lab
 
 - Select restrained semantic colors; keep entity identity consistent across figures. Use the [29-family palette](docs/color-library.md), e.g. `input=sky, contribution=paper_ochre, output=mint`. [Offline live palette](assets/palette-preview.html).
 - Use Times New Roman by default; select the [publication profile](docs/publication-quality.md) and verify specific venue/year instructions. Pair color with shapes, labels or line styles; do not encode quantities with arbitrary sizes.
-- Align comparable objects, center labels, keep text away from borders, route arrows to explicit endpoints and keep edge labels outside unrelated groups.
+- Align comparable objects and center labels. At final insertion width, require at least 3 pt inner padding and 2 pt separation from unrelated text, shapes, arrows and borders. Keep labels short; wrap or enlarge boxes, reroute lines and split panels rather than shrinking type.
 
 ## 4. Render, inspect, repair
 
@@ -39,17 +39,17 @@ For graph-shaped diagrams, create a [JSON specification](docs/compiler.md) with 
 
 ```sh
 paperfig validate SPEC.json
-paperfig render SPEC.json --out build/figure --layout auto --palette conference
+paperfig render SPEC.json --out build/figure --layout auto --palette conference --strict
 ```
 
 Use fixed direction when direction carries scientific meaning. Inspect audit.json and the rendered SVG/PDF at actual insertion size; repair geometry or shorten labels rather than relaxing thresholds. For a native SVG, tag each boxed text label with `data-label-for="container-id"`, give the text and its rectangle unique IDs, then run:
 
 ```sh
 paperfig lint FIGURE.svg --width-pt 240
-paperfig proof FIGURE.svg --width-pt 240
+paperfig proof FIGURE.svg --width-pt 240 --strict-clearance
 ```
 
-Proof measures rendered bounding boxes using Inkscape. Inspect actual pixels: check text centering, padding, arrow continuity, collisions, grayscale, color vision and PDF font embedding. Report unavailable checks. See [design guide](docs/style-system.md). The [bounded critic](docs/publication-quality.md#bounded-visual-critic) repairs tagged style attributes while preserving content.
+Install the optional proof extra with `python -m pip install -e ".[proof]"` and Inkscape. Strict proof measures rendered text bounds and tests nearby painted strokes/shapes. Treat all detected collisions, tight gaps and incomplete checks as blockers: revise, re-render and repeat before delivery. Inspect actual pixels: check text centering, padding, arrow continuity, collisions, grayscale, color vision and PDF font embedding. Report unavailable checks. See [design guide](docs/style-system.md). The [bounded critic](docs/publication-quality.md#bounded-visual-critic) repairs tagged style attributes while preserving content.
 
 ## 5. Deliver
 
