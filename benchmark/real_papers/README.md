@@ -100,3 +100,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 20
 
 [Cross-domain grammar](rounds/20-cross-domain.md): GraphCast, AlphaGeometry, GNoME; partial comparisons with documented access limits and shared layout/overlap refactor.
+
+## Round 21
+
+[Conformal Risk Control](rounds/21-conformal-risk.md): abstract-first mechanism baseline, revealed empirical figure, partial evidence-oriented revision. Includes a general panel composer and a review protocol; no blind evaluation claim.

@@ -320,5 +320,16 @@
     "status": "partial_pilot_compared",
     "round": "rounds/20-cross-domain.md",
     "remaining": "Empirical panels, crystal data, print proof and independent transfer"
+  },
+  {
+    "id": "crc-1",
+    "paper": "Conformal Risk Control",
+    "url": "https://arxiv.org/pdf/2208.02814v4#page=6",
+    "figure": "1",
+    "focus": "qualitative evidence, risk distribution, set-size cost and marginal expectation",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/21-conformal-risk.md",
+    "remaining": "No original imagery or raw trial data, post-reveal figure choice, no pre-reveal raster, independent review or print proof"
   }
 ]

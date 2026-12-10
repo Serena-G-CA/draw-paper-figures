@@ -37,3 +37,7 @@ Before using a process box, identify the constrained object: memory residency, l
 ## Cross-domain evidence and invariants
 
 Use physical coordinates and stable object identity for mesh mappings, fixed geometry for added proof constructions, and distinct evidence provenance for candidate, computation, independent experiment and evaluation. Match scales only when meaningful. The main panel must answer the scientific question; adjacent evidence panels must be based on genuine supplied observations. See [three development cases](../benchmark/real_papers/rounds/20-cross-domain.md).
+
+## Statistical evidence grammar
+
+For statistical and empirical figures, distinguish a mechanism explanation from evidence of its behavior. Show the observable example, target metric and competing cost together when supported; mark the threshold and its meaning, and distinguish a marginal expectation from a per-run guarantee. Use actual data for histograms, never invented frequencies. If evidence is unavailable, label the empty panel explicitly rather than simulating results. Use matched comparison scales and redundant category labels. See [Round 21](../benchmark/real_papers/rounds/21-conformal-risk.md).
