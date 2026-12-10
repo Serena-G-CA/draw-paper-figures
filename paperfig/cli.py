@@ -16,8 +16,7 @@ from .quality import pdf_fonts, quality_gate
 from .layout import select_layout
 from .atlas import search_atlas
 
-def write_json(path, data):
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+from ._svg import write_json
 
 def render(spec, destination, profile="default", palette="classic", minimum_pt=None, layout="fixed"):
     report = validate(spec)
