@@ -57,3 +57,11 @@ class ClearanceGateTests(unittest.TestCase):
         self.assertEqual(quality_gate(t,unknown,fonts)["status"],"review")
         self.assertLess(score_candidate(t,clear,300,0),score_candidate(t,bad,100,1))
         self.assertLess(score_candidate(t,clear,300,0),score_candidate(t,unknown,100,1))
+
+
+class LabelWrapTests(unittest.TestCase):
+    def test_wrap_preserves_literal_escapes(self):
+        from paperfig.core import label_quote
+        self.assertEqual(label_quote("Independent candidate audit protocol"), r'"Independent candidate audit\nprotocol"')
+        self.assertEqual(label_quote(r"a\N"), r'"a\\N"')
+        self.assertEqual(label_quote("UnbreakableMathematicalSymbol", 8), '"UnbreakableMathematicalSymbol"')
