@@ -104,3 +104,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 21
 
 [Conformal Risk Control](rounds/21-conformal-risk.md): abstract-first mechanism baseline, revealed empirical figure, partial evidence-oriented revision. Includes a general panel composer and a review protocol; no blind evaluation claim.
+
+## Round 22
+
+[Neural ODE](rounds/22-neural-ode.md): Figure 1 target fixed before PDF reveal; matched coordinate panels, explicit curve/evaluation separation and vector arrows. Development comparison only.

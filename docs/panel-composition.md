@@ -10,3 +10,6 @@ Render before/after at the same physical width. Inspect the image, not just the 
 
 ## Independent evaluation
 Development paper identities are public and cannot be used as held-out cases. An independent curator should seal a paper-level split (related versions together), record a hash and freeze the skill commit before generation. Compare the same base model with/without Skill; if comparing GPT and Claude, hold tools, prompts, source excerpts, token/time budget and output constraints fixed. Randomize output labels; two raters should inspect insertion-sized renderings, include failures and report per-paper differences and uncertainty. No scores until actual independent reviews exist.
+
+## Curves and local directions
+A `curve` takes `points` (2–400 explicit panel coordinates) and optional unique `marks` indices. Only marked indices are drawn as dots; interpolation is a polyline, not a solver or inferred smoothness. A `vector` takes explicit `at` and `to` coordinates and draws a local direction arrow. For comparable dynamical panels use identical axes, domain, scale and initial states when scientifically justified. The [Neural ODE example](../benchmark/real_papers/rounds/neural-ode/revised.json) uses illustrative trajectories; it does not measure NFE, integrate an ODE or infer a field.
