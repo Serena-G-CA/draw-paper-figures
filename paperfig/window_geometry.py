@@ -17,12 +17,20 @@ def regions(n, window, shift=0):
             for x, xx in zip(cuts, cuts[1:])]
 
 
+def fmt(v):
+    return f"{v:.4f}".rstrip("0").rstrip(".")
+
+
+def cell_rect(x, y, cell, fill, stroke, group=""):
+    return (f'<rect data-cell="{x},{y}"{group} x="{fmt(x*cell)}" y="{fmt(y*cell)}" '
+            f'width="{fmt(cell)}" height="{fmt(cell)}" fill="{fill}" stroke="{stroke}" stroke-width=".5"/>')
+
+
 def render(n=6, window=3, shift=1):
     if shift == 0:
         raise ValueError("comparison requires a nonzero shift")
     before, after = regions(n, window), regions(n, window, shift)
     cell = 144 / n
-    fmt = lambda v: f"{v:.4f}".rstrip("0").rstrip(".")
     out = ['<svg xmlns="http://www.w3.org/2000/svg" width="480" height="238" viewBox="0 0 480 238">',
            '<title>Local attention on a fixed spatial lattice</title>',
            '<g font-family="Times New Roman,serif" font-size="15" fill="#263343">']
@@ -31,7 +39,7 @@ def render(n=6, window=3, shift=1):
         for y in range(n):
             for x in range(n):
                 fill = "#edf0f2" if (x // window + y // window) % 2 == 0 else "#fafafa"
-                out.append(f'<rect data-cell="{x},{y}" x="{fmt(x*cell)}" y="{fmt(y*cell)}" width="{fmt(cell)}" height="{fmt(cell)}" fill="{fill}" stroke="#c0c5c9" stroke-width=".5"/>')
+                out.append(cell_rect(x, y, cell, fill, "#c0c5c9"))
         if panel == 'shifted':
             for k in edges(n, window)[1:-1]:
                 p = fmt(k*cell)
@@ -71,7 +79,6 @@ def render_attention(n=6, size=3):
     """Matched lattices showing membership, not weights or full architecture."""
     colors = ("#e2eaf1", "#f4e4cf", "#dce9df", "#e8e0ef")
     cell = 144 / n
-    fmt = lambda v: f"{v:.4f}".rstrip("0").rstrip(".")
     out = ['<svg xmlns="http://www.w3.org/2000/svg" width="480" height="238" viewBox="0 0 480 238">',
            '<title>Local and dilated global attention membership</title>',
            '<g font-family="Times New Roman,serif" fill="#263343" font-size="15">']
@@ -84,7 +91,7 @@ def render_attention(n=6, size=3):
         for y in range(n):
             for x in range(n):
                 i = ids[x,y]
-                out.append(f'<rect data-cell="{x},{y}" data-group="{i}" x="{fmt(x*cell)}" y="{fmt(y*cell)}" width="{fmt(cell)}" height="{fmt(cell)}" fill="{colors[i]}" stroke="#89929a" stroke-width=".5"/>')
+                out.append(cell_rect(x, y, cell, colors[i], "#89929a", f' data-group="{i}"'))
                 out.append(f'<text x="{fmt((x+.5)*cell)}" y="{fmt((y+.5)*cell+4)}" font-size="{min(12,144/n*.55):g}" text-anchor="middle">{i+1}</text>')
         out.append('</g>')
     out += ['<text x="114" y="27" text-anchor="middle">Block attention</text>',

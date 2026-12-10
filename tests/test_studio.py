@@ -57,7 +57,11 @@ class ManuscriptTests(unittest.TestCase):
                     {"id":"encoder","label":"Encoder","role":"process","phase":"method","evidence":"L1: the encoder"}],
            "edges":[{"source":"data","target":"encoder","label":"data","kind":"data","evidence":"L1: Data enters the encoder."}],"forbidden_paths":[]}
         self.assertEqual(evidence_report(s,source)["matched"],3)
-        self.assertIn("L2: Encoder returns features.",make_prompt(source,d))
+        prompt=make_prompt(source,d)
+        self.assertIn("L2: Encoder returns features.",prompt)
+        self.assertIn("fewest sufficient nodes",prompt)
+        self.assertIn("forbidden paths are preserved",prompt)
+        self.assertIn("editable native SVG",prompt)
         bad=copy.deepcopy(s);bad["edges"][0]["evidence"]="L2: fabricated claim"
         with self.assertRaisesRegex(ValueError,"unverified"):accept_spec(bad,source,d,True)
         response=json.dumps({"choices":[{"message":{"content":json.dumps(s)}}]}).encode()
