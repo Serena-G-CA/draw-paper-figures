@@ -1,5 +1,8 @@
 """Versioned publication profiles; house recommendations are not venue certification."""
+import json
 import math
+import re
+from importlib.resources import files
 
 PROFILES = {
     "default": {"font": "Times New Roman", "minimum_pt": 8, "maximum_pt": None, "source": "Project recommendation"},
@@ -9,54 +12,21 @@ PROFILES = {
 }
 # Only the Nature range is a venue-specific standard-label range.
 # Other numeric floors are configurable project recommendations.
-FAMILIES = {
-    "neutral": {
-        "fill": "#F7F7F5",
-        "stroke": "#676D70",
-        "text": "#25282B"
-    },
-    "blue": {
-        "fill": "#E3ECF5",
-        "stroke": "#496A8A",
-        "text": "#29455E"
-    },
-    "green": {
-        "fill": "#E3EDE5",
-        "stroke": "#4A7458",
-        "text": "#294D36"
-    },
-    "amber": {
-        "fill": "#F8EBD7",
-        "stroke": "#89652F",
-        "text": "#5D431F"
-    },
-    "purple": {
-        "fill": "#ECE5F1",
-        "stroke": "#765C88",
-        "text": "#4D3A60"
-    },
-    "red": {
-        "fill": "#F5E4E2",
-        "stroke": "#A05250",
-        "text": "#703936"
-    },
-    "teal": {
-        "fill": "#DDEDEC",
-        "stroke": "#457575",
-        "text": "#294E50"
-    }
-}
-PALETTES = {
-    "classic": {},
-    "architecture": {"input":"blue","contribution":"green","output":"amber","store":"purple"},
-    "audit": {"input":"blue","contribution":"green","decision":"amber","store":"purple"},
-    "control": {"input":"blue","contribution":"green","decision":"amber","output":"teal","store":"purple"},
-    "multimodal": {"input":"blue","contribution":"amber","store":"purple","output":"green"},
-    "agent": {"input":"blue","contribution":"purple","store":"amber","output":"green"},
-    "theory": {"input":"blue","contribution":"green","decision":"amber","output":"purple"},
-    "teaser": {"contribution":"blue"},
-    "monochrome": {},
-}
+PALETTE_REGISTRY = json.loads(files("paperfig").joinpath("palettes.json").read_text(encoding="utf-8"))
+FAMILIES = PALETTE_REGISTRY["families"]
+PALETTES = PALETTE_REGISTRY["compiler_palettes"]
+
+def luminance(color):
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", color):
+        raise ValueError(f"invalid color: {color}")
+    rgb = [int(color[i:i+2], 16) / 255 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return sum(a*b for a,b in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+def contrast(a, b):
+    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
 
 def options(profile="default", palette="classic", minimum_pt=None):
     if profile not in PROFILES or palette not in PALETTES:
@@ -71,8 +41,4 @@ def options(profile="default", palette="classic", minimum_pt=None):
     return result
 
 def node_colors(role, palette):
-    if palette == "classic":
-        family = "green" if role == "contribution" else "neutral"
-    else:
-        family = PALETTES[palette].get(role, "neutral")
-    return FAMILIES[family]
+    return FAMILIES[PALETTES[palette].get(role, "neutral")]

@@ -89,5 +89,51 @@
       "backbone": "neutral",
       "highlight": "blue"
     }
+  },
+  "compiler_palettes": {
+    "classic": {
+      "contribution": "green"
+    },
+    "architecture": {
+      "input": "blue",
+      "contribution": "green",
+      "output": "amber",
+      "store": "purple"
+    },
+    "audit": {
+      "input": "blue",
+      "contribution": "green",
+      "decision": "amber",
+      "store": "purple"
+    },
+    "control": {
+      "input": "blue",
+      "contribution": "green",
+      "decision": "amber",
+      "output": "teal",
+      "store": "purple"
+    },
+    "multimodal": {
+      "input": "blue",
+      "contribution": "amber",
+      "store": "purple",
+      "output": "green"
+    },
+    "agent": {
+      "input": "blue",
+      "contribution": "purple",
+      "store": "amber",
+      "output": "green"
+    },
+    "theory": {
+      "input": "blue",
+      "contribution": "green",
+      "decision": "amber",
+      "output": "purple"
+    },
+    "teaser": {
+      "contribution": "blue"
+    },
+    "monochrome": {}
   }
 }

@@ -23,7 +23,7 @@
 
 ## 3. 建立全文角色表
 
-从 [原创色板](palettes.json) 选择 2–4 个需要的语义色，常规模块保留中性灰。每个角色登记名称、填充、描边、文字色、形状、箭头意义、首次出现图号和论文依据。跨图保持一致；若新角色出现，必须说明为什么已有角色不能表达。
+从 [原创色板](../paperfig/palettes.json) 选择 2–4 个需要的语义色，常规模块保留中性灰。每个角色登记名称、填充、描边、文字色、形状、箭头意义、首次出现图号和论文依据。跨图保持一致；若新角色出现，必须说明为什么已有角色不能表达。
 
 示例：审计论文用蓝表示开发数据、紫表示独立审计信息、绿表示接受、红表示暂缓、琥珀表示检验。绿红必须同时加明确的 Accept/Withhold 标签，不能只依靠颜色。以上为建议映射，而非普适定义。
 
@@ -45,6 +45,6 @@
 
 ## 强制字体契约
 
-原创图统一请求 Times New Roman，后备 Times、Liberation Serif、serif；CI 不能证明实际嵌入了 TNR。投稿前安装合法字体并使用 `pdffonts figure.pdf` 核对字体及嵌入。默认有效字号下限 8 pt，建议 8–10 pt，非会议统一标准。`python scripts/check_typography.py assets/horizon.svg --width-pt 240` 检查声明字体和有效字号，复杂变换与 CSS 需人工复核。
+原创图统一请求 Times New Roman，后备 Times、Liberation Serif、serif；CI 不能证明实际嵌入了 TNR。投稿前安装合法字体并使用 `pdffonts figure.pdf` 核对字体及嵌入。默认有效字号下限 8 pt，建议 8–10 pt，非会议统一标准。`python scripts/check.py typography assets/horizon.svg --width-pt 240` 检查声明字体和有效字号，复杂变换与 CSS 需人工复核。
 
 默认 Times New Roman 规范可被明确选择的投稿配置覆盖。例如 Nature 标准标签采用无衬线字体与 5–7 pt；ML/IEEE 配置中的 8 pt 为项目建议，非会议统一硬性标准。参见[投稿配置与检测边界](../docs/publication-quality.md)。

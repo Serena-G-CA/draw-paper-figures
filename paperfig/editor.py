@@ -13,7 +13,7 @@ from pathlib import Path
 from itertools import combinations
 from xml.etree import ElementTree as ET
 from .core import validate
-from .publication import node_colors
+from .publication import contrast, node_colors
 from .layout import select_layout
 from .manuscript import brief, evidence_report, normalize_source
 from .quality import pdf_fonts
@@ -159,13 +159,6 @@ def route(a,b,style,same=False):
 def wrap_label(label,w,font):
     # Conservative approximate character estimate. Actual glyph boxes audited separately.
     return textwrap.wrap(label,width=max(1,int((w-6)/(font*.55))),break_long_words=True,break_on_hyphens=False) or [label]
-
-def contrast(a,b):
-    def luma(h):
-        v=[int(h[i:i+2],16)/255 for i in (1,3,5)]
-        return sum(w*(x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4) for w,x in zip((.2126,.7152,.0722),v))
-    x,y=sorted([luma(a),luma(b)])
-    return (y+.05)/(x+.05)
 
 def svg_and_geometry(project):
     cfg=check_project(project)

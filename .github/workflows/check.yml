@@ -13,10 +13,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y graphviz inkscape poppler-utils fonts-liberation
       - name: Validate assets and task inventory
         run: |
-          python3 scripts/check_templates.py
-          python3 scripts/check_benchmark.py
-          python3 scripts/check_palettes.py
-          python3 scripts/check_typography.py
+          python3 scripts/check.py
           python3 -m unittest discover -s tests -v
           python3 -m paperfig render examples/independent-audit.json --out build/audit
           python3 -m paperfig render examples/train-deploy.json --out build/train-deploy
@@ -31,7 +28,7 @@ jobs:
           /tmp/paperfig-env/bin/paperfig validate examples/independent-audit.json
           /tmp/paperfig-env/bin/paperfig atlas "forecasting" --limit 3
           /tmp/paperfig-env/bin/paperfig studio --help
-          /tmp/paperfig-env/bin/python -c 'from importlib.resources import files; assert files("paperfig").joinpath("studio.html").is_file(); assert files("paperfig").joinpath("studio.js").is_file()'
+          /tmp/paperfig-env/bin/python -c 'from importlib.resources import files; assert files("paperfig").joinpath("studio.html").is_file(); assert files("paperfig").joinpath("studio.js").is_file(); assert files("paperfig").joinpath("palettes.json").is_file()'
       - name: Upload generated examples
         uses: actions/upload-artifact@v4
         with:
