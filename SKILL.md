@@ -19,6 +19,8 @@ description: Design, redraw or critique editable research figures, method overvi
 
 Choose any of the 29 families in a drawing request, e.g. `input=sky, contribution=paper_ochre, output=mint`. For compiled graphs pass `--palette 'conference:input=sky,contribution=paper_ochre,output=mint'`; for native SVG/TikZ use the registry's fill/stroke/text values directly. See [all HEX triples](docs/color-library.md).
 
+For visual approval, use the repository's optional offline [palette proof](assets/palette-preview.html) (save/open the HTML locally); or show equivalent interactive swatches in the agent client if supported. Use the selected palette argument when rendering. For recoloring, preserve geometry and semantic roles; use role-tagged SVG groups or the matching graph spec. Do not require a website.
+
 ## Choose a starting point
 
 | Scientific question | Editable template | Constraint |
