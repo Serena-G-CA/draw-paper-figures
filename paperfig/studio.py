@@ -8,6 +8,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from pathlib import Path
+from .core import parse_json
 from .manuscript import extract, normalize_source, brief, make_prompt, accept_spec, plan
 from .editor import new_project, svg_and_geometry, inspect, export_bundle, check_project
 
@@ -62,7 +63,8 @@ def dispatch(path,data):
         d=design_from(data["design"])
         check_project(project)
         spec=dict(project["spec"],width_pt=d["width_pt"])
-        source=normalize_source(data["source"]) if data.get("source") else ""
+        source=data.get("source",project.get("source",""))
+        source=normalize_source(source) if source else ""
         return {"project":new_project(spec,source,d,project.get("generation"),data.get("mode","auto"))}
     if path=="/api/relayout":
         d=check_project(project)
@@ -115,7 +117,9 @@ def make_server(port=8765):
             try:
                 size=int(self.headers.get("Content-Length","0"))
                 if not 0<size<=24*1024*1024:raise ValueError("Request too large or empty")
-                data=json.loads(self.rfile.read(size))
+                raw=self.rfile.read(size)
+                if len(raw)!=size:raise ValueError("Incomplete request")
+                data=parse_json(raw)
                 if not isinstance(data,dict):raise ValueError("Expected request object")
                 out=dispatch(self.path,data)
                 if isinstance(out,bytes):return self.send(200,out,"application/zip","paperfig-export.zip")

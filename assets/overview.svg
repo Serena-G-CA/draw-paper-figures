@@ -4,7 +4,7 @@
 <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L6 3L0 6Z" fill="#53636D"/></marker></defs>
 <g font-family="Times New Roman, Times, Liberation Serif, serif" font-size="10" fill="#24323B">
   <text x="18" y="25" font-size="22">From evidence to figure.</text>
-  <text x="542" y="25" font-size="10" text-anchor="end" fill="#53636D">PAPERFIG / WORKFLOW</text>
+  <text x="542" y="25" font-size="9" text-anchor="end" fill="#53636D">PAPERFIG / WORKFLOW</text>
   <path d="M18 38H542" stroke="#CED7DB" stroke-width=".7"/>
   <g fill="none" stroke="#53636D" stroke-width=".8" marker-end="url(#arr)">
     <path d="M110 108H136"/><path d="M218 108H244"/><path d="M316 108H342"/><path d="M423 108H449"/>
