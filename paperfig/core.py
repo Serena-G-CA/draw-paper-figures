@@ -135,12 +135,12 @@ def compile_dot(spec, profile="default", palette="classic", spacing="normal"):
     need(spacing in spacings, "unknown layout spacing")
     nodesep, ranksep = spacings[spacing]
     out = ["digraph paperfig {",
-           f"  graph [rankdir={spec['direction']}, bgcolor=\"white\", pad=0.10, nodesep={nodesep:.2f}, ranksep={ranksep:.2f}, fontname=\"Times New Roman\", fontsize=10];",
-           '  node [shape=box, style="rounded,filled", color="#676D70", fillcolor="#F7F7F5", fontcolor="#25282B", fontname="Times New Roman", fontsize=10, margin="0.12,0.07"];',
-           '  edge [color="#676D70", fontcolor="#25282B", fontname="Times New Roman", fontsize=9, arrowsize=0.65];']
+           f"  graph [rankdir={spec['direction']}, bgcolor=\"white\", pad=0.14, nodesep={nodesep:.2f}, ranksep={ranksep:.2f}, fontname=\"Times New Roman\", fontsize=10];",
+           '  node [shape=box, style="rounded,filled", color="#676D70", fillcolor="#F7F7F5", fontcolor="#25282B", fontname="Times New Roman", fontsize=10, penwidth=0.85, margin="0.14,0.09"];',
+           '  edge [color="#676D70", fontcolor="#25282B", fontname="Times New Roman", fontsize=9, penwidth=0.85, arrowsize=0.68];']
     out = [line.replace('fontname="Times New Roman"', 'fontname=' + q(cfg["font"])) for line in out]
     for i, phase in enumerate(spec["phases"]):
-        out.extend([f"  subgraph cluster_{i} {{", f"    label={q(phase.replace('_', ' '))};", '    color="#C3C8CA"; style="rounded";'])
+        out.extend([f"  subgraph cluster_{i} {{", f"    label={q(phase.replace('_', ' '))};", '    color="#C3C8CA"; penwidth=0.7; margin=12; labelloc="t"; labeljust="l"; style="rounded";'])
         for n in spec["nodes"]:
             if n["phase"] != phase:
                 continue
@@ -148,7 +148,7 @@ def compile_dot(spec, profile="default", palette="classic", spacing="normal"):
             colors = node_colors(n["role"], palette)
             attrs += [f"fillcolor={q(colors['fill'])}", f"color={q(colors['stroke'])}", f"fontcolor={q(colors['text'])}"]
             if n["role"] == "contribution":
-                attrs += ['penwidth=1.4']
+                attrs += ['penwidth=1.15']
             elif n["role"] == "decision":
                 attrs += ["shape=diamond", 'style="filled"']
             elif n["role"] == "store":

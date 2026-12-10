@@ -180,7 +180,7 @@ def svg_and_geometry(project):
         if not group: continue
         x=min(n["x"] for n in group)-4;y=min(n["y"] for n in group)-layout["phase_font"]-7
         w=max(n["x"]+n["w"] for n in group)-x+4;h=max(n["y"]+n["h"] for n in group)-y+4
-        tag(phases,"rect",{"x":x,"y":y,"width":w,"height":h,"rx":3,"fill":"none","stroke":"#C3C8CA","stroke-width":.6,"stroke-dasharray":"3 2"})
+        tag(phases,"rect",{"x":x,"y":y,"width":w,"height":h,"rx":3,"fill":"none","stroke":"#C3C8CA","stroke-width":.6,"stroke-dasharray":"4 2"})
         label(phases,"phase_label_%d"%i,x+w/2,y+layout["phase_font"]+2,phase.replace("_"," "),layout["phase_font"],"#25282B")
         phase_boxes.append((phase,x,y,w,h))
         if x<0 or y<0 or x+w>W or y+h>H: problems.append("Phase boundary outside canvas: "+phase)
@@ -200,7 +200,7 @@ def svg_and_geometry(project):
         tag(group,"polyline",attrs)
         x,y=s["label_at"] or choose_label(e["label"],s["font"],ps,list(nodes.values()),occupied,W,H)
         t=label(group,"edge_label_%d"%i,x,y,e["label"],s["font"],s["text"])
-        t.set("paint-order","stroke");t.set("stroke","#FFFFFF");t.set("stroke-width","2");t.set("stroke-linejoin","round")
+        t.set("paint-order","stroke");t.set("stroke","#FFFFFF");t.set("stroke-width","1.5");t.set("stroke-linejoin","round")
         if any(not (0<=x<=W and 0<=y<=H) for x,y in ps): problems.append("Edge outside canvas: "+str(i))
         if contrast(s["text"],"#FFFFFF")<4.5: problems.append("Low edge label contrast: "+str(i))
     ng=tag(root,"g",{"id":"nodes"})

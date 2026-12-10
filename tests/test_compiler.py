@@ -48,6 +48,14 @@ class CompilerTests(unittest.TestCase):
     def test_deterministic(self):
         self.assertEqual(compile_dot(self.spec), compile_dot(copy.deepcopy(self.spec)))
 
+    def test_publication_style_keeps_editable_roles(self):
+        source = compile_dot(self.spec)
+        self.assertIn('labeljust="l"', source)
+        self.assertIn('penwidth=0.85', source)
+        self.assertIn('shape=diamond', source)
+        self.assertIn('peripheries=2', source)
+        self.assertEqual(source.count('fontname="Times New Roman"'), 3)
+
     def test_unknown_endpoint(self):
         self.spec["edges"][0]["target"] = "missing"
         with self.assertRaisesRegex(SpecError, "unknown endpoint"):

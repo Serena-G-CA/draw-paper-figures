@@ -1,6 +1,8 @@
 # PaperFig · 科研绘图
 
-面向论文方法图、模型架构、时序控制与实验流程的可编辑矢量绘图工具。
+**从论文证据到可编辑矢量图。**
+
+面向方法图、模型架构、时序控制与实验流程的科研绘图工具。
 
 [English](README.md) · [Agent Skill](SKILL.md) · [案例索引](docs/atlas.md)
 
@@ -14,7 +16,7 @@
 | **方法对照** | **训练与推理** |
 | ![对照](assets/comparison.svg) | ![训练推理](assets/train-inference.svg) |
 
-[全部可编辑模板](assets/)。图中数值与流程均为示意，不代表实验结果。
+[全部可编辑模板](assets/) · [真实论文重绘案例](benchmark/real_papers/)。图中数值与流程均为示意，不代表实验结果。
 
 ## 使用
 

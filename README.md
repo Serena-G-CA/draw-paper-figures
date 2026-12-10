@@ -1,12 +1,12 @@
 # PaperFig
 
-**A scientific figure toolkit for research manuscripts.**
+**Scientific figures, built to be edited.**
 
 [中文](README.zh-CN.md) · [Agent skill](SKILL.md) · [Reference atlas](docs/atlas.md) · [Documentation](docs/compiler.md)
 
 ![Evidence-to-vector workflow](assets/overview.svg)
 
-PaperFig pairs an evidence-aware Agent Skill with a local vector compiler and precision editor. Design the figure around the scientific claim, preserve information boundaries, and deliver editable artwork rather than a screenshot.
+An evidence-aware Agent Skill, vector compiler and local editor for research figures. Preserve scientific meaning from manuscript to editable artwork.
 
 ## Gallery
 
@@ -20,9 +20,9 @@ Original schematic examples; not experimental results or reproductions of publis
 | **Asynchronous communication** | **Dual encoder** |
 | ![Message age](assets/message-age.svg) | ![Dual encoder](assets/dual-encoder.svg) |
 
-[All editable templates](assets/) · [Residual connection](assets/residual.svg) · [Module detail](assets/zoom.svg)
+[All editable templates](assets/) · [Residual connection](assets/residual.svg) · [Module detail](assets/zoom.svg) · [Masked token reconstruction](benchmark/real_papers/)
 
-## Use
+## Quick start
 
 **Agent Skill.** Clone the repository into your client's configured skills directory, keeping its relative paths. Ask the agent to use [SKILL.md](SKILL.md) with your manuscript and target insertion width.
 
