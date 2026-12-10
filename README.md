@@ -58,6 +58,10 @@ Use color to encode roles, not decoration. Retain editable text, an explicit rea
 
 [Design guide](docs/style-system.md) · [Publication profiles](docs/publication-quality.md)
 
+## Composable scientific figures
+
+[Native composition guide](docs/composable-figures.md): combine scientific glyphs using the original evidence graph, compare insertion-width layouts, share a manuscript design system and retain an explicit geometry audit. Run `python -m paperfig.compose --help`.
+
 ## Validation
 
 The compiler rejects invalid endpoints, undocumented backward phase edges and prohibited transitive paths. Layout search compares six deterministic candidates using approximate geometry and typography checks. These checks do not establish manuscript truth, collision-free artwork or venue compliance. Inspect the final figure at actual insertion size.
