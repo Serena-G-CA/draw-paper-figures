@@ -2,7 +2,6 @@
 import argparse
 import json
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
@@ -35,14 +34,9 @@ def render(spec, destination, profile="default", palette="classic", minimum_pt=N
         work.mkdir()
         selection, typography, geometry = select_layout(spec, cfg, dot, work, layout)
         subprocess.run([dot, "-Tpdf", str(work / "figure.dot"), "-o", str(work / "figure.pdf")], check=True, capture_output=True, timeout=30)
-        root = ET.parse(work / "figure.svg").getroot()
-        match = re.fullmatch(r"(\d+(?:\.\d+)?)pt", root.attrib.get("width", ""))
-        if not match or float(match[1]) <= 0:
-            raise SpecError("cannot determine SVG width")
-        actual = float(match[1])
+        actual = typography["source_width_pt"]
         scale = spec["width_pt"] / actual
-        font_sizes = [float(t.attrib["font-size"]) for t in root.iter() if t.tag.endswith("}text") and re.fullmatch(r"\d+(?:\.\d+)?", t.attrib.get("font-size", ""))]
-        minimum = min(font_sizes) * scale if font_sizes else None
+        minimum = typography["minimum_effective_pt"]
         report.update({"rendered_width_pt": actual, "insertion_width_pt": spec["width_pt"],
                        "scale": round(scale, 3),
                        "estimated_minimum_text_pt": round(minimum, 2) if minimum is not None else None,
@@ -107,10 +101,11 @@ def main(argv=None):
             from .studio import serve
             return serve(args.port,not args.no_browser)
         if args.command in ("draft","export"):
-            from .editor import new_project, export_bundle
-            from .manuscript import extract, brief, accept_spec, plan, MAX_BYTES
+            from .editor import export_bundle
             if args.out.exists(): raise SpecError("Output already exists")
             if args.command=="draft":
+                from .editor import new_project
+                from .manuscript import extract, brief, accept_spec, plan, MAX_BYTES
                 if args.manuscript.stat().st_size>MAX_BYTES: raise SpecError("Manuscript too large")
                 source=extract(args.manuscript.name,args.manuscript.read_bytes())
                 d=brief(args.venue,args.width_pt,args.figure,args.palette,args.requirements)

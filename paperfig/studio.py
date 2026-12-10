@@ -1,16 +1,14 @@
 """Local-only PaperFig Studio. No upload to a provider without explicit consent."""
-import argparse
 import base64
 import hmac
 import json
 import secrets
-import sys
 import tempfile
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from pathlib import Path
-from .manuscript import extract, normalize_source, brief, make_prompt, accept_spec, plan, MAX_BYTES
+from .manuscript import extract, normalize_source, brief, make_prompt, accept_spec, plan
 from .editor import new_project, svg_and_geometry, inspect, export_bundle, check_project
 
 DEMO_SOURCE = ("Development data selects and freezes a candidate rule.\n"

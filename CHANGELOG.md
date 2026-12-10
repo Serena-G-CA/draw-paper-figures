@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Streamlined bilingual documentation and Agent Skill; refreshed the vector overview. Reuse the typography audit for compiler size reporting, remove the obsolete route midpoint helper and unused imports, and preserve all existing CLI commands.
 - v0.5.3: reference-based node alignment, size matching, fit-width zoom, keyboard undo/redo, deterministic automatic label placement and collision diagnostics, cylinder storage symbol, regression tests.
 - v0.5.2: executable paired layout stress test, three additional synthetic graph fixtures, complete audit bundles, paired metrics and CI integration.
 - v0.5.1: bounded orthogonal obstacle detours for automatic Studio routes, transverse edge-crossing diagnostics in Studio and Graphviz layout ranking, and routing regression tests.

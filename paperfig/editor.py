@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 from itertools import combinations
 from xml.etree import ElementTree as ET
-from .core import validate, SpecError
+from .core import validate
 from .publication import node_colors
 from .layout import select_layout
 from .manuscript import brief, evidence_report, normalize_source
@@ -155,15 +155,6 @@ def route(a,b,style,same=False):
         else:
             m=(start[1]+end[1])/2;bends=[(start[0],m),(end[0],m)]
     return [start]+bends+[end]
-
-def route_mid(points):
-    lengths=[math.hypot(b[0]-a[0],b[1]-a[1]) for a,b in zip(points,points[1:])]
-    half=sum(lengths)/2
-    for a,b,l in zip(points,points[1:],lengths):
-        if l and half<=l:
-            t=half/l;return (a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])-3)
-        half-=l
-    return points[0]
 
 def wrap_label(label,w,font):
     # Conservative approximate character estimate. Actual glyph boxes audited separately.

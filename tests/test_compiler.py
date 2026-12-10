@@ -112,6 +112,8 @@ class CompilerTests(unittest.TestCase):
             texts = [t.text for t in root.iter() if t.tag.endswith("}text")]
             self.assertIn("Frozen candidate", texts)
             self.assertGreater(report["estimated_minimum_text_pt"], 0)
+            self.assertEqual(report["rendered_width_pt"], report["typography"]["source_width_pt"])
+            self.assertEqual(report["estimated_minimum_text_pt"], round(report["typography"]["minimum_effective_pt"], 2))
             self.assertTrue(report["manual_review_required"])
             self.assertEqual(json.loads((out / "audit.json").read_text()), report)
             with self.assertRaisesRegex(SpecError, "already exists"):

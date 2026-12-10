@@ -1,5 +1,4 @@
 """Bounded local extraction and explicit, optional model planning."""
-import base64
 import hashlib
 import io
 import json

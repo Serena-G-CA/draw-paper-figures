@@ -73,7 +73,7 @@ def check_svg(path, insertion_width=None, minimum_pt=8, font=FONT, maximum_pt=No
     if len({round(x,2) for x in sizes})>3:
         warnings.append("more than three effective sizes")
     return {"text_runs":count,"requested_families":sorted(families),
-            "insertion_width_pt":round(insertion_width,3),
+            "source_width_pt":width, "insertion_width_pt":round(insertion_width,3),
             "minimum_effective_pt":round(min(sizes),3) if sizes else None,
             "errors":errors,"warnings":sorted(set(warnings)),
             "manual_review_required":True,
