@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="238" viewBox="0 0 480 238">
+<title>Text-driven local and dilated global attention</title>
+<g font-family="Times New Roman,serif" fill="#263343" font-size="15">
+<g data-panel="block" transform="translate(42 42)">
+<rect x="0" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="17" text-anchor="middle" font-size="13">A</text>
+<rect x="24" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="17" text-anchor="middle" font-size="13">A</text>
+<rect x="48" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="17" text-anchor="middle" font-size="13">A</text>
+<rect x="72" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="17" text-anchor="middle" font-size="13">B</text>
+<rect x="96" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="17" text-anchor="middle" font-size="13">B</text>
+<rect x="120" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="17" text-anchor="middle" font-size="13">B</text>
+<rect x="0" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="41" text-anchor="middle" font-size="13">A</text>
+<rect x="24" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="41" text-anchor="middle" font-size="13">A</text>
+<rect x="48" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="41" text-anchor="middle" font-size="13">A</text>
+<rect x="72" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="41" text-anchor="middle" font-size="13">B</text>
+<rect x="96" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="41" text-anchor="middle" font-size="13">B</text>
+<rect x="120" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="41" text-anchor="middle" font-size="13">B</text>
+<rect x="0" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="65" text-anchor="middle" font-size="13">A</text>
+<rect x="24" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="65" text-anchor="middle" font-size="13">A</text>
+<rect x="48" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="65" text-anchor="middle" font-size="13">A</text>
+<rect x="72" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="65" text-anchor="middle" font-size="13">B</text>
+<rect x="96" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="65" text-anchor="middle" font-size="13">B</text>
+<rect x="120" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="65" text-anchor="middle" font-size="13">B</text>
+<rect x="0" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="89" text-anchor="middle" font-size="13">C</text>
+<rect x="24" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="89" text-anchor="middle" font-size="13">C</text>
+<rect x="48" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="89" text-anchor="middle" font-size="13">C</text>
+<rect x="72" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="89" text-anchor="middle" font-size="13">D</text>
+<rect x="96" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="89" text-anchor="middle" font-size="13">D</text>
+<rect x="120" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="89" text-anchor="middle" font-size="13">D</text>
+<rect x="0" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="113" text-anchor="middle" font-size="13">C</text>
+<rect x="24" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="113" text-anchor="middle" font-size="13">C</text>
+<rect x="48" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="113" text-anchor="middle" font-size="13">C</text>
+<rect x="72" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="113" text-anchor="middle" font-size="13">D</text>
+<rect x="96" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="113" text-anchor="middle" font-size="13">D</text>
+<rect x="120" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="113" text-anchor="middle" font-size="13">D</text>
+<rect x="0" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="137" text-anchor="middle" font-size="13">C</text>
+<rect x="24" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="137" text-anchor="middle" font-size="13">C</text>
+<rect x="48" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="137" text-anchor="middle" font-size="13">C</text>
+<rect x="72" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="137" text-anchor="middle" font-size="13">D</text>
+<rect x="96" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="137" text-anchor="middle" font-size="13">D</text>
+<rect x="120" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="137" text-anchor="middle" font-size="13">D</text>
+<rect x="0" y="0" width="72" height="72" fill="none" stroke="#41596c" stroke-width="1.8"/>
+<rect x="72" y="0" width="72" height="72" fill="none" stroke="#41596c" stroke-width="1.8"/>
+<rect x="0" y="72" width="72" height="72" fill="none" stroke="#41596c" stroke-width="1.8"/>
+<rect x="72" y="72" width="72" height="72" fill="none" stroke="#41596c" stroke-width="1.8"/>
+</g>
+<g data-panel="grid" transform="translate(294 42)">
+<rect x="0" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="17" text-anchor="middle" font-size="13">A</text>
+<rect x="24" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="17" text-anchor="middle" font-size="13">B</text>
+<rect x="48" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="17" text-anchor="middle" font-size="13">C</text>
+<rect x="72" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="17" text-anchor="middle" font-size="13">A</text>
+<rect x="96" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="17" text-anchor="middle" font-size="13">B</text>
+<rect x="120" y="0" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="17" text-anchor="middle" font-size="13">C</text>
+<rect x="0" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="41" text-anchor="middle" font-size="13">D</text>
+<rect x="24" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="41" text-anchor="middle" font-size="13">E</text>
+<rect x="48" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="41" text-anchor="middle" font-size="13">F</text>
+<rect x="72" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="41" text-anchor="middle" font-size="13">D</text>
+<rect x="96" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="41" text-anchor="middle" font-size="13">E</text>
+<rect x="120" y="24" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="41" text-anchor="middle" font-size="13">F</text>
+<rect x="0" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="65" text-anchor="middle" font-size="13">G</text>
+<rect x="24" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="65" text-anchor="middle" font-size="13">H</text>
+<rect x="48" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="65" text-anchor="middle" font-size="13">I</text>
+<rect x="72" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="65" text-anchor="middle" font-size="13">G</text>
+<rect x="96" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="65" text-anchor="middle" font-size="13">H</text>
+<rect x="120" y="48" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="65" text-anchor="middle" font-size="13">I</text>
+<rect x="0" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="89" text-anchor="middle" font-size="13">A</text>
+<rect x="24" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="89" text-anchor="middle" font-size="13">B</text>
+<rect x="48" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="89" text-anchor="middle" font-size="13">C</text>
+<rect x="72" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="89" text-anchor="middle" font-size="13">A</text>
+<rect x="96" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="89" text-anchor="middle" font-size="13">B</text>
+<rect x="120" y="72" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="89" text-anchor="middle" font-size="13">C</text>
+<rect x="0" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="113" text-anchor="middle" font-size="13">D</text>
+<rect x="24" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="113" text-anchor="middle" font-size="13">E</text>
+<rect x="48" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="113" text-anchor="middle" font-size="13">F</text>
+<rect x="72" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="113" text-anchor="middle" font-size="13">D</text>
+<rect x="96" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="113" text-anchor="middle" font-size="13">E</text>
+<rect x="120" y="96" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="113" text-anchor="middle" font-size="13">F</text>
+<rect x="0" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="12" y="137" text-anchor="middle" font-size="13">G</text>
+<rect x="24" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="36" y="137" text-anchor="middle" font-size="13">H</text>
+<rect x="48" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="60" y="137" text-anchor="middle" font-size="13">I</text>
+<rect x="72" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="84" y="137" text-anchor="middle" font-size="13">G</text>
+<rect x="96" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="108" y="137" text-anchor="middle" font-size="13">H</text>
+<rect x="120" y="120" width="24" height="24" fill="#edf0f2" stroke="#c0c5c9" stroke-width=".5"/><text x="132" y="137" text-anchor="middle" font-size="13">I</text>
+</g>
+<text x="114" y="27" text-anchor="middle">Block attention</text>
+<text x="366" y="27" text-anchor="middle">Dilated grid attention</text>
+<path d="M208 114H270 M264 109L270 114L264 119" stroke="#41596c" fill="none" stroke-width="1.5"/>
+<text x="240" y="211" text-anchor="middle" font-size="13">Equal letters within a panel denote one attention group.</text>
+<text x="240" y="230" text-anchor="middle" font-size="12">Illustrative 6 × 6 lattice; no measured attention values.</text>
+</g></svg>
