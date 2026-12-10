@@ -24,7 +24,9 @@
     "figure": "2",
     "focus": "time grid and conditioning",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "reference_version": "IJRR extended version, Fig. 2(a), p. 3",
+    "round": "rounds/02-diffusion.md"
   },
   {
     "id": "sam-1",
