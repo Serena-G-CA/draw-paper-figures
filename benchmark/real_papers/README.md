@@ -112,3 +112,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 23
 
 [Control Barrier Functions](rounds/23-cbf.md): preselected Figure 1 and geometric baseline, physical task-to-constraint comparison, reusable region glyph and claim-first form selection. Development only.
+
+## Round 24
+
+[AlphaFold 3 Figure 1](rounds/24-af3-spatial.md): frozen abstract-informed baseline, publisher figure preview and caption comparison, explicit camera-frame spatial projection and evidence-separated composition. Partial development comparison; no accurate molecular reconstruction or independent quality claim.
