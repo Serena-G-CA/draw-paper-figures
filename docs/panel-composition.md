@@ -16,3 +16,6 @@ A `curve` takes `points` (2–400 explicit panel coordinates) and optional uniqu
 
 ## Regions and excluded areas
 A `region` accepts `rings` (one to sixteen explicit polygon boundaries, each three to 400 coordinates). SVG even-odd fill implements parity, so nested rings can represent holes. This does not compute Boolean intersection, certify containment, reject all self-intersections or establish safety. Use author-supplied boundary coordinates and validate mathematical meaning separately. See [CBF example](../benchmark/real_papers/rounds/cbf/revised.json).
+
+## Explicit spatial projection
+A `spatial` glyph takes a panel origin `at`, positive `scale`, and `entities` with unique IDs, semantic roles, explicit camera-frame `[x,y,z]` coordinates and optional within-entity edges. It maps x/y orthographically (positive y up), draws smaller z first with approximate edge-midpoint depth, and preserves entity IDs on SVG marks. It does not infer bonds, camera transforms, molecular surfaces, alignment or physical distances; for matched comparisons use a common verified coordinate frame, camera and scale. Real structure panels require source coordinates and domain rendering where appropriate. See [AF3 development example](../benchmark/real_papers/rounds/af3-spatial/revised.json); it is schematic only. Label role identity with text as well as color.

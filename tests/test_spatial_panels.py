@@ -1,0 +1,52 @@
+import json
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from paperfig.panels import render
+
+NS = {"s": "http://www.w3.org/2000/svg"}
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class SpatialTests(unittest.TestCase):
+    def scene(self, **patch):
+        glyph = {"kind": "spatial", "at": [30, 40], "scale": 2,
+                 "entities": [{"id": "chain", "role": "input",
+                               "points": [[1, 2, 3], [1, 2, -3], [4, 0, 0]],
+                               "edges": [[0, 2]]}]}
+        glyph.update(patch)
+        return render("Projection", 100, 100, [{"id": "p", "at": [0, 0],
+                      "size": [100, 100], "title": "P", "evidence": "schematic",
+                      "glyphs": [glyph]}])
+
+    def test_projection_and_depth(self):
+        root = ET.fromstring(self.scene())
+        scene = root.find(".//s:g[@data-projection]", NS)
+        points = scene.findall("s:circle", NS)
+        self.assertEqual([p.get("data-point") for p in points], ["1", "2", "0"])
+        self.assertEqual((points[0].get("cx"), points[0].get("cy")), ("32", "36"))
+        self.assertEqual(points[0].get("data-entity"), "chain")
+        self.assertEqual(self.scene(), self.scene())
+
+    def test_reject_invalid(self):
+        e = {"id": "chain", "role": "input", "points": [[0, 0, 0], [1, 1, 1]],
+             "edges": [[0, 1]]}
+        for patch in ({"scale": 0}, {"scale": float("nan")}, {"at": [0, 0]},
+                      {"entities": [e, e]}, {"entities": [dict(e, edges=[[0, 2]])]},
+                      {"entities": [dict(e, edges=[[0, 1], [1, 0]])]},
+                      {"entities": [dict(e, edges=[[0, 0]])]},
+                      {"entities": [dict(e, points=[[1, 1, True]])]}):
+            with self.assertRaises(ValueError):
+                self.scene(**patch)
+
+    def test_af3_fixture_and_missing_evidence(self):
+        p = ROOT / "benchmark/real_papers/rounds/af3-spatial/revised.json"
+        spec = json.loads(p.read_text())
+        svg = ET.fromstring(render(**spec))
+        self.assertEqual([g.get("data-evidence") for g in svg.findall("s:g", NS)],
+                         ["schematic", "schematic", "missing", "schematic"])
+        scenes = svg.findall(".//s:g[@data-projection]", NS)
+        self.assertEqual(len(scenes), 2)
+        self.assertEqual([g.get("data-scale") for g in scenes], ["8", "8"])
+        self.assertTrue(all(g.findall("s:line", NS) for g in scenes))
+        self.assertIn("Data not supplied", ET.tostring(svg, encoding="unicode"))

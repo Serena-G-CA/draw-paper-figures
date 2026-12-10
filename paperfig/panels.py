@@ -38,11 +38,63 @@ def color(role):
     return COLORS[role]
 
 
+def spatial(group, item, w, h):
+    """Orthographic projection of explicit camera-frame points, not structure inference."""
+    ox, oy = point(item["at"], w, h)
+    scale = number(item["scale"])
+    if scale <= 0:
+        raise ValueError("positive spatial scale required")
+    entities = item["entities"]
+    if not isinstance(entities, list) or not 1 <= len(entities) <= 24:
+        raise ValueError("invalid spatial entities")
+    ids, marks = set(), []
+    for entity in entities:
+        eid = entity["id"]
+        if not isinstance(eid, str) or not ID.fullmatch(eid) or eid in ids:
+            raise ValueError("invalid or duplicate spatial identity")
+        ids.add(eid)
+        role = color(entity["role"])
+        xyz = entity["points"]
+        if not isinstance(xyz, list) or not 1 <= len(xyz) <= 400:
+            raise ValueError("invalid spatial points")
+        pts = []
+        for coords in xyz:
+            x, y, z = map(number, coords)
+            px, py = point((ox+x*scale, oy-y*scale), w, h)
+            point((px-2, py-2), w, h)
+            point((px+2, py+2), w, h)
+            pts.append((px, py, z))
+        edges = entity.get("edges", [])
+        if not isinstance(edges, list) or len(edges) > 1000:
+            raise ValueError("invalid spatial edges")
+        seen = set()
+        for i, j in edges:
+            if any(type(k) is not int or not 0 <= k < len(pts) for k in (i, j)) or i == j:
+                raise ValueError("invalid spatial edge endpoint")
+            edge = tuple(sorted((i, j)))
+            if edge in seen:
+                raise ValueError("duplicate spatial edge")
+            seen.add(edge)
+            a, c = pts[i], pts[j]
+            marks.append(((a[2]+c[2])/2, 0, eid, "line",
+                          dict(x1=a[0], y1=a[1], x2=c[0], y2=c[1], stroke=role,
+                               stroke_width=3, stroke_linecap="round", data_edge=f"{i}-{j}")))
+        for i, (x, y, z) in enumerate(pts):
+            marks.append((z, 1, eid, "circle", dict(cx=x, cy=y, r=2,
+                         fill=role, stroke=COLORS["ink"], stroke_width=.45, data_point=i)))
+    scene = element(group, "g", data_projection="orthographic-xy", data_scale=scale)
+    # Smaller camera z is behind. Midpoint depth is an approximate painter order.
+    for z, priority, eid, tag, attrs in sorted(marks, key=lambda m: (m[0], m[1])):
+        element(scene, tag, data_entity=eid, **attrs)
+
+
 def glyph(group, item, w, h):
     kind = item["kind"]
     fill = color(item.get("role", "neutral"))
     ink = COLORS["ink"]
-    if kind == "text":
+    if kind == "spatial":
+        spatial(group, item, w, h)
+    elif kind == "text":
         x, y = point(item["at"], w, h)
         label(group, x, y, item["text"], text_anchor="start")
     elif kind in ("rect", "ellipse", "matrix"):

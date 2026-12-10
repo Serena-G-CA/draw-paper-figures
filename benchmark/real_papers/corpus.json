@@ -353,5 +353,16 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/23-cbf.md",
     "remaining": "Illustrative geometry, no real robot render or control validation; no frozen baseline raster, independent review or print proof"
+  },
+  {
+    "id": "af3-1-spatial",
+    "paper": "Accurate structure prediction of biomolecular interactions with AlphaFold 3",
+    "url": "https://doi.org/10.1038/s41586-024-07487-w",
+    "figure": "1",
+    "focus": "heterogeneous assemblies, shared camera projection, spatial and quantitative evidence versus mechanism",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/24-af3-spatial.md",
+    "remaining": "Publisher preview cropped; PDF screenshot unavailable; toy coordinates, missing quantitative evidence, abridged mechanism, no print or independent review."
   }
 ]
