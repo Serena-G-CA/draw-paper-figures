@@ -375,5 +375,16 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/25-smoothing-proof.md",
     "remaining": "Binary illustrative case, source-only freeze; no independent evaluation or print proof."
+  },
+  {
+    "id": "mobile-aloha-1",
+    "paper": "Mobile ALOHA: Learning Bimanual Mobile Manipulation with Low-Cost Whole-Body Teleoperation",
+    "url": "https://arxiv.org/pdf/2401.02117v1#page=1",
+    "figure": "1",
+    "focus": "physical evidence hierarchy, task gallery versus time sequence, matched pose geometry",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/26-mobile-aloha.md",
+    "remaining": "No actual photos or measured pose logs in revised figure; symbolic separate storyboard, source-only freeze, no print proof or independent rating."
   }
 ]
