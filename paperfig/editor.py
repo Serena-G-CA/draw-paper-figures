@@ -18,7 +18,7 @@ from .layout import select_layout
 from .manuscript import brief, evidence_report, normalize_source
 from .quality import pdf_fonts
 from .routing import (detour, route_hits, crossing_pairs, choose_label,
-                      label_box, label_node_conflicts)
+                      label_box, label_node_conflicts, cubic_points)
 from .typography import check_svg
 
 NS="http://www.w3.org/2000/svg"
@@ -116,13 +116,7 @@ def new_project(spec, source, design, generation=None, mode="auto"):
         bends=[]
         for op in raw_edge.get("_draw_",[]):
             if op.get("op") not in ("b","B"): continue
-            pts=op.get("points",[])
-            if len(pts)<4 or (len(pts)-1)%3: continue
-            for j in range(0,len(pts)-1,3):
-                p0,p1,p2,p3=pts[j:j+4]
-                for t in (.25,.5,.75,1.):
-                    u=1-t
-                    bends.append(xy(*[u**3*p0[k]+3*u*u*t*p1[k]+3*u*t*t*p2[k]+t**3*p3[k] for k in (0,1)]))
+            bends.extend(xy(*p) for p in cubic_points(op.get("points",[]), (.25,.5,.75,1.)))
         if len(bends)>16:
             bends=[bends[round(i*(len(bends)-1)/15)] for i in range(16)]
         edges.append({"bends":bends,"label_at":label_at,"source_port":"auto","target_port":"auto",
