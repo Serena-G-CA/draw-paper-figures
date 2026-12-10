@@ -128,5 +128,16 @@
     "focus": "observed and imagined time",
     "split": "development",
     "status": "pending"
+  },
+  {
+    "id": "simsiam-1",
+    "paper": "SimSiam",
+    "url": "https://arxiv.org/abs/2011.10566",
+    "figure": "1",
+    "focus": "operator-only grammar and gradient semantics",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/09-simsiam.md",
+    "remaining": "Independent review and transfer; actual venue width"
   }
 ]

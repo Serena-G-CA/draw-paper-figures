@@ -52,3 +52,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 08
 
 [Verified agent memory and control loops](rounds/08-agent-flow.md) adds a typed SVG workflow audit, Voyager schematic, pass/fail and reset mutations. The development comparison is partial and the audit covers declared paths only.
+
+## Round 09
+
+[SimSiam text-before-image pilot](rounds/09-simsiam.md) retains a frozen pre-reveal SVG and revised SVG, separates visual and scientific critique, and adds operator-only grammar. No independent blind or quality claim.
