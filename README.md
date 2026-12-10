@@ -43,6 +43,7 @@ The compiler writes the original JSON specification, DOT, SVG, vector PDF, capti
 | Compare layout candidates | `paperfig render SPEC.json --out build/auto --layout auto --palette audit` |
 | Enforce automated quality checks | `paperfig render SPEC.json --out build/proof --strict` |
 | Inspect insertion-size typography | `paperfig lint assets/horizon.svg --width-pt 240` |
+| Global text clearance (Inkscape + optional proof extra) | `paperfig proof FIGURE.svg --width-pt 240 --strict-clearance` |
 | Measure rendered label bounds | `paperfig proof benchmark/real_papers/rounds/final-coverage-proof.svg --width-pt 540` |
 | Find relevant figure structures | `paperfig atlas "forecasting time grid"` |
 | Edit and export a project | [Studio guide](docs/studio.md) |
@@ -61,7 +62,7 @@ Use color to encode roles, not decoration. Retain editable text, an explicit rea
 
 ## Validation
 
-The compiler rejects invalid endpoints, undocumented backward phase edges and prohibited transitive paths. Layout search compares six deterministic candidates using approximate geometry and typography checks. Inkscape proof checks actual rendered text bounds for explicitly annotated label/rectangle pairs, including padding and centering. These checks do not establish manuscript truth, collision-free artwork or venue compliance. Inspect the final figure at actual insertion size.
+The compiler rejects invalid endpoints, undocumented backward phase edges and prohibited transitive paths. Layout search compares six deterministic candidates using approximate geometry and typography checks. Inkscape proof checks rendered label bounds. Install `python -m pip install -e ".[proof]"` for global clearance, which uses Pillow and isolated Inkscape paint masks. The graph compiler ranks candidate layouts using clearance findings and treats detected crowding/overlap as quality issues; missing measurement requires review. Native SVG labels inside shapes need explicit `data-label-for="container-id"`; Graphviz groups are recognized automatically. Default thresholds are 3 pt inner padding and 2 pt separation at actual insertion width. Complex referenced content, multi-run text and exhausted proof budgets are incomplete, not passes. These checks do not establish manuscript truth, collision-free artwork or venue compliance. Inspect the final figure at actual insertion size.
 
 ```sh
 python -m unittest discover -s tests -v

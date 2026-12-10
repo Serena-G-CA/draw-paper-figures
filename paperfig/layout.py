@@ -7,6 +7,7 @@ from xml.etree import ElementTree as ET
 from .core import compile_dot, SpecError
 from .quality import graphviz_geometry
 from .typography import check_svg, length_pt
+from .clearance import check_clearance
 
 def candidate_settings(direction, mode):
     if mode == "fixed":
@@ -27,8 +28,10 @@ def score_candidate(typography, geometry, height_pt, index):
     overlaps = len(geometry.get("possible_overlaps", []))
     node_overlaps = len(geometry.get("possible_label_node_overlaps", []))
     crossings = geometry.get("edge_crossings", {})
+    clearance = geometry.get("clearance", {})
     return (unknown, outside, overlaps, node_overlaps, len(typography["errors"]),
             typography.get("size_violation_pt", 0),
+            len(clearance.get("issues", [])), int(clearance.get("status") != "measured"),
             len(typography["warnings"]), int(crossings.get("status") != "estimated"),
             len(crossings.get("pairs", [])), round(height_pt,3), index)
 
@@ -59,10 +62,12 @@ def select_layout(spec, cfg, dot, work, mode, *, graph_out=None):
                 geom = graphviz_geometry(graph)
             except (OSError,ValueError,subprocess.SubprocessError) as exc:
                 geom = {"status":"unavailable","reason":str(exc)}
+            geom['clearance'] = check_clearance(svg, spec['width_pt'])
             score = score_candidate(typ,geom,height,i)
             item.update(status="evaluated", score=list(score), insertion_height_pt=round(height,2),
                         minimum_effective_pt=typ["minimum_effective_pt"], geometry_status=geom["status"],
                         typography_errors=typ["errors"], size_violation_pt=typ["size_violation_pt"],
+                        clearance=geom["clearance"],
                         possible_label_node_overlaps=geom.get("possible_label_node_overlaps", []), composition_review=geom.get("composition_review", {}), edge_crossings=geom.get("edge_crossings", {"status":"unavailable"}))
             if best is None or score < best[0]:
                 best = (score,source,svg,typ,geom,i,graph)
@@ -79,5 +84,5 @@ def select_layout(spec, cfg, dot, work, mode, *, graph_out=None):
     for path in work.glob("candidate-*"):
         path.unlink()
     return {"mode":mode,"selected_index":index,"selected":records[index],"candidates":records,
-            "policy":"unknown geometry, possible outside, possible label overlap, label-node overlap, typography errors, total size violation (pt), typography warnings, crossing status, sampled transverse crossings, height, stable order",
+            "policy":"unknown geometry, possible outside, possible label overlap, label-node overlap, typography errors, total size violation (pt), measured clearance violations, clearance coverage, typography warnings, crossing status, sampled transverse crossings, height, stable order",
             "manual_review_required":True},typ,geom
