@@ -1,0 +1,119 @@
+[
+  {
+    "id": "mae",
+    "paper": "MAE",
+    "url": "https://arxiv.org/abs/2111.06377",
+    "figure": "1",
+    "focus": "masked token geometry",
+    "split": "development",
+    "status": "pilot_compared"
+  },
+  {
+    "id": "dp-1",
+    "paper": "Diffusion Policy",
+    "url": "https://arxiv.org/abs/2303.04137",
+    "figure": "1",
+    "focus": "matched policy comparison",
+    "split": "development",
+    "status": "pending"
+  },
+  {
+    "id": "dp-2",
+    "paper": "Diffusion Policy",
+    "url": "https://arxiv.org/abs/2303.04137",
+    "figure": "2",
+    "focus": "time grid and conditioning",
+    "split": "development",
+    "status": "pending"
+  },
+  {
+    "id": "sam-1",
+    "paper": "Segment Anything",
+    "url": "https://arxiv.org/abs/2304.02643",
+    "figure": "1",
+    "focus": "teaser and contribution panels",
+    "split": "development",
+    "status": "pending"
+  },
+  {
+    "id": "sam-4",
+    "paper": "Segment Anything",
+    "url": "https://arxiv.org/abs/2304.02643",
+    "figure": "4",
+    "focus": "multimodal fusion",
+    "split": "development",
+    "status": "pending"
+  },
+  {
+    "id": "sam-14",
+    "paper": "Segment Anything",
+    "url": "https://arxiv.org/abs/2304.02643",
+    "figure": "14",
+    "focus": "zoom and provenance",
+    "split": "development",
+    "status": "pending"
+  },
+  {
+    "id": "voyager-2",
+    "paper": "Voyager",
+    "url": "https://arxiv.org/abs/2305.16291",
+    "figure": "2",
+    "focus": "agent closed loop",
+    "split": "development",
+    "status": "pending"
+  },
+  {
+    "id": "voyager-4",
+    "paper": "Voyager",
+    "url": "https://arxiv.org/abs/2305.16291",
+    "figure": "4",
+    "focus": "retrieval and insertion",
+    "split": "development",
+    "status": "pending"
+  },
+  {
+    "id": "openvla-1",
+    "paper": "OpenVLA",
+    "url": "https://arxiv.org/abs/2406.09246",
+    "figure": "1",
+    "focus": "teaser and concrete evidence",
+    "split": "development",
+    "status": "pending"
+  },
+  {
+    "id": "openvla-2",
+    "paper": "OpenVLA",
+    "url": "https://arxiv.org/abs/2406.09246",
+    "figure": "2",
+    "focus": "multimodal token flow",
+    "split": "development",
+    "status": "pending"
+  },
+  {
+    "id": "qmix",
+    "paper": "QMIX",
+    "url": "https://proceedings.mlr.press/v80/rashid18a.html",
+    "figure": "2",
+    "focus": "multi-agent aggregation",
+    "split": "development",
+    "status": "pending"
+  },
+  {
+    "id": "af3",
+    "paper": "AlphaFold 3",
+    "url": "https://doi.org/10.1038/s41586-024-07487-w",
+    "figure": "2",
+    "focus": "tensor and nesting",
+    "split": "development",
+    "status": "pending"
+  },
+  {
+    "id": "dreamerv3",
+    "paper": "DreamerV3",
+    "url": "https://doi.org/10.1038/s41586-025-08744-2",
+    "figure": "1",
+    "focus": "observed and imagined time",
+    "split": "development",
+    "status": "pending"
+  }
+]

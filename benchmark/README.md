@@ -19,3 +19,7 @@ python3 scripts/run_layout_benchmark.py --out build/layout-benchmark
 The runner compares fixed and auto on the two existing example specifications and three new synthetic graph fixtures (residual fan-out, dual stream, feedback control). It retains every vector bundle and audit, records specification SHA-256, tool version, run time, and paired geometry/typography deltas, and reports failures rather than discarding them. CI runs the same command and uploads the output. No API key is needed.
 
 The fixed candidate is included in auto search, so improving its own objective is expected by construction and **not independent evidence** of publication quality. Crossing counts are approximate; unavailable/partial results are not treated as zero. This is an engineering regression suite, separate from the 12 prompt tasks. A real-paper study with independent human ratings remains future work.
+
+## Real-paper development track
+
+See [reference-driven development](real_papers/README.md) for the 13-case development corpus, evaluation rubric and first MAE pilot. This track is distinct from synthetic layout proxies.
