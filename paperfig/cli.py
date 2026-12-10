@@ -78,6 +78,9 @@ def main(argv=None):
     lint.add_argument("--profile", choices=PROFILES, default="default")
     lint.add_argument("--width-pt", type=float, required=True)
     lint.add_argument("--min-pt", type=float)
+    proof = sub.add_parser("proof", help="measure annotated SVG text and container bounds with Inkscape")
+    proof.add_argument("svg", type=Path)
+    proof.add_argument("--width-pt", type=float, required=True)
     studio = sub.add_parser("studio", help="launch the local precision editor")
     studio.add_argument("--port", type=int, default=8765)
     studio.add_argument("--no-browser", action="store_true")
@@ -131,6 +134,11 @@ def main(argv=None):
         if args.command == "atlas":
             print(json.dumps(search_atlas(args.query,args.limit),ensure_ascii=False,indent=2))
             return 0
+        if args.command == "proof":
+            from .renderproof import check_rendered
+            report = check_rendered(args.svg, args.width_pt)
+            print(json.dumps(report, indent=2))
+            return 0 if report["status"] == "measured" and not report["issues"] else 2
         if args.command == "lint":
             cfg = options(args.profile, minimum_pt=args.min_pt)
             report = check_svg(args.svg, args.width_pt, cfg["minimum_pt"], cfg["font"], cfg["maximum_pt"])

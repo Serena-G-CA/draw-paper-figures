@@ -71,7 +71,8 @@ class CompilerTests(unittest.TestCase):
         self.assertIn('labeljust="l"', source)
         self.assertIn('penwidth=0.85', source)
         self.assertIn('shape=diamond', source)
-        self.assertIn('peripheries=2', source)
+        self.assertNotIn('peripheries=2', source)
+        self.assertIn('penwidth=1.0', source)
         self.assertEqual(source.count('fontname="Times New Roman"'), 3)
 
     def test_unknown_endpoint(self):

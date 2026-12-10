@@ -43,6 +43,7 @@ The compiler writes the original JSON specification, DOT, SVG, vector PDF, capti
 | Compare layout candidates | `paperfig render SPEC.json --out build/auto --layout auto --palette audit` |
 | Enforce automated quality checks | `paperfig render SPEC.json --out build/proof --strict` |
 | Inspect insertion-size typography | `paperfig lint assets/horizon.svg --width-pt 240` |
+| Measure rendered label bounds | `paperfig proof benchmark/real_papers/rounds/final-coverage-proof.svg --width-pt 540` |
 | Find relevant figure structures | `paperfig atlas "forecasting time grid"` |
 | Edit and export a project | [Studio guide](docs/studio.md) |
 
@@ -60,7 +61,7 @@ Use color to encode roles, not decoration. Retain editable text, an explicit rea
 
 ## Validation
 
-The compiler rejects invalid endpoints, undocumented backward phase edges and prohibited transitive paths. Layout search compares six deterministic candidates using approximate geometry and typography checks. These checks do not establish manuscript truth, collision-free artwork or venue compliance. Inspect the final figure at actual insertion size.
+The compiler rejects invalid endpoints, undocumented backward phase edges and prohibited transitive paths. Layout search compares six deterministic candidates using approximate geometry and typography checks. Inkscape proof checks actual rendered text bounds for explicitly annotated label/rectangle pairs, including padding and centering. These checks do not establish manuscript truth, collision-free artwork or venue compliance. Inspect the final figure at actual insertion size.
 
 ```sh
 python -m unittest discover -s tests -v
