@@ -1,0 +1,15 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{amsmath}
+\usepackage{mathspec}
+\setmainfont{Times New Roman}
+\setmathsfont(Digits,Latin){Times New Roman}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}[font=\small, every node/.style={inner sep=5pt}]
+  \node[draw, rounded corners=1pt, minimum width=27mm] (a) {Input \(x_1\)};
+  \node[draw, rounded corners=1pt, minimum width=32mm] (b) at (4,0)
+    {Output \(y_2\)};
+  \draw[->] (a) -- (b);
+  \node[above] at (2,0.3) {\(0.95\)};
+\end{tikzpicture}
+\end{document}
