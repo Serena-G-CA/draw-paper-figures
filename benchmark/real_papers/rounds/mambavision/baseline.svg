@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420pt" height="150pt" viewBox="0 0 420 150" font-family="Times New Roman, Liberation Serif, serif" font-size="10" fill="#25282B">
+<rect width="420" height="150" fill="white"/>
+<defs><marker id="a" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker></defs>
+<g fill="#F7F7F5" stroke="#676D70" stroke-width=".75"><rect x="47" y="51" width="57" height="28" rx="2"/><rect x="135" y="16" width="73" height="28" rx="2"/><rect x="135" y="86" width="73" height="28" rx="2"/><rect x="318" y="51" width="65" height="28" rx="2"/></g>
+<rect x="224" y="16" width="52" height="28" rx="2" fill="#E3EDE5" stroke="#4A7458" stroke-width=".75"/>
+<circle cx="298" cy="65" r="9" fill="white" stroke="#676D70" stroke-width=".75"/>
+<g text-anchor="middle"><text x="20" y="68" font-style="italic">X<tspan baseline-shift="sub" font-size="8">in</tspan></text><text x="75.5" y="62">Linear</text><text x="75.5" y="73" font-size="8">+ split</text><text x="171.5" y="27">1D Conv</text><text x="171.5" y="38" font-size="9">+ SiLU</text><text x="171.5" y="97">1D Conv</text><text x="171.5" y="108" font-size="9">+ SiLU</text><text x="250" y="33">Scan</text><text x="298" y="69" font-size="12">∥</text><text x="350.5" y="68">Linear</text><text x="404" y="68" font-style="italic">Y</text></g>
+<g fill="none" stroke="#676D70" stroke-width=".85" marker-end="url(#a)"><path d="M31 65H47"/><path d="M104 61H117V30H135"/><path d="M104 69H117V100H135"/><path d="M208 30H224"/><path d="M276 30H298V56"/><path d="M208 100H298V74"/><path d="M307 65H318"/><path d="M383 65H393"/></g>
+<g text-anchor="middle" font-size="9"><text x="121" y="23">C/2</text><text x="121" y="113">C/2</text><text x="250" y="10">SSM path</text><text x="250" y="94">non-SSM path</text><text x="298" y="121">∥: concatenate</text><text x="210" y="142">Regular (non-causal) convolutions in both branches; mixer only.</text></g>
+</svg>

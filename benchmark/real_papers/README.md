@@ -68,3 +68,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Rounds 12–13
 
 [DINO](rounds/12-dino.md) and [GAT](rounds/13-gat.md) retain original baseline/revised SVG pairs and test architecture identity, typed parameter/gradient paths, graph topology and head patterns. Caption cues and PDF hash discrepancies are documented; neither is an independently controlled blind evaluation. No additional specialized renderer is required.
+
+## Round 14
+
+[MambaVision parallel mixer](rounds/14-mambavision.md) retains the frozen and revised SVGs, with explicit branch-path and matched-geometry tests. The exact official PDF image was unavailable; the visual comparison used a reproduction cross-checked against the manuscript. No independent quality claim.

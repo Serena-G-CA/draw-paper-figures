@@ -128,3 +128,7 @@ Run the typography lint at actual insertion width; inspect `pdffonts figure.pdf`
 ## Topology and matched-state refinements
 
 Use scientific objects (nodes, edges, tensor glyphs, operators) before defaulting to boxes. Match network shapes for identical architectures; annotate differences in parameter state and updates locally. For graph attention, retain neighborhood identities and self-loops. Overlay multiple heads only when edge patterns remain legible at insertion width; otherwise use aligned small multiples with the same node coordinates and distinguish heads by line style and label. Use hue as redundant encoding, not an ungrounded weight scale. Distinguish concatenation from averaging and preserve activation order. See the [DINO](../benchmark/real_papers/rounds/12-dino.md) and [GAT](../benchmark/real_papers/rounds/13-gat.md) comparisons.
+
+## Parallel branch geometry
+
+Align repeated operations across branches, not just endpoints. Reserve a blank stage for a real bypass rather than inventing a dummy operation. Use matched glyph geometry for matching operation types and highlight only the asymmetric contribution. Compact elementwise activation symbols are useful when their meaning is defined. Taper a projection only if the source supports a dimension change; label dimensions explicitly and treat glyph proportions as schematic. See the [MambaVision comparison](../benchmark/real_papers/rounds/14-mambavision.md).

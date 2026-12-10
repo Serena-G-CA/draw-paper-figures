@@ -183,5 +183,16 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/13-gat.md",
     "remaining": "Caption cue exposure; per-edge coefficient labels and independent transfer"
+  },
+  {
+    "id": "mambavision-3",
+    "paper": "MambaVision",
+    "url": "https://arxiv.org/abs/2407.08083",
+    "figure": "3",
+    "focus": "aligned parallel operators and projection geometry",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/14-mambavision.md",
+    "remaining": "Exact camera-ready visual verification, original insertion-size proof, independent transfer"
   }
 ]
