@@ -36,3 +36,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 03
 
 [Conditioning comparison](rounds/03-conditioning.md): reusable causal-mask geometry (2–6 tokens), FiLM and separate observation cross-attention. Partial development coverage of Fig. 2(b,c); no complete reference reproduction or independent quality gain claim.
+
+## Rounds 04–05
+
+[Matched policy geometry](rounds/04-policy-geometry.md) and [SAM prompt fusion](rounds/05-prompt-fusion.md) add analytic insets and cache-aware, multi-input/multi-output architecture schematics. Both are partial development comparisons, not independent performance measurements.

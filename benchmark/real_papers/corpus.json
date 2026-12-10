@@ -15,7 +15,9 @@
     "figure": "1",
     "focus": "matched policy comparison",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/04-policy-geometry.md",
+    "remaining": "2-D conditional fields and representation alternatives"
   },
   {
     "id": "dp-2",
@@ -46,7 +48,9 @@
     "figure": "4",
     "focus": "multimodal fusion",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/05-prompt-fusion.md",
+    "remaining": "Image and prompt glyphs, measured masks and decoder details"
   },
   {
     "id": "sam-14",
