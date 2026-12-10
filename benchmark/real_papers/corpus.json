@@ -287,5 +287,38 @@
     "status": "partial_pilot_compared",
     "round": "rounds/19-resource-grammar.md",
     "remaining": "Post-reveal target selection, fill-count updates, sharing, fragmentation comparison and independent transfer"
+  },
+  {
+    "id": "graphcast-1",
+    "paper": "GraphCast",
+    "url": "https://doi.org/10.1126/science.adi2336",
+    "figure": "1",
+    "focus": "physical grid, multiscale mesh, time vs representation",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/20-cross-domain.md",
+    "remaining": "Actual spherical topology, rollout, print proof"
+  },
+  {
+    "id": "alphageometry-1",
+    "paper": "AlphaGeometry",
+    "url": "https://doi.org/10.1038/s41586-023-06747-5",
+    "figure": "1",
+    "focus": "geometry construction and conditional proof search",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/20-cross-domain.md",
+    "remaining": "Official screenshot unavailable; full proof trace and independent transfer"
+  },
+  {
+    "id": "gnome-1",
+    "paper": "GNoME",
+    "url": "https://doi.org/10.1038/s41586-023-06735-9",
+    "figure": "1",
+    "focus": "candidate–verification–evidence provenance",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/20-cross-domain.md",
+    "remaining": "Empirical panels, crystal data, print proof and independent transfer"
   }
 ]

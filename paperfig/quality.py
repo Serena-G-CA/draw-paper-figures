@@ -1,12 +1,11 @@
 """Conservative geometry and PDF checks for locally generated figures."""
-from itertools import combinations
 import math
 import shutil
 import subprocess
-from .routing import graphviz_routes
+from .routing import graphviz_routes, intersects, overlapping_pairs
 
 def overlap(a, b):
-    return all(min(a[i+2], b[i+2])-max(a[i], b[i]) > 1 for i in (0,1))
+    return intersects(a,b,1,corners=True)
 
 
 def composition_review(nodes):
@@ -52,10 +51,8 @@ def graphviz_geometry(graph):
                         boxes.append((left, y-font*.25, left+w, y+font*.75, op["text"], i))
         if not boxes:
             warnings.append("no label geometry found")
-        overlaps, outside = [], []
-        for a,b in combinations(boxes,2):
-            if overlap(a,b):
-                overlaps.append([a[4],b[4]])
+        overlaps = overlapping_pairs([(b[4],b[:4]) for b in boxes],1,corners=True)
+        outside = []
         label_node_overlaps = []
         for a in boxes:
             for owner, node in node_boxes.items():

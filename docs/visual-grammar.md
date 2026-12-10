@@ -33,3 +33,7 @@ Draw the mathematical relation (matrix, set matching, graph or time alignment) i
 ## Resource-aware visual grammar
 
 Before using a process box, identify the constrained object: memory residency, logical/physical identity, capacity, occupancy or an absent intermediate. Draw the relevant geometry and preserve indices. Distinguish absence from an allocation, and empirical evidence from a symbolic illustration. See [FlashAttention and PagedAttention](../benchmark/real_papers/rounds/19-resource-grammar.md). For process-chain compression review, inspect `compression_review_candidates` but preserve source-supported semantics; a degree-two node may still be essential. For meaningful axes use `--layout auto-fixed-direction` to compare spacing without flipping the declared direction. Similar node area is descriptive, never an automatic penalty.
+
+## Cross-domain evidence and invariants
+
+Use physical coordinates and stable object identity for mesh mappings, fixed geometry for added proof constructions, and distinct evidence provenance for candidate, computation, independent experiment and evaluation. Match scales only when meaningful. The main panel must answer the scientific question; adjacent evidence panels must be based on genuine supplied observations. See [three development cases](../benchmark/real_papers/rounds/20-cross-domain.md).
