@@ -1,0 +1,3 @@
+# Round 29 — bounded visual feedback
+
+Reuse the known GenCast identity-key fixture from Round 28. Freeze a deliberately corrupted copy in `benchmark/critic_demo/` (wrong model paint and stroke width); this is a fault-injection test, not a new paper or blind comparison. Run `python -m paperfig.critic benchmark/critic_demo/design.json --out build/critic --preview`. The source is preserved, the candidate repairs only explicit tagged colors and widths, then reruns the same design audit. Equal-width raster proofs allow manual comparison. Tests check edit invariance, untouched labels, unsupported markup refusal and raster rendering when Inkscape is installed. No perceptual model, general automatic layout repair or aesthetic gain claim.

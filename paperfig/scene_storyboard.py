@@ -1,14 +1,10 @@
 """Matched top-down snapshots from explicitly supplied poses; no motion inference."""
 import math
-from .panels import ID, color, number, point, render
+from .panels import ID, color, number, point, render, text_glyph as label
 from ._svg import run_cli
 
 PANEL_W, PANEL_H = 156, 136
 PLOT_W, PLOT_H = 136, 84
-
-
-def label(x, y, value):
-    return {"kind": "text", "at": [x, y], "text": value}
 
 
 def specification(world, objects, tracks, frames, evidence="schematic", source=None,

@@ -21,6 +21,8 @@ jobs:
           python3 -m paperfig atlas "forecasting time grid" --limit 3
           node --check paperfig/studio.js
           python3 scripts/run_layout_benchmark.py --out build/layout-benchmark
+          python3 -m paperfig.critic benchmark/critic_demo/design.json --out build/critic --preview
+          python3 -c 'import json; assert json.load(open("build/critic/critic.json"))["accepted_proxy_improvement"]'
       - name: Verify installed command
         run: |
           python3 -m venv /tmp/paperfig-env

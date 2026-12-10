@@ -132,3 +132,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 28
 
 [GenCast Figures 2–3](rounds/28-gencast-style.md): frozen cross-figure source, partial figure previews and published descriptions, semantic identity contract and SVG mutation tests. No weather data or independent quality claim.
+
+## Rounds 29–30 — final infrastructure
+
+[Round 29: bounded visual feedback](rounds/29-critic.md) reuses the known Round 28 development design and deliberately injects style faults; it is an engineering regression, not a new paper comparison. [Round 30: sealed paired review](rounds/30-independent.md) implements the independent evaluation protocol and synthetic protocol tests; actual independent paper selection, generation and review remain unperformed.

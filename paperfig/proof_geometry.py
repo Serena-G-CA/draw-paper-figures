@@ -1,7 +1,7 @@
 """Analytic binary Gaussian halfspace example; not a proof verifier."""
 import math
 from statistics import NormalDist
-from .panels import number, render
+from .panels import number, render, text_glyph as text
 from ._svg import run_cli
 
 
@@ -18,10 +18,6 @@ def halfspace_witness(sigma, radius, displacement):
     return {"p_a": p_a, "q_a": q_a, "radius": radius,
             "status": "inside" if displacement < radius else
                       "outside" if displacement > radius else "boundary"}
-
-
-def text(x, y, value):
-    return {"kind": "text", "at": [x, y], "text": value}
 
 
 def contour(cx, cy, r, style):
