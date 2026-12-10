@@ -1,6 +1,8 @@
 """Editable two-stream decoder detail with explicit query and update ownership."""
-import argparse
-from pathlib import Path
+if __package__:
+    from . import _svg as svg
+else:
+    import _svg as svg
 from xml.sax.saxutils import escape
 
 BLOCK = (('self', 'token', 'token'), ('cross', 'token', 'image'),
@@ -15,7 +17,7 @@ def operations(repeats=2):
 
 def render(repeats=2):
     operations(repeats)
-    p=['<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="246pt" viewBox="0 0 480 246" font-family="Times New Roman, Liberation Serif, serif" font-size="9" fill="#25282B">', '<rect width="480" height="246" fill="white"/>']
+    p = svg.document(246)
     colors={'token':('#ECE5F1','#765C88'),'image':('#E3ECF5','#496A8A'),'head':('#F8EBD7','#89652F')}
     p.append('<defs>')
     for role,(_,stroke) in colors.items():
@@ -55,11 +57,10 @@ def render(repeats=2):
     p.append('<circle cx="369" cy="119" r="10" fill="#F8EBD7" stroke="#89652F" stroke-width="0.8"/>'); text(369,122,'·',15,True)
     box(376,163,96,24,'Mask logits','head'); edge('M369 129V156H424V162','head'); edge('M333 149V163','token'); box(257,164,105,24,'IoU predictions','head')
     text(362,202,'Per-mask dot product',8); text(240,239,'Q stream receives the update; K,V supply context. Residuals and positional encodings omitted.',8)
-    p.append('</svg>'); return '\n'.join(p)+'\n'
+    return svg.finish(p)
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument('output',type=Path); parser.add_argument('--repeats',type=int,default=2)
-    a=parser.parse_args(); a.output.write_text(render(a.repeats),encoding='utf-8')
+    svg.run_cli(render, __doc__, repeats=2)
 
 if __name__=='__main__': main()

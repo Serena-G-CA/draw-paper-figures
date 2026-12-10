@@ -1,8 +1,10 @@
 """Audit annotated SVG overview/detail interfaces; does not certify scientific truth or geometry."""
-import argparse
-import json
-from pathlib import Path
 from xml.etree import ElementTree as ET
+
+if __package__:
+    from . import _svg as svg
+else:
+    import _svg as svg
 
 
 def audit(svg):
@@ -75,10 +77,7 @@ def audit(svg):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('svg', type=Path)
-    args = p.parse_args()
-    print(json.dumps(audit(args.svg.read_text(encoding='utf-8')), indent=2))
+    svg.audit_cli(audit, __doc__)
 
 
 if __name__ == '__main__':
