@@ -1,0 +1,27 @@
+# Scientific visual grammar: narrative and composition
+
+A figure is a scientific argument, not a catalog of implementation steps. Apply this plan before selecting palette or layout. Use [style-system](style-system.md) for visual consistency and [evaluation protocol](../benchmark/real_papers/README.md) for reference-driven development. These are design heuristics, not aesthetic laws.
+
+## Five decisions before drawing
+
+| Decision | Required reasoning | Check |
+| --- | --- | --- |
+| Information selection | State one claim. Classify content as claim-critical, enabling context, implementation detail or limitation. | Can omitted details change interpretation? Keep those or explicitly mark them. |
+| Visual abstraction | Pick a glyph from the actual object type: set, tensor, graph, trajectory, constraint, evidence or operator. | Can the reader infer the relation without reading every label? |
+| Asymmetric composition | Allocate area according to argumentative importance and geometric complexity, not module count. | Compare a balanced sketch and an asymmetric sketch at the same width; choose the one with clearer claim. |
+| Whitespace | Separate distinct semantic phases, keep related marks close; give edges and labels room. | Inspect at insertion size and grayscale. Do not use a fixed whitespace percentage as a quality measure. |
+| Contribution emphasis | Use one primary focal region, supported by actual evidence or mechanism; neutralize routine infrastructure. | Highlight only what is supported by the manuscript, not what looks attractive. |
+
+## Plan record
+
+Before rendering, record: claim and source; target width; foreground objects and why; context objects and why; omitted details and safe location (caption, method, appendix); visual encoding and identity scope; phase/access distinctions; alternative composition and decision; unresolved evidence. Aesthetic claims require matched-width independent review.
+
+### Phase-aware narrative
+
+Separate training-only relations from inference data flow with explicit labels and appropriate edge grammar. A set of predictions is a collection, not a single stage box; matching is a relation between collections, not an inference operation. If actual imagery is absent, use marked schematic objects, never fabricate experimental evidence. Compression must not remove a causal boundary, forbidden information path, independent contribution, or necessary qualification.
+
+### Transfer checks
+
+Use this plan with existing layouts and glyphs first; add code only when the abstraction cannot be represented accurately. For a contrast with other figure types, use the already studied Swin and MaxViT cases: preserve coordinates to show relation changes; do not apply asymmetric sizing when matched comparisons require equal scale. Use SAM prompt fusion for another development transfer: distinguish expensive cached context from per-query operations, but keep candidate-score correspondence. These are conceptual cross-checks on known examples, not independent transfer experiments.
+
+See [DETR comparison](../benchmark/real_papers/rounds/17-detr.md) for an actual reference-driven pilot.

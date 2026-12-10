@@ -243,5 +243,16 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/16-maxvit.md",
     "remaining": "Full block composition, independent comparison, grayscale and insertion-width proof; no pre-reveal raster"
+  },
+  {
+    "id": "detr-1",
+    "paper": "DETR",
+    "url": "https://arxiv.org/pdf/2005.12872#page=2",
+    "figure": "1",
+    "focus": "claim-first abstraction, narrative hierarchy, asymmetric area and training-only matching",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/17-detr.md",
+    "remaining": "No pre-reveal raster, independent review, print proof, grayscale proof, or newly generated transfer experiment"
   }
 ]
