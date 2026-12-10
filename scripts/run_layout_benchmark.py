@@ -23,10 +23,12 @@ def metrics(report):
         "geometry_status":g["status"],
         "possible_label_overlaps":len(g.get("possible_overlaps",[])) if g["status"]=="estimated" else None,
         "possible_outside_labels":len(g.get("possible_outside",[])) if g["status"]=="estimated" else None,
+        "possible_label_node_overlaps":len(g.get("possible_label_node_overlaps",[])) if g["status"]=="estimated" else None,
         "crossing_status":c.get("status","unavailable"),
         "sampled_crossing_pairs":len(c.get("pairs",[])) if c.get("status")=="estimated" else None,
         "typography_errors":len(t["errors"]),
         "typography_warnings":len(t["warnings"]),
+        "size_violation_pt":t["size_violation_pt"],
         "minimum_effective_pt":t["minimum_effective_pt"],
         "insertion_height_pt":selected["insertion_height_pt"],
         "selection_score":selected["score"][:-1],
@@ -39,7 +41,8 @@ def paired_result(fixed,auto):
         return {"status":"incomplete"}
     a,b=fixed["metrics"],auto["metrics"]
     deltas={}
-    for k in ("possible_label_overlaps","possible_outside_labels","sampled_crossing_pairs",
+    for k in ("possible_label_overlaps","possible_outside_labels","possible_label_node_overlaps","sampled_crossing_pairs",
+              "size_violation_pt",
               "typography_errors","typography_warnings","minimum_effective_pt","insertion_height_pt"):
         deltas[k]=None if a[k] is None or b[k] is None else round(b[k]-a[k],6)
     return {"status":"complete","auto_minus_fixed":deltas,
@@ -53,7 +56,7 @@ def run(out, profile="default", palette="classic"):
     out.mkdir(parents=True,exist_ok=False)
     version=subprocess.run([dot,"-V"],capture_output=True,text=True,check=True,timeout=10)
     cases=sorted((ROOT/"examples").glob("*.json"))+sorted((ROOT/"benchmark/layout_cases").glob("*.json"))
-    report={"protocol":"layout-proxy-v1","paperfig":__version__,"python":platform.python_version(),
+    report={"protocol":"layout-proxy-v2","paperfig":__version__,"python":platform.python_version(),
             "platform":platform.platform(),"graphviz":(version.stdout+version.stderr).strip(),
             "profile":profile,"palette":palette,"cases":[],
             "limitations":["Synthetic graph fixtures, not a representative paper sample.",

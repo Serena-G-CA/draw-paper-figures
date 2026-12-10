@@ -31,8 +31,9 @@ def check_svg(path, insertion_width=None, minimum_pt=8, font=FONT, maximum_pt=No
     if parts and root.get("height") and not math.isclose(width/parts[2], length_pt(root.get("height"))/parts[3], rel_tol=.005):
         warnings.append("viewport and viewBox aspect ratios differ")
     count=0
+    size_deficit = 0.0
     def walk(el,family=None,size=None):
-        nonlocal count
+        nonlocal count, size_deficit
         tag=el.tag
         if tag==SVG+"style" or (el.get("class") and tag in (SVG+"text",SVG+"tspan")):
             warnings.append("CSS requires manual review")
@@ -60,8 +61,10 @@ def check_svg(path, insertion_width=None, minimum_pt=8, font=FONT, maximum_pt=No
                 pt=float(m[1])*(4/3 if m[2]=="pt" else 1)*scale
                 sizes.append(pt)
                 if pt+.02<minimum_pt:
+                    size_deficit += minimum_pt - pt
                     errors.append(f"{label}: effective size {pt:.2f} pt below {minimum_pt:g} pt")
                 if maximum_pt is not None and pt-.02>maximum_pt:
+                    size_deficit += pt - maximum_pt
                     errors.append(f"{label}: effective size {pt:.2f} pt above {maximum_pt:g} pt")
         for child in el:
             walk(child,family,size)
@@ -75,6 +78,7 @@ def check_svg(path, insertion_width=None, minimum_pt=8, font=FONT, maximum_pt=No
     return {"text_runs":count,"requested_families":sorted(families),
             "source_width_pt":width, "insertion_width_pt":round(insertion_width,3),
             "minimum_effective_pt":round(min(sizes),3) if sizes else None,
+            "size_violation_pt":round(size_deficit,3),
             "errors":errors,"warnings":sorted(set(warnings)),
             "manual_review_required":True,
             "scope":"Source declarations and simple uniform geometry; not installed fonts, glyph embedding, overlap or clipping."}

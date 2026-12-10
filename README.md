@@ -42,6 +42,7 @@ The compiler writes the original JSON specification, DOT, SVG, vector PDF, capti
 | --- | --- |
 | Check scientific graph | `paperfig validate SPEC.json` |
 | Compare layout candidates | `paperfig render SPEC.json --out build/auto --layout auto --palette audit` |
+| Enforce automated quality checks | `paperfig render SPEC.json --out build/proof --strict` |
 | Inspect insertion-size typography | `paperfig lint assets/horizon.svg --width-pt 240` |
 | Find relevant figure structures | `paperfig atlas "forecasting time grid"` |
 | Edit and export a project | [Studio guide](docs/studio.md) |

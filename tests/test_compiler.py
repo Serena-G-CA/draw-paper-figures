@@ -115,9 +115,22 @@ class CompilerTests(unittest.TestCase):
             self.assertEqual(report["rendered_width_pt"], report["typography"]["source_width_pt"])
             self.assertEqual(report["estimated_minimum_text_pt"], round(report["typography"]["minimum_effective_pt"], 2))
             self.assertTrue(report["manual_review_required"])
+            self.assertIn(report["quality_gate"]["status"], ("issues","review","checks_clear"))
             self.assertEqual(json.loads((out / "audit.json").read_text()), report)
             with self.assertRaisesRegex(SpecError, "already exists"):
                 render(self.spec, out)
+
+    @unittest.skipUnless(shutil.which("dot"), "Graphviz unavailable")
+    def test_strict_render_preserves_failed_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "strict"
+            code = main(["render", str(ROOT/"examples/independent-audit.json"),
+                         "--out", str(out), "--min-pt", "1000", "--strict"])
+            self.assertEqual(code,2)
+            report = json.loads((out/"audit.json").read_text())
+            self.assertIn("typography_errors",report["quality_gate"]["issues"])
+            self.assertGreater(report["typography"]["size_violation_pt"],0)
+            self.assertTrue((out/"figure.pdf").is_file())
 
 if __name__ == "__main__":
     unittest.main()

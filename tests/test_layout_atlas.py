@@ -25,6 +25,14 @@ class LayoutAtlasTests(unittest.TestCase):
         self.assertLess(score_candidate(typo,good,300,0),score_candidate(typo,overlap,100,1))
         self.assertLess(score_candidate(typo,good,300,0),score_candidate(typo,{"status":"unavailable"},100,1))
 
+    def test_score_prefers_readable_labels(self):
+        t = {"errors":["small"],"warnings":[],"size_violation_pt":1.0}
+        g = {"status":"estimated","edge_crossings":{"status":"estimated","pairs":[]}}
+        self.assertLess(score_candidate(t,g,300,0),
+                        score_candidate(dict(t,size_violation_pt=3.0),g,100,1))
+        self.assertLess(score_candidate(t,g,300,0),
+                        score_candidate(t,dict(g,possible_label_node_overlaps=[["label","node"]]),100,1))
+
     def test_preserve_label(self):
         spec = read_spec(ROOT/"examples/independent-audit.json")
         spec["nodes"][0]["label"] = 'fontname="Times New Roman"'
