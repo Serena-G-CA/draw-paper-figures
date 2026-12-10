@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420pt" height="136pt" viewBox="0 0 420 136" font-family="Times New Roman, Liberation Serif, serif" font-size="10" fill="#25282B">
+<rect width="420" height="136" fill="white"/>
+<defs><marker id="a" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker></defs>
+<g text-anchor="middle"><text x="16" y="66" font-style="italic">x</text><text x="48" y="24" font-style="italic">x₁</text><text x="48" y="86" font-style="italic">x₂</text></g>
+<g stroke="#496A8A" stroke-width=".8" fill="#E3ECF5"><rect data-operator="student" x="71" y="21" width="80" height="26" rx="1.5"/><rect data-operator="teacher" x="71" y="81" width="80" height="26" rx="1.5"/></g>
+<g text-anchor="middle"><text x="111" y="37">Student gₛ</text><text x="111" y="97">Teacher gₜ</text><text x="230" y="24" font-size="9">softmax(· / τₛ)</text><text x="230" y="79" font-size="9">softmax(· / τₜ)</text><text x="276" y="37" font-style="italic">Pₛ</text><text x="276" y="97" font-style="italic">Pₜ</text><text x="369" y="59">H(Pₜ, Pₛ)</text><text x="369" y="72" font-size="9">min over θₛ</text><text x="133" y="67" font-size="9">EMA</text></g>
+<rect x="160" y="84" width="38" height="20" rx="1.5" fill="white" stroke="#676D70" stroke-width=".75"/><text x="179" y="97" text-anchor="middle" font-size="9">− c</text>
+<g fill="none" stroke="#676D70" stroke-width=".8" marker-end="url(#a)"><path data-kind="forward" data-source="x" data-target="student" d="M22 63H36V34H71"/><path data-kind="forward" data-source="x" data-target="teacher" d="M36 63V94H71"/><path data-kind="forward" data-source="student" data-target="ps" d="M151 34H263"/><path data-kind="forward" data-source="teacher" data-target="center" d="M151 94H160"/><path data-kind="forward" data-source="center" data-target="pt" d="M198 94H263"/><path data-kind="forward" data-source="ps" data-target="loss" d="M287 34H329V55H341"/><path data-kind="forward" data-source="pt" data-target="loss" data-gradient="blocked" d="M287 94H329V72H341"/></g>
+<path data-kind="parameter" data-source="student" data-target="teacher" d="M111 47V81" fill="none" stroke="#676D70" stroke-width=".85" stroke-dasharray="3 2" marker-end="url(#a)"/>
+<path d="M304 89l4 10m3 -10l4 10" fill="none" stroke="#676D70" stroke-width="1"/><text x="309" y="83" text-anchor="middle" font-size="9">sg</text>
+<text x="210" y="124" text-anchor="middle" font-size="9">sg: block backward gradient only · c: running center · one view pair shown</text>
+</svg>

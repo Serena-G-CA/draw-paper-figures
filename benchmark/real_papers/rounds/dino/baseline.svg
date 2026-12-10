@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420pt" height="180pt" viewBox="0 0 420 180" font-family="Times New Roman, Liberation Serif, serif" font-size="10" fill="#25282B">
+<rect width="420" height="180" fill="white"/>
+<defs><marker id="a" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker><marker id="b" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#496A8A"/></marker></defs>
+<g text-anchor="middle"><text x="25" y="91" font-style="italic">x</text><text x="63" y="31">view x₁</text><text x="63" y="143">view x₂</text></g>
+<g stroke-width=".8"><rect x="95" y="31" width="77" height="30" rx="2" fill="#E3ECF5" stroke="#496A8A"/><rect x="95" y="115" width="77" height="30" rx="2" fill="#ECE5F1" stroke="#765C88"/></g>
+<g text-anchor="middle"><text x="133.5" y="44">Student</text><text x="133.5" y="55" font-size="9">gₛ(·)</text><text x="133.5" y="128">Teacher</text><text x="133.5" y="139" font-size="9">gₜ(·)</text><text x="221" y="39" font-size="9">softmax / τₛ</text><text x="221" y="123" font-size="9">center + softmax / τₜ</text><text x="282" y="49" font-style="italic">Pₛ</text><text x="282" y="133" font-style="italic">Pₜ</text><text x="363" y="84">Cross-entropy</text><text x="363" y="96" font-size="9">H(Pₜ, Pₛ)</text><text x="147" y="89" font-size="9">EMA</text></g>
+<g stroke="#676D70" stroke-width=".8" fill="none" marker-end="url(#a)"><path d="M31 87H48V46H95"/><path d="M48 87V130H95"/><path d="M172 46H269"/><path d="M172 130H269"/><path d="M295 46H310V80H327"/><path d="M295 130H310V98H327"/></g>
+<path d="M133 61V115" stroke="#496A8A" stroke-dasharray="3 2" stroke-width=".9" marker-end="url(#b)"/>
+<path d="M363 70V14H133V30" fill="none" stroke="#496A8A" stroke-width=".9" stroke-dasharray="3 2" marker-end="url(#b)"/>
+<text x="248" y="10" font-size="9" text-anchor="middle">student gradient</text>
+<path d="M362 105V154H282" fill="none" stroke="#676D70" stroke-width=".85" stroke-dasharray="3 2"/><path d="M275 150l8 8m-8 0l8 -8" stroke="#676D70" stroke-width="1.1"/><text x="325" y="168" text-anchor="middle" font-size="9">stop gradient</text>
+<text x="100" y="166" font-size="9" text-anchor="middle">One pair of distinct views</text>
+</svg>

@@ -64,3 +64,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 11
 
 [SENet rank-aware geometry](rounds/11-senet.md) compares a frozen method-informed symbolic schematic against an original tensor/vector revision after revealing Figure 1. Channel identity tests, reproducible renderer and frozen source included; no independent quality or transfer claim.
+
+## Rounds 12–13
+
+[DINO](rounds/12-dino.md) and [GAT](rounds/13-gat.md) retain original baseline/revised SVG pairs and test architecture identity, typed parameter/gradient paths, graph topology and head patterns. Caption cues and PDF hash discrepancies are documented; neither is an independently controlled blind evaluation. No additional specialized renderer is required.

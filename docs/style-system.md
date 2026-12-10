@@ -124,3 +124,7 @@ See [palette profiles](../paperfig/palettes.json) and the visual language above.
 4. For a revision, compare old and new against the same list of inputs, branches and outputs. Record intentional scientific changes separately from moved labels. If the manuscript leaves a quantity unknown, use its named symbol or omit the dimension.
 
 Run the typography lint at actual insertion width; inspect `pdffonts figure.pdf` for font names and embedding. A source declaration is not proof of actual font use.
+
+## Topology and matched-state refinements
+
+Use scientific objects (nodes, edges, tensor glyphs, operators) before defaulting to boxes. Match network shapes for identical architectures; annotate differences in parameter state and updates locally. For graph attention, retain neighborhood identities and self-loops. Overlay multiple heads only when edge patterns remain legible at insertion width; otherwise use aligned small multiples with the same node coordinates and distinguish heads by line style and label. Use hue as redundant encoding, not an ungrounded weight scale. Distinguish concatenation from averaging and preserve activation order. See the [DINO](../benchmark/real_papers/rounds/12-dino.md) and [GAT](../benchmark/real_papers/rounds/13-gat.md) comparisons.

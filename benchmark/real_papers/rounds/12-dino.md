@@ -1,0 +1,7 @@
+# Round 12 — DINO: architecture identity and update semantics
+
+Source: Caron et al., [Emerging Properties in Self-Supervised Vision Transformers](https://arxiv.org/abs/2104.14294), ICCV 2021, Fig. 2. Sequential development case, not a controlled blind benchmark. Skill revision 009f72d5859f10823256b2be695c7187c3a945cf. Baseline was based on method and caption text, frozen before inspection of the figure reproduction. Official PDF screenshot unavailable in that session; visual comparison used a reproduction cross-checked against the original caption. No original artwork redistributed.
+
+Baseline: different fill colors for same-architecture networks, long explicit backward paths, combined centering and softmax. Revision: matched network glyphs, local gradient block (forward remains intact), distinct EMA parameter update and centering operation. Pair of views only, not complete multi-crop objective; running center update and optimization details omitted. Width 420 pt, height 180 to 136 pt (24.4% reduction); structural proxy only. Color and grayscale reviewed.
+
+Frozen source SHA-256: f5693bbf2d2389eb0d7bc2f37f248e9e99be8b08d20eb543756a1acd06d8088a. Frozen PNG SHA-256: 39b3f96a06e05452c789fc5eeb5a17a93cc09af3021832f0feed9bf63a8f0906. Rechecked both unchanged. Initial PDF byte hash changed on recheck; cause unknown; not integrity evidence. Three local fixture tests rerun successfully before submission; integrated CI pending. No independent visual-quality or transfer result. Editable originals in dino/.

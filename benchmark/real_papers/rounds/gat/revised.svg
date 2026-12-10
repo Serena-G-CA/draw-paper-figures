@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="218pt" viewBox="0 0 480 218" font-family="Liberation Serif, serif" font-size="10" fill="#25282B">
+<rect width="480" height="218" fill="white"/>
+<defs>
+<marker id="a0" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker>
+<marker id="a1" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#496A8A"/></marker>
+<marker id="a2" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#765C88"/></marker>
+<marker id="a3" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#4A7458"/></marker>
+</defs>
+<text x="8" y="15" font-size="11" text-anchor="start" font-weight="bold">(a) Shared pair scoring</text>
+<text x="187" y="15" font-size="11" text-anchor="start" font-weight="bold">(b) Independent neighborhood attention</text>
+<path  d="M176 25V183" fill="none" stroke="#676D70" stroke-width=".9"/>
+<text x="44" y="35" font-size="10" text-anchor="middle" font-weight="normal">Whᵢ</text>
+<rect x="10" y="41" width="16" height="12" fill="#E3ECF5" stroke="#676D70" stroke-width=".6"/>
+<path  d="M18 53L86 80" fill="none" stroke="#676D70" stroke-width=".9"/>
+<rect x="27" y="41" width="16" height="12" fill="#E3ECF5" stroke="#676D70" stroke-width=".6"/>
+<path  d="M35 53L86 80" fill="none" stroke="#676D70" stroke-width=".9"/>
+<rect x="44" y="41" width="16" height="12" fill="#E3ECF5" stroke="#676D70" stroke-width=".6"/>
+<path  d="M52 53L86 80" fill="none" stroke="#676D70" stroke-width=".9"/>
+<rect x="61" y="41" width="16" height="12" fill="#E3ECF5" stroke="#676D70" stroke-width=".6"/>
+<path  d="M69 53L86 80" fill="none" stroke="#676D70" stroke-width=".9"/>
+<text x="128" y="35" font-size="10" text-anchor="middle" font-weight="normal">Whⱼ</text>
+<rect x="94" y="41" width="16" height="12" fill="#F7F7F5" stroke="#676D70" stroke-width=".6"/>
+<path  d="M102 53L86 80" fill="none" stroke="#676D70" stroke-width=".9"/>
+<rect x="111" y="41" width="16" height="12" fill="#F7F7F5" stroke="#676D70" stroke-width=".6"/>
+<path  d="M119 53L86 80" fill="none" stroke="#676D70" stroke-width=".9"/>
+<rect x="128" y="41" width="16" height="12" fill="#F7F7F5" stroke="#676D70" stroke-width=".6"/>
+<path  d="M136 53L86 80" fill="none" stroke="#676D70" stroke-width=".9"/>
+<rect x="145" y="41" width="16" height="12" fill="#F7F7F5" stroke="#676D70" stroke-width=".6"/>
+<path  d="M153 53L86 80" fill="none" stroke="#676D70" stroke-width=".9"/>
+<circle  cx="86" cy="90" r="10" fill="#F7F7F5" stroke="#676D70" stroke-width=".8"/>
+<text x="86" y="93" font-size="9" text-anchor="middle" font-weight="normal">aᵀ</text>
+<path  d="M86 100V113" fill="none" stroke="#676D70" stroke-width=".9" marker-end="url(#a0)"/>
+<text x="86" y="124" font-size="9" text-anchor="middle" font-weight="normal">LeakyReLU</text>
+<path  d="M86 128V140" fill="none" stroke="#676D70" stroke-width=".9" marker-end="url(#a0)"/>
+<text x="86" y="151" font-size="9" text-anchor="middle" font-weight="normal">softmax over N(i)</text>
+<path  d="M86 155V164" fill="none" stroke="#676D70" stroke-width=".9" marker-end="url(#a0)"/>
+<text x="86" y="176" font-size="10" text-anchor="middle" font-weight="normal">αᵢⱼ</text>
+<text x="86" y="190" font-size="9" text-anchor="middle" font-weight="normal">one head</text>
+<text x="229" y="36" font-size="10" text-anchor="middle" font-weight="bold">Head 1</text>
+<path data-head="1" data-source="j1" data-target="i" d="M206.60 65.51L221.74 82.74" fill="none" stroke="#496A8A" stroke-width=".9" marker-end="url(#a1)"/>
+<path data-head="1" data-source="j2" data-target="i" d="M251.40 65.51L236.26 82.74" fill="none" stroke="#496A8A" stroke-width=".9" marker-end="url(#a1)"/>
+<path data-head="1" data-source="j3" data-target="i" d="M207.57 109.47L220.67 98.18" fill="none" stroke="#496A8A" stroke-width=".9" marker-end="url(#a1)"/>
+<path data-head="1" data-source="i" data-target="i" d="M238 87C264 72 265 110 238 97" fill="none" stroke="#496A8A" stroke-width=".9" marker-end="url(#a1)"/>
+<circle data-head-node="1:j1" cx="200" cy="58" r="10" fill="#F7F7F5" stroke="#676D70" stroke-width=".8"/>
+<text x="200" y="61" font-size="9" text-anchor="middle" font-weight="normal">h₁</text>
+<circle data-head-node="1:j2" cx="258" cy="58" r="10" fill="#F7F7F5" stroke="#676D70" stroke-width=".8"/>
+<text x="258" y="61" font-size="9" text-anchor="middle" font-weight="normal">h₂</text>
+<circle data-head-node="1:j3" cx="200" cy="116" r="10" fill="#F7F7F5" stroke="#676D70" stroke-width=".8"/>
+<text x="200" y="119" font-size="9" text-anchor="middle" font-weight="normal">h₃</text>
+<circle data-head-node="1:i" cx="229" cy="91" r="10" fill="#E3ECF5" stroke="#676D70" stroke-width=".8"/>
+<text x="229" y="94" font-size="9" text-anchor="middle" font-weight="normal">hᵢ</text>
+<text x="229" y="145" font-size="10" text-anchor="middle" font-weight="normal">m1</text>
+<path  d="M229 102V132" fill="none" stroke="#496A8A" stroke-width=".9" marker-end="url(#a1)"/>
+<text x="229" y="157" font-size="9" text-anchor="middle" font-weight="normal">weighted sum</text>
+<path  d="M229 161V169" fill="none" stroke="#496A8A" stroke-width=".9" marker-end="url(#a1)"/>
+<rect data-output-head="1" x="216" y="170" width="26" height="11" fill="white" stroke="#496A8A" stroke-width="1"/>
+<text x="229" y="178" font-size="8" text-anchor="middle" font-weight="normal">1</text>
+<text x="325" y="36" font-size="10" text-anchor="middle" font-weight="bold">Head 2</text>
+<path data-head="2" data-source="j1" data-target="i" d="M302.60 65.51L317.74 82.74" fill="none" stroke="#765C88" stroke-width=".9" stroke-dasharray="3 2" marker-end="url(#a2)"/>
+<path data-head="2" data-source="j2" data-target="i" d="M347.40 65.51L332.26 82.74" fill="none" stroke="#765C88" stroke-width=".9" stroke-dasharray="3 2" marker-end="url(#a2)"/>
+<path data-head="2" data-source="j3" data-target="i" d="M303.57 109.47L316.67 98.18" fill="none" stroke="#765C88" stroke-width=".9" stroke-dasharray="3 2" marker-end="url(#a2)"/>
+<path data-head="2" data-source="i" data-target="i" d="M334 87C360 72 361 110 334 97" fill="none" stroke="#765C88" stroke-width=".9" stroke-dasharray="3 2" marker-end="url(#a2)"/>
+<circle data-head-node="2:j1" cx="296" cy="58" r="10" fill="#F7F7F5" stroke="#676D70" stroke-width=".8"/>
+<text x="296" y="61" font-size="9" text-anchor="middle" font-weight="normal">h₁</text>
+<circle data-head-node="2:j2" cx="354" cy="58" r="10" fill="#F7F7F5" stroke="#676D70" stroke-width=".8"/>
+<text x="354" y="61" font-size="9" text-anchor="middle" font-weight="normal">h₂</text>
+<circle data-head-node="2:j3" cx="296" cy="116" r="10" fill="#F7F7F5" stroke="#676D70" stroke-width=".8"/>
+<text x="296" y="119" font-size="9" text-anchor="middle" font-weight="normal">h₃</text>
+<circle data-head-node="2:i" cx="325" cy="91" r="10" fill="#E3ECF5" stroke="#676D70" stroke-width=".8"/>
+<text x="325" y="94" font-size="9" text-anchor="middle" font-weight="normal">hᵢ</text>
+<text x="325" y="145" font-size="10" text-anchor="middle" font-weight="normal">m2</text>
+<path  d="M325 102V132" fill="none" stroke="#765C88" stroke-width=".9" stroke-dasharray="3 2" marker-end="url(#a2)"/>
+<text x="325" y="157" font-size="9" text-anchor="middle" font-weight="normal">weighted sum</text>
+<path  d="M325 161V169" fill="none" stroke="#765C88" stroke-width=".9" stroke-dasharray="3 2" marker-end="url(#a2)"/>
+<rect data-output-head="2" x="312" y="170" width="26" height="11" fill="white" stroke="#765C88" stroke-width="1"/>
+<text x="325" y="178" font-size="8" text-anchor="middle" font-weight="normal">2</text>
+<text x="421" y="36" font-size="10" text-anchor="middle" font-weight="bold">Head 3</text>
+<path data-head="3" data-source="j1" data-target="i" d="M398.60 65.51L413.74 82.74" fill="none" stroke="#4A7458" stroke-width=".9" stroke-dasharray="1 2" marker-end="url(#a3)"/>
+<path data-head="3" data-source="j2" data-target="i" d="M443.40 65.51L428.26 82.74" fill="none" stroke="#4A7458" stroke-width=".9" stroke-dasharray="1 2" marker-end="url(#a3)"/>
+<path data-head="3" data-source="j3" data-target="i" d="M399.57 109.47L412.67 98.18" fill="none" stroke="#4A7458" stroke-width=".9" stroke-dasharray="1 2" marker-end="url(#a3)"/>
+<path data-head="3" data-source="i" data-target="i" d="M430 87C456 72 457 110 430 97" fill="none" stroke="#4A7458" stroke-width=".9" stroke-dasharray="1 2" marker-end="url(#a3)"/>
+<circle data-head-node="3:j1" cx="392" cy="58" r="10" fill="#F7F7F5" stroke="#676D70" stroke-width=".8"/>
+<text x="392" y="61" font-size="9" text-anchor="middle" font-weight="normal">h₁</text>
+<circle data-head-node="3:j2" cx="450" cy="58" r="10" fill="#F7F7F5" stroke="#676D70" stroke-width=".8"/>
+<text x="450" y="61" font-size="9" text-anchor="middle" font-weight="normal">h₂</text>
+<circle data-head-node="3:j3" cx="392" cy="116" r="10" fill="#F7F7F5" stroke="#676D70" stroke-width=".8"/>
+<text x="392" y="119" font-size="9" text-anchor="middle" font-weight="normal">h₃</text>
+<circle data-head-node="3:i" cx="421" cy="91" r="10" fill="#E3ECF5" stroke="#676D70" stroke-width=".8"/>
+<text x="421" y="94" font-size="9" text-anchor="middle" font-weight="normal">hᵢ</text>
+<text x="421" y="145" font-size="10" text-anchor="middle" font-weight="normal">m3</text>
+<path  d="M421 102V132" fill="none" stroke="#4A7458" stroke-width=".9" stroke-dasharray="1 2" marker-end="url(#a3)"/>
+<text x="421" y="157" font-size="9" text-anchor="middle" font-weight="normal">weighted sum</text>
+<path  d="M421 161V169" fill="none" stroke="#4A7458" stroke-width=".9" stroke-dasharray="1 2" marker-end="url(#a3)"/>
+<rect data-output-head="3" x="408" y="170" width="26" height="11" fill="white" stroke="#4A7458" stroke-width="1"/>
+<text x="421" y="178" font-size="8" text-anchor="middle" font-weight="normal">3</text>
+<path  d="M229 186V191H421V186" fill="none" stroke="#676D70" stroke-width=".9"/>
+<path  d="M325 191V194" fill="none" stroke="#676D70" stroke-width=".9"/>
+<text x="325" y="205" font-size="9" text-anchor="middle" font-weight="normal">Hidden: concat σ(mₖ)   ·   Final: σ(mean mₖ)</text>
+<text x="86" y="205" font-size="9" text-anchor="middle" font-weight="normal">Each N(i) includes i.</text>
+</svg>

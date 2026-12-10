@@ -161,5 +161,27 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/11-senet.md",
     "remaining": "Independent transfer, original insertion-width proof, measured weights absent"
+  },
+  {
+    "id": "dino-2",
+    "paper": "DINO",
+    "url": "https://arxiv.org/abs/2104.14294",
+    "figure": "2",
+    "focus": "architecture identity and parameter/gradient separation",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/12-dino.md",
+    "remaining": "Official image verification and independent transfer"
+  },
+  {
+    "id": "gat-1",
+    "paper": "GAT",
+    "url": "https://arxiv.org/abs/1710.10903",
+    "figure": "1",
+    "focus": "topology-first small multiples and independent head identity",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/13-gat.md",
+    "remaining": "Caption cue exposure; per-edge coefficient labels and independent transfer"
   }
 ]

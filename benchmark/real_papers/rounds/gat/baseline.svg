@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="218pt" viewBox="0 0 480 218" font-family="Liberation Serif, serif" font-size="10" fill="#25282B">
+<rect width="480" height="218" fill="white"/><defs><marker id="a" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker></defs>
+<g font-size="11" font-weight="bold"><text x="8" y="14">(a) Pairwise attention, one head</text><text x="249" y="14">(b) Neighborhood aggregation</text></g>
+<path d="M239 22V201" fill="none" stroke="#CED2D3" stroke-width=".7"/>
+<g text-anchor="middle"><text x="48" y="36">hᵢ</text><text x="154" y="36">hⱼ</text></g>
+<g fill="#F7F7F5" stroke="#676D70" stroke-width=".75"><rect x="24" y="48" width="48" height="22" rx="2"/><rect x="130" y="48" width="48" height="22" rx="2"/><rect x="71" y="91" width="60" height="22" rx="2"/><rect x="53" y="131" width="96" height="22" rx="2"/><rect x="64" y="171" width="74" height="22" rx="2"/></g>
+<g text-anchor="middle"><text x="48" y="62">W</text><text x="154" y="62">W</text><text x="101" y="105">Concat</text><text x="101" y="145">aᵀ + LeakyReLU</text><text x="101" y="185">Softmaxⱼ</text><text x="179" y="185">αᵢⱼ</text><text x="101" y="207" font-size="9">j ∈ N(i), including i</text></g>
+<g fill="none" stroke="#676D70" stroke-width=".8" marker-end="url(#a)"><path d="M48 38V48"/><path d="M154 38V48"/><path d="M48 70V81H85V91"/><path d="M154 70V81H117V91"/><path d="M101 113V131"/><path d="M101 153V171"/><path d="M138 182H168"/></g>
+<g text-anchor="middle"><text x="267" y="36">Features</text><text x="365" y="36">Weighted sums</text><text x="453" y="36">Merge</text></g>
+<g stroke="#676D70" stroke-width=".75" fill="#F7F7F5"><rect x="288" y="49" width="126" height="30" rx="2"/><rect x="288" y="98" width="126" height="30" rx="2"/><rect x="288" y="147" width="126" height="30" rx="2"/></g>
+<g text-anchor="middle"><text x="351" y="61" font-size="9">Head 1</text><text x="351" y="72">Σⱼ αᵢⱼ¹ W¹ hⱼ</text><text x="351" y="110" font-size="9">Head 2</text><text x="351" y="121">Σⱼ αᵢⱼ² W² hⱼ</text><text x="351" y="159" font-size="9">Head 3</text><text x="351" y="170">Σⱼ αᵢⱼ³ W³ hⱼ</text><text x="266" y="116">hⱼ</text><text x="453" y="113">∥</text><text x="453" y="128" font-size="9">h′ᵢ</text><text x="365" y="195" font-size="9">Hidden heads: σ then concatenate.</text><text x="365" y="207" font-size="9">Prediction layer: mean then σ.</text></g>
+<g fill="none" stroke="#676D70" stroke-width=".8" marker-end="url(#a)"><path d="M275 110H280V64H288"/><path d="M275 113H288"/><path d="M275 116H280V162H288"/><path d="M414 64H434V105H446"/><path d="M414 113H446"/><path d="M414 162H434V121H446"/></g>
+</svg>
