@@ -48,3 +48,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 07
 
 [Overview/detail interface audit](rounds/07-expansion.md) adds a reusable annotated SVG contract, a SAM decoder boundary example and mutation tests including a synthetic residual transfer. This is a single-module connectivity check, not general layout or independent real-paper validation.
+
+## Round 08
+
+[Verified agent memory and control loops](rounds/08-agent-flow.md) adds a typed SVG workflow audit, Voyager schematic, pass/fail and reset mutations. The development comparison is partial and the audit covers declared paths only.

@@ -71,7 +71,9 @@
     "figure": "2",
     "focus": "agent closed loop",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/08-agent-flow.md",
+    "remaining": "Concrete environment imagery, executable program glyphs, embedding-index details and independent transfer validation"
   },
   {
     "id": "voyager-4",
