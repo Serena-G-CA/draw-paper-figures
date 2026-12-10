@@ -132,3 +132,7 @@ Use scientific objects (nodes, edges, tensor glyphs, operators) before defaultin
 ## Parallel branch geometry
 
 Align repeated operations across branches, not just endpoints. Reserve a blank stage for a real bypass rather than inventing a dummy operation. Use matched glyph geometry for matching operation types and highlight only the asymmetric contribution. Compact elementwise activation symbols are useful when their meaning is defined. Taper a projection only if the source supports a dimension change; label dimensions explicitly and treat glyph proportions as schematic. See the [MambaVision comparison](../benchmark/real_papers/rounds/14-mambavision.md).
+
+## Cross-figure and release checks
+
+Preserve shared identities across overview and detail. Separate central training access from deployed input; mark source and tensor axes before fusion; distinguish observed and imagined time; use genuine evidence only when provided. Factor repeated operators into groups without deleting meaningful residuals or dependencies. See [final development coverage](../benchmark/real_papers/rounds/final-coverage.md). The guide is not independent evidence of aesthetic performance.

@@ -6,7 +6,8 @@
     "figure": "1",
     "focus": "masked token geometry",
     "split": "development",
-    "status": "pilot_compared"
+    "status": "pilot_compared",
+    "round": "rounds/01-mae.md"
   },
   {
     "id": "dp-1",
@@ -39,7 +40,9 @@
     "figure": "1",
     "focus": "teaser and contribution panels",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/final-coverage.md",
+    "remaining": "Real prompt/mask examples and full data engine; venue insertion proof and independent comparison"
   },
   {
     "id": "sam-4",
@@ -82,7 +85,10 @@
     "figure": "4",
     "focus": "retrieval and insertion",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/09-memory-flow.md",
+    "reference_version": "TMLR March 2024, Fig. 4 and §2.2; authors' project-site figure",
+    "remaining": "Concrete code/task examples, actual embedding/index detail, independent transfer"
   },
   {
     "id": "openvla-1",
@@ -91,7 +97,9 @@
     "figure": "1",
     "focus": "teaser and concrete evidence",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/final-coverage.md",
+    "remaining": "Real robotics imagery and multi-robot/fine-tuning evidence; venue insertion proof and independent comparison"
   },
   {
     "id": "openvla-2",
@@ -100,7 +108,9 @@
     "figure": "2",
     "focus": "multimodal token flow",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/final-coverage.md",
+    "remaining": "Exact tensor dimensions, token counts and real action evidence; venue insertion proof and independent comparison"
   },
   {
     "id": "qmix",
@@ -109,7 +119,9 @@
     "figure": "2",
     "focus": "multi-agent aggregation",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/final-coverage.md",
+    "remaining": "Separate agent/mixer insets and full hypernetwork/bias architecture; venue insertion proof and independent comparison"
   },
   {
     "id": "af3",
@@ -118,7 +130,9 @@
     "figure": "2",
     "focus": "tensor and nesting",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/final-coverage.md",
+    "remaining": "Diffusion, training and empirical curve panels; exact residual and tensor dimensions; venue insertion proof and independent comparison"
   },
   {
     "id": "dreamerv3",
@@ -127,7 +141,9 @@
     "figure": "1",
     "focus": "observed and imagined time",
     "split": "development",
-    "status": "pending"
+    "status": "partial_pilot_compared",
+    "round": "rounds/final-coverage.md",
+    "remaining": "Full RSSM internals, actor/critic/reward/continuation heads and real observations; venue insertion proof and independent comparison"
   },
   {
     "id": "simsiam-1",
@@ -194,5 +210,16 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/14-mambavision.md",
     "remaining": "Exact camera-ready visual verification, original insertion-size proof, independent transfer"
+  },
+  {
+    "id": "mlp-mixer-1",
+    "paper": "MLP-Mixer",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2021/file/cba0a4ee5ccd02fda0fe3f9a3e7b89fe-Paper.pdf",
+    "figure": "1",
+    "focus": "axis-aware tensor mixing and shared parameters",
+    "split": "development",
+    "status": "partial_pilot_compared",
+    "round": "rounds/mixer-axis/README.md",
+    "remaining": "Full architecture, independent transfer, grayscale contrast and actual insertion proof; figure-description leakage before freeze"
   }
 ]
