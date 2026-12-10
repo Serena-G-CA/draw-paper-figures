@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="196" viewBox="0 0 720 196">
+<title>DETR abstract-only baseline</title>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#506171"/></marker></defs>
+<g font-family="Times New Roman,serif" font-size="16" fill="#273747" text-anchor="middle">
+<g fill="#edf2f5" stroke="#7e8d99"><rect x="12" y="76" width="130" height="58" rx="4"/><rect x="154" y="76" width="130" height="58" rx="4"/><rect x="296" y="76" width="130" height="58" rx="4"/><rect x="438" y="76" width="130" height="58" rx="4"/><rect x="580" y="76" width="128" height="58" rx="4"/><rect x="296" y="8" width="130" height="38" rx="4"/></g>
+<g stroke="#506171" stroke-width="1.3" marker-end="url(#a)" fill="none"><path d="M142 105H152"/><path d="M284 105H294"/><path d="M426 105H436"/><path d="M568 105H578"/><path d="M361 46V74"/></g>
+<text x="77" y="101">Image</text><text x="77" y="119">features</text><text x="219" y="101">Transformer</text><text x="219" y="119">encoder</text><text x="361" y="101">Transformer</text><text x="361" y="119">decoder</text><text x="361" y="32">Object queries</text><text x="503" y="101">Parallel</text><text x="503" y="119">predictions</text><text x="644" y="101">Bipartite</text><text x="644" y="119">matching</text><text x="360" y="169" font-size="13">Direct set prediction with unique assignments (matching during training).</text>
+</g></svg>
