@@ -23,3 +23,7 @@ The fixed candidate is included in auto search, so improving its own objective i
 ## Real-paper development track
 
 See [reference-driven development](real_papers/README.md) for the 13-case development corpus, evaluation rubric and first MAE pilot. This track is distinct from synthetic layout proxies.
+
+## Score human annotations
+
+Use a JSON array of records with `task`, `condition`, `run`, `required`, `forbidden`; the last two fields map each exact relation string to an adjudicated boolean (correct required relation / present forbidden claim). Record failed renders as all required false, disclose missingness separately. Run `python -m benchmark.score benchmark/tasks.json annotations.json`. The scorer rejects duplicate runs, missing judgments and incomplete task-condition coverage, macro-averages within tasks before averaging tasks, and reports descriptive validity. Use independently collected annotations, not model self-ratings. No statistical inference without actual data.

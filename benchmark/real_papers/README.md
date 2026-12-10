@@ -1,6 +1,6 @@
 # Real-paper development protocol
 
-The 13 references in corpus.json have already been studied by the author; all are development cases, not blind tests. Split future cases by paper (including related versions); reserve a sealed held-out list. Never store third-party figure pixels in this repository without permission.
+The original 13 references in corpus.json have already been studied by the author; later additions are also development cases, not independent blind tests. Split future cases by paper (including related versions); reserve a sealed held-out list. Never store third-party figure pixels in this repository without permission.
 
 1. Record paper version, figure number, exact target width, textual evidence, model/version, skill commit, sampling parameters, allowed tools, token/time budget, and repetitions. Remove target figures and layout descriptions from generation input; use methods, equations and caption. Note possible pretraining exposure.
 2. Freeze the initial output and all failures. Reveal the original to the evaluator only after generation. Score original and generated diagrams under identical insertion-size conditions.
@@ -72,3 +72,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 14
 
 [MambaVision parallel mixer](rounds/14-mambavision.md) retains the frozen and revised SVGs, with explicit branch-path and matched-geometry tests. The exact official PDF image was unavailable; the visual comparison used a reproduction cross-checked against the manuscript. No independent quality claim.
+
+## Consolidation
+
+[Final development coverage](rounds/final-coverage.md) records partial comparison of the remaining original references, including [Voyager key/value retrieval](rounds/09-memory-flow.md) and [MLP-Mixer axis mixing](rounds/mixer-axis/README.md). No full-reconstruction or independent visual-quality claim.
