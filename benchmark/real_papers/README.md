@@ -92,3 +92,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 18
 
 [CLIP relation-first planning](rounds/18-clip.md) retains source baseline and revised schematic and integrates the lesson into model planning and advisory validation. No independent quality claim.
+
+## Round 19
+
+[Resource-aware grammar](rounds/19-resource-grammar.md) records two abstract-first source baselines and partial revisions after actual PDF screenshots. Adds advisory compression/composition checks and fixed-direction layout selection. No independent improvement claim.

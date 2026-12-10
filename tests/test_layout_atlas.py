@@ -15,8 +15,16 @@ class LayoutAtlasTests(unittest.TestCase):
     def test_candidates(self):
         self.assertEqual(candidate_settings("LR","fixed"),[("LR","normal")])
         self.assertEqual(len(set(candidate_settings("LR","auto"))),6)
+        self.assertEqual(candidate_settings("TB","auto-fixed-direction"),[( "TB", s) for s in ("normal","compact","spacious")])
         with self.assertRaises(ValueError):
             candidate_settings("TB","bad")
+
+    def test_composition_review_is_advisory(self):
+        from paperfig.quality import composition_review, overlap
+        self.assertIsNone(composition_review([])["similar_node_area_fraction"])
+        self.assertEqual(composition_review([(0,0,10,10),(10,0,20,10),(0,0,30,10)])["similar_node_area_fraction"],.667)
+        self.assertTrue(overlap((0,0,10,10),(8,8,12,12)))
+        self.assertFalse(overlap((0,0,10,10),(9,9,12,12)))
 
     def test_score(self):
         typo = {"errors":[],"warnings":[]}

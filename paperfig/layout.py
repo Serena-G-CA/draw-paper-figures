@@ -11,10 +11,10 @@ from .typography import check_svg, length_pt
 def candidate_settings(direction, mode):
     if mode == "fixed":
         return [(direction, "normal")]
-    if mode != "auto":
+    if mode not in ("auto", "auto-fixed-direction"):
         raise ValueError("unknown layout mode")
     other = "TB" if direction == "LR" else "LR"
-    return [(d,s) for d in (direction,other) for s in ("normal","compact","spacious")]
+    return [(d,s) for d in ((direction,) if mode == "auto-fixed-direction" else (direction,other)) for s in ("normal","compact","spacious")]
 
 def score_candidate(typography, geometry, height_pt, index):
     """Lexicographic policy: observable defects first, size violations next.
@@ -58,7 +58,7 @@ def select_layout(spec, cfg, dot, work, mode):
             item.update(status="evaluated", score=list(score), insertion_height_pt=round(height,2),
                         minimum_effective_pt=typ["minimum_effective_pt"], geometry_status=geom["status"],
                         typography_errors=typ["errors"], size_violation_pt=typ["size_violation_pt"],
-                        possible_label_node_overlaps=geom.get("possible_label_node_overlaps", []), edge_crossings=geom.get("edge_crossings", {"status":"unavailable"}))
+                        possible_label_node_overlaps=geom.get("possible_label_node_overlaps", []), composition_review=geom.get("composition_review", {}), edge_crossings=geom.get("edge_crossings", {"status":"unavailable"}))
             if best is None or score < best[0]:
                 best = (score,source,svg,typ,geom,i)
         except (OSError,ValueError,KeyError,ET.ParseError,subprocess.SubprocessError) as exc:

@@ -5,6 +5,18 @@ import shutil
 import subprocess
 from .routing import graphviz_routes
 
+def overlap(a, b):
+    return all(min(a[i+2], b[i+2])-max(a[i], b[i]) > 1 for i in (0,1))
+
+
+def composition_review(nodes):
+    """Observable geometry flags, not aesthetic judgments."""
+    areas = [(n[2]-n[0])*(n[3]-n[1]) for n in nodes]
+    return {"node_count": len(areas),
+            "similar_node_area_fraction": round(sum(a <= min(areas)*1.1 for a in areas)/len(areas),3) if areas else None,
+            "scope": "Similar areas may be appropriate for matched comparisons; inspect narrative manually."}
+
+
 def graphviz_geometry(graph):
     """Approximate label boxes from xdot JSON. Not glyph-level collision detection."""
     boxes, warnings = [], []
@@ -42,23 +54,21 @@ def graphviz_geometry(graph):
             warnings.append("no label geometry found")
         overlaps, outside = [], []
         for a,b in combinations(boxes,2):
-            ix = min(a[2],b[2])-max(a[0],b[0])
-            iy = min(a[3],b[3])-max(a[1],b[1])
-            if ix > 1 and iy > 1:
+            if overlap(a,b):
                 overlaps.append([a[4],b[4]])
         label_node_overlaps = []
         for a in boxes:
             for owner, node in node_boxes.items():
                 if a[5] == owner:
                     continue
-                if min(a[2], node[2])-max(a[0], node[0]) > 1 and min(a[3], node[3])-max(a[1], node[1]) > 1:
+                if overlap(a,node):
                     label_node_overlaps.append([a[4], node[4]])
             if a[0] < x0-2 or a[1] < y0-2 or a[2] > x1+2 or a[3] > y1+2:
                 outside.append(a[4])
         return {"status":"estimated" if boxes and not warnings else "partial",
                 "labels":len(boxes),"possible_overlaps":overlaps,"possible_outside":outside,
                 "nodes_with_geometry":len(node_boxes),"possible_label_node_overlaps":label_node_overlaps,
-                "warnings":warnings,"edge_crossings":graphviz_routes(graph),"manual_review_required":True}
+                "warnings":warnings,"composition_review":composition_review(list(node_boxes.values())),"edge_crossings":graphviz_routes(graph),"manual_review_required":True}
     except (KeyError, ValueError, TypeError, IndexError, AttributeError) as exc:
         return {"status":"unavailable","reason":str(exc),"manual_review_required":True}
 

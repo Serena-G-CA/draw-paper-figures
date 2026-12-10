@@ -35,6 +35,15 @@ class CompilerTests(unittest.TestCase):
                          sorted({c[k] for c in self.spec["forbidden_paths"] for k in ("source", "target")}))
         self.assertEqual(self.spec, before)
 
+    def test_compression_review_respects_boundaries(self):
+        from paperfig.core import narrative_review
+        spec = {"nodes": [{"id": x,"label":x,"role": "process" if x in ("b","c","d") else "input","phase": "p" if x != "d" else "q"} for x in "abcde"],
+                "edges": [{"source":a,"target":b,"kind":"data"} for a,b in zip("abcd","bcde")],
+                "forbidden_paths": [{"source":"c","target":"a"}]}
+        self.assertEqual(narrative_review(spec)["compression_review_candidates"],["b"])
+        spec["edges"][0]["kind"] = "control"
+        self.assertEqual(narrative_review(spec)["compression_review_candidates"],[])
+
     def test_duplicate_edge(self):
         self.spec["edges"].append(copy.deepcopy(self.spec["edges"][0]))
         with self.assertRaisesRegex(SpecError, "duplicate edge"):
