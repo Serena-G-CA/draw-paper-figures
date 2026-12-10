@@ -60,3 +60,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 10
 
 [DenseNet feature provenance](rounds/10-densenet.md) compares a frozen abstract-only baseline with an original cumulative-state revision after opening the actual reference. Parameterized feature-identity renderer, tests and freeze hash included. No independent quality or held-out result.
+
+## Round 11
+
+[SENet rank-aware geometry](rounds/11-senet.md) compares a frozen method-informed symbolic schematic against an original tensor/vector revision after revealing Figure 1. Channel identity tests, reproducible renderer and frozen source included; no independent quality or transfer claim.
