@@ -49,6 +49,8 @@ The compiler writes the original JSON specification, DOT, SVG, vector PDF, capti
 
 ## Design system
 
+[Scientific Art Direction](docs/art-direction.md) — claim-first composition, relation-specific glyphs, visual hierarchy, semantic restraint and matched-width critique. Optional advisory source screening: `python -m paperfig.art_direction FIGURE.svg`. No automated aesthetic score or guarantee.
+
 ![Scientific color library](assets/color-library.svg)
 
 **[Live palette proof · download HTML](https://raw.githubusercontent.com/Serena-G-CA/draw-paper-figures/main/assets/palette-preview.html)** — save the file and open it locally in a browser. Click a role and a swatch to recolor the example or your own supported SVG instantly. No server or separate site. [Instructions](docs/color-library.md#live-palette-proof).
