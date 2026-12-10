@@ -23,7 +23,7 @@ description: Design, redraw or critique editable research figures, method overvi
 | How stale is a received state? | [Event time](assets/message-age.svg) | Separate sampling, send, receipt and use; identify clock and units. |
 | Which parts are frozen or expanded? | [Gallery](README.md#gallery) | Preserve ports, train/inference boundaries and residual operations. |
 
-Use the atlas for design principles, not copied artwork. Label illustrative values as such.
+Use the atlas for design principles, not copied artwork. Label illustrative values as such. For aligned policy comparisons with mathematical insets, see [Round 04](benchmark/real_papers/rounds/04-policy-geometry.md) and run `python -m paperfig.policy_geometry OUTPUT.svg`. Derive example probability, energy and gradient geometry from a common analytic model where applicable; distinguish schematic direction from measured magnitude and learned scores.
 
 ## Executable paths
 
