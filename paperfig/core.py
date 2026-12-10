@@ -1,7 +1,7 @@
 """Strict specification validation and deterministic DOT compilation."""
 import json
 import re
-from collections import deque
+from collections import Counter, deque
 from .publication import options, node_colors
 
 ID = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,63}$")
@@ -70,6 +70,22 @@ def find_path(adjacency, source, target):
                 queue.append((other, path + [other]))
     return None
 
+def narrative_review(spec):
+    """Advisory review of declared graph roles, never automatic deletion."""
+    nodes = spec["nodes"]
+    degrees = Counter(end for e in spec["edges"] for end in (e["source"], e["target"]))
+    keys = {n["id"]: (n["phase"], " ".join(n["label"].casefold().split())) for n in nodes}
+    counts = Counter(keys.values())
+    return {
+        "foreground_candidates": [n["id"] for n in nodes if n["role"] == "contribution"],
+        "context_candidates": [n["id"] for n in nodes if n["role"] == "process"],
+        "isolated_nodes": [n["id"] for n in nodes if not degrees[n["id"]]],
+        "repeated_labels": [i for i, k in keys.items() if counts[k] > 1],
+        "protected_endpoints": sorted({c[k] for c in spec["forbidden_paths"] for k in ("source", "target")}),
+        "scope": "Declared roles only; review manually. No salience inference or automatic deletion.",
+    }
+
+
 def validate(spec):
     obj(spec, ROOT - {"notes"}, {"notes"}, "spec")
     need(type(spec["version"]) is int and spec["version"] == 1, "version must be 1")
@@ -129,7 +145,7 @@ def validate(spec):
         "nodes": [{"id": n["id"], "pointer": n["evidence"]} for n in spec["nodes"]],
         "edges": [{"source": e["source"], "target": e["target"], "label": e["label"], "pointer": e["evidence"]} for e in spec["edges"]],
     }
-    return {"status": "valid", "nodes": len(nodes), "edges": len(spec["edges"]), "forbidden_paths": len(spec["forbidden_paths"]), "evidence_index": evidence, "checked_forbidden_paths": spec["forbidden_paths"], "limitations": ["Evidence pointers are author-supplied, not verified against manuscript text.", "Reachability is conservative and includes feedback and control edges.", "Validation does not establish scientific truth or visual quality."]}
+    return {"status": "valid", "nodes": len(nodes), "edges": len(spec["edges"]), "forbidden_paths": len(spec["forbidden_paths"]), "evidence_index": evidence, "narrative_review": narrative_review(spec), "checked_forbidden_paths": spec["forbidden_paths"], "limitations": ["Evidence pointers are author-supplied, not verified against manuscript text.", "Reachability is conservative and includes feedback and control edges.", "Validation does not establish scientific truth or visual quality."]}
 
 def quote(text):
     # Force literal strings; prevent Graphviz escape expansion.

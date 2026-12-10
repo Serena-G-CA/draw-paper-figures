@@ -26,6 +26,15 @@ class CompilerTests(unittest.TestCase):
         self.assertEqual(len(report["evidence_index"]["edges"]), len(self.spec["edges"]))
         self.assertEqual(report["checked_forbidden_paths"], self.spec["forbidden_paths"])
 
+    def test_narrative_review_advisory(self):
+        before = self.spec.copy()
+        report = validate(self.spec)["narrative_review"]
+        self.assertEqual(report["foreground_candidates"],
+                         [n["id"] for n in self.spec["nodes"] if n["role"] == "contribution"])
+        self.assertEqual(report["protected_endpoints"],
+                         sorted({c[k] for c in self.spec["forbidden_paths"] for k in ("source", "target")}))
+        self.assertEqual(self.spec, before)
+
     def test_duplicate_edge(self):
         self.spec["edges"].append(copy.deepcopy(self.spec["edges"][0]))
         with self.assertRaisesRegex(SpecError, "duplicate edge"):

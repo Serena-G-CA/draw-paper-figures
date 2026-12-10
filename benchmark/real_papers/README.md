@@ -88,3 +88,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 17
 
 [DETR narrative hierarchy](rounds/17-detr.md) adds a claim-first composition plan, source-only pre-reveal baseline, revised SVG and assignment/phase test. Known-case conceptual transfer checks only; no independent quality claim.
+
+## Round 18
+
+[CLIP relation-first planning](rounds/18-clip.md) retains source baseline and revised schematic and integrates the lesson into model planning and advisory validation. No independent quality claim.

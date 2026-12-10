@@ -25,3 +25,7 @@ Separate training-only relations from inference data flow with explicit labels a
 Use this plan with existing layouts and glyphs first; add code only when the abstraction cannot be represented accurately. For a contrast with other figure types, use the already studied Swin and MaxViT cases: preserve coordinates to show relation changes; do not apply asymmetric sizing when matched comparisons require equal scale. Use SAM prompt fusion for another development transfer: distinguish expensive cached context from per-query operations, but keep candidate-score correspondence. These are conceptual cross-checks on known examples, not independent transfer experiments.
 
 See [DETR comparison](../benchmark/real_papers/rounds/17-detr.md) for an actual reference-driven pilot.
+
+## Relation-first planning
+
+Draw the mathematical relation (matrix, set matching, graph or time alignment) instead of naming it in a process box. Reuse object identity across phases when it truly persists. The built-in model planner requests claim-first selection and safe omissions; validation returns advisory `narrative_review` fields based on declared roles, not scientific entailment or automatic visual synthesis. Use native editable SVG when v1 graph geometry cannot express a relation. Never remove protected boundaries or nodes merely to clear an advisory.
