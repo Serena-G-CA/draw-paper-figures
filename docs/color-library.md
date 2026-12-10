@@ -58,6 +58,10 @@ Choose a family by name in your prompt. Each family includes a coordinated fill,
 | `plum` | `#EADCEB` | `#885987` | `#543555` |
 | `rose` | `#F5E3EB` | `#995A79` | `#62354A` |
 
+## Live palette proof
+
+[Download the self-contained HTML](https://raw.githubusercontent.com/Serena-G-CA/draw-paper-figures/main/assets/palette-preview.html) (save as `palette-preview.html`, then open locally). GitHub Markdown cannot execute arbitrary JavaScript. The file is part of the Skill repository and works offline without installation, server or network. Choose a preset, select a role, click any family, compare Original / recolored, copy the compiler argument, or save the recolored SVG. For your own figure, select a supported plain SVG and its matching `spec.json`, or a role-tagged SVG (`<g data-role="input">` etc.). Graphviz node title and Studio data-node IDs must match the spec exactly. Unsupported SVG features (external images, scripts, CSS, gradients, nested role groups) are rejected rather than silently modified. Only node paint changes; source geometry and edges remain unchanged. The preview does not certify print or color-vision accessibility.
+
 ## Use in the skill
 
 Tell the agent: `Use draw-paper-figures; input=sky, contribution=paper_ochre, output=mint, store=lavender; routine blocks neutral.` The agent uses the exact registry values, preserves geometry and scientific relationships, and returns editable SVG/TikZ or vector PDF. Keep the role mapping across the manuscript. For arbitrary HEX, give explicit fill/stroke/text triples; check text/fill ≥ 4.5 and stroke/fill and stroke/white ≥ 3 before rendering. In native SVG/TikZ the agent can use those exact triples directly; the graph compiler accepts registry family IDs only.

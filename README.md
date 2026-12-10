@@ -50,6 +50,8 @@ The compiler writes the original JSON specification, DOT, SVG, vector PDF, capti
 
 ![Scientific color library](assets/color-library.svg)
 
+**[Live palette proof · download HTML](https://raw.githubusercontent.com/Serena-G-CA/draw-paper-figures/main/assets/palette-preview.html)** — save the file and open it locally in a browser. Click a role and a swatch to recolor the example or your own supported SVG instantly. No server or separate site. [Instructions](docs/color-library.md#live-palette-proof).
+
 [Choose from 29 color families and HEX triples](docs/color-library.md) directly in the Skill. Example prompt: `input=sky, contribution=paper_ochre, output=mint`. No local web editor required. For the compiler use `--palette 'conference:input=sky,contribution=paper_ochre,output=mint'`.
 
 Use color to encode roles, not decoration. Retain editable text, an explicit reading order, and consistent visual semantics across the manuscript. The default font is Times New Roman; choose the publication profile independently of the palette.

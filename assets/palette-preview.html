@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'">
+<title>PaperFig · Palette proof</title>
+<style>
+:root{color-scheme:light;font:14px/1.5 system-ui,sans-serif;color:#253139;background:#f6f7f7}
+*{box-sizing:border-box}body{max-width:1120px;margin:28px auto;padding:0 18px}h1{font-size:24px;font-weight:600;letter-spacing:-.5px;margin:0}h2{font-size:14px;margin:0 0 10px}p{margin:6px 0 14px;color:#59656b}main{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px}section{border:1px solid #d9dfe0;background:white;border-radius:6px;padding:16px;min-width:0}label{display:block;font-size:12px;font-weight:600;margin:10px 0 3px}select,input,button,textarea{font:inherit}select,input[type=file],textarea{width:100%;max-width:100%}select,textarea{border:1px solid #cfd7d9;border-radius:4px;padding:7px;background:white}button{border:1px solid #b9c6c9;border-radius:4px;background:white;padding:7px 10px;cursor:pointer;color:#253139}button:hover{border-color:#315d68}button:focus-visible,select:focus-visible{outline:2px solid #315d68;outline-offset:2px}button[aria-pressed=true]{outline:2px solid #315d68;outline-offset:2px}button:disabled{opacity:.45;cursor:default}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.group{font-size:11px;color:#59656b;margin:12px 0 5px}.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.swatch{font-size:10px;min-height:33px;padding:4px 1px;overflow-wrap:anywhere}.proof{border:1px solid #d9dfe0;min-height:240px;padding:18px;display:grid;place-items:center;margin:12px 0;background:#fff}.proof img{width:100%;height:auto;max-height:65vh;object-fit:contain}textarea{font:12px ui-monospace,monospace;resize:vertical;min-height:68px}small{color:#59656b}#status{white-space:pre-wrap;overflow-wrap:anywhere}.error{color:#9b372d}.role-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}.role-chip{text-align:left;font-size:11px}.role-chip strong{display:block;font-weight:600}.role-chip span{display:block;font:10px ui-monospace,monospace}details{margin-top:16px;border-top:1px solid #e2e6e7;padding-top:12px}summary{cursor:pointer;font-size:13px;font-weight:600}@media(max-width:700px){main{grid-template-columns:1fr}}
+</style></head><body>
+<h1>PaperFig <small> / Palette proof</small></h1><p>Choose a semantic role, click a color family, and inspect the same figure immediately. Offline · no server · no manuscript upload.</p>
+<main><section><h2>Color system</h2><label for="preset">Preset</label><select id="preset"></select><div id="roles" class="role-list"></div><h2>Color families</h2><div id="swatches"></div><p id="contrast"></p></section>
+<section><div class="row"><h2 style="margin:0;flex:1">Figure preview</h2><button id="original" aria-pressed="false">Original</button><button id="reset">Reset palette</button></div>
+<div class="proof"><img id="figure" alt="Scientific flow diagram preview"></div>
+<div class="row"><button id="save">Save recolored SVG</button><button id="copy">Copy palette argument</button><button id="demo">Restore example</button></div>
+<label for="argument">Skill / compiler palette argument</label><textarea id="argument" readonly></textarea>
+<p><small>Use the displayed argument with <code>paperfig render SPEC.json --out NEW --palette '…'</code>, or give it directly to the Skill.</small></p>
+<details><summary>Recolor your own PaperFig SVG</summary><p>Use a compiler SVG with its matching spec.json, or an SVG with groups explicitly marked data-role. Only supported plain vector SVG is accepted; complex or active content is rejected. Existing node shapes, geometry, labels and edges remain unchanged.</p>
+<label for="svgFile">Figure SVG</label><input id="svgFile" type="file" accept=".svg,image/svg+xml">
+<label for="specFile">Matching spec.json (if SVG has no role tags)</label><input id="specFile" type="file" accept=".json,application/json"><button id="load" style="margin-top:10px">Load figure</button></details>
+<p id="status" role="status">Ready. Select a role and a color family.</p></section></main>
+<script type="application/json" id="registry">{"version":1,"description":"Original palette; not sampled from published figures.","background":"#FFFFFF","families":{"neutral":{"fill":"#F7F7F5","stroke":"#676D70","text":"#25282B"},"blue":{"fill":"#E3ECF5","stroke":"#496A8A","text":"#29455E"},"green":{"fill":"#E3EDE5","stroke":"#4A7458","text":"#294D36"},"amber":{"fill":"#F8EBD7","stroke":"#89652F","text":"#5D431F"},"purple":{"fill":"#ECE5F1","stroke":"#765C88","text":"#4D3A60"},"red":{"fill":"#F5E4E2","stroke":"#A05250","text":"#703936"},"teal":{"fill":"#DDEDEC","stroke":"#457575","text":"#294E50"},"paper_blue":{"fill":"#DFEAF5","stroke":"#416990","text":"#213D58"},"paper_ochre":{"fill":"#F6E5CD","stroke":"#976126","text":"#553718"},"paper_teal":{"fill":"#DDEDE7","stroke":"#39766D","text":"#214B43"},"paper_violet":{"fill":"#EAE4F2","stroke":"#735B91","text":"#443357"},"slate":{"fill":"#E4E8ED","stroke":"#596B80","text":"#273749"},"sky":{"fill":"#E0F0FA","stroke":"#3E779E","text":"#25465E"},"indigo":{"fill":"#E5E7F7","stroke":"#575C98","text":"#353661"},"mint":{"fill":"#E1F1EC","stroke":"#397A63","text":"#224E40"},"sage":{"fill":"#E8EEDC","stroke":"#647C43","text":"#3A4B29"},"olive":{"fill":"#EDF0D7","stroke":"#737D39","text":"#414B22"},"sand":{"fill":"#F1E8D9","stroke":"#8A714B","text":"#54432D"},"peach":{"fill":"#F9E3D8","stroke":"#A25B3D","text":"#6A3928"},"rose":{"fill":"#F5E3EB","stroke":"#995A79","text":"#62354A"},"lavender":{"fill":"#F0E9F7","stroke":"#8363A0","text":"#4E3866"},"clay":{"fill":"#EADDD7","stroke":"#895F52","text":"#593D34"},"ice":{"fill":"#EDF4F5","stroke":"#537A83","text":"#304D53"},"graphite":{"fill":"#DEE1E3","stroke":"#50565C","text":"#282C30"},"ivory":{"fill":"#FAF8EF","stroke":"#77715D","text":"#444032"},"coral":{"fill":"#FBE3DE","stroke":"#A45146","text":"#6D352F"},"gold":{"fill":"#F9EFCB","stroke":"#897126","text":"#514112"},"plum":{"fill":"#EADCEB","stroke":"#885987","text":"#543555"},"ocean":{"fill":"#DCEBF0","stroke":"#386C81","text":"#224656"}},"profiles":{"architecture":{"backbone":"neutral","input":"blue","contribution":"green","auxiliary":"purple","output":"amber"},"audit":{"backbone":"neutral","development":"blue","audit":"purple","decision":"amber","accept":"green","withhold":"red"},"control":{"backbone":"neutral","observation":"blue","prediction":"purple","action":"green","intervention":"amber","violation":"red"},"multimodal":{"backbone":"neutral","vision":"blue","language":"green","action":"purple","fusion":"amber"},"agent":{"backbone":"neutral","planning":"purple","execution":"blue","memory":"amber","verified":"green","failure":"red"},"theory":{"backbone":"neutral","assumptions":"blue","proposed":"green","boundary":"amber","counterexample":"red"},"teaser":{"backbone":"neutral","highlight":"blue"},"conference":{"backbone":"neutral","input":"paper_blue","contribution":"paper_ochre","output":"paper_teal","memory":"paper_violet","decision":"neutral"}},"compiler_palettes":{"classic":{"contribution":"green"},"architecture":{"input":"blue","contribution":"green","output":"amber","store":"purple"},"audit":{"input":"blue","contribution":"green","decision":"amber","store":"purple"},"control":{"input":"blue","contribution":"green","decision":"amber","output":"teal","store":"purple"},"multimodal":{"input":"blue","contribution":"amber","store":"purple","output":"green"},"agent":{"input":"blue","contribution":"purple","store":"amber","output":"green"},"theory":{"input":"blue","contribution":"green","decision":"amber","output":"purple"},"teaser":{"contribution":"blue"},"monochrome":{},"conference":{"input":"paper_blue","contribution":"paper_ochre","output":"paper_teal","store":"paper_violet"}},"library_groups":{"Neutral":["neutral","graphite","slate","ivory","sand"],"Blue & cyan":["blue","paper_blue","sky","ocean","ice","teal"],"Green":["green","paper_teal","mint","sage","olive"],"Warm":["amber","paper_ochre","gold","peach","coral","red","clay"],"Violet & rose":["purple","paper_violet","indigo","lavender","plum","rose"]}}</script>
+<script id="app">
+"use strict";
+const $=id=>document.getElementById(id), R=JSON.parse($("registry").textContent);
+const roles=["input","process","contribution","decision","output","store"];
+const roleNames={input:"Input",process:"Process",contribution:"Contribution",decision:"Decision",output:"Output",store:"Memory / store"};
+const sample='<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220" font-family="Times New Roman,serif" font-size="16"><rect width="720" height="220" fill="white"/><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#676D70"/></marker></defs><g fill="none" stroke="#676D70" stroke-width="1.2" marker-end="url(#a)"><path d="M126 70H158"/><path d="M270 70H304"/><path d="M424 70H453"/><path d="M553 70H586"/><path d="M364 98V148"/></g><g data-role="input"><rect x="16" y="44" width="110" height="52" rx="3" fill="#DFEAF5" stroke="#416990"/><text x="71" y="75" text-anchor="middle" fill="#213D58">Input</text></g><g data-role="process"><rect x="159" y="44" width="111" height="52" rx="3" fill="#F7F7F5" stroke="#676D70"/><text x="214.5" y="75" text-anchor="middle" fill="#25282B">Encoder</text></g><g data-role="contribution"><rect x="305" y="42" width="119" height="56" rx="3" fill="#F6E5CD" stroke="#976126" stroke-width="1.6"/><text x="364.5" y="75" text-anchor="middle" fill="#553718">Our method</text></g><g data-role="decision"><polygon points="503,34 553,70 503,106 453,70" fill="#F7F7F5" stroke="#676D70"/><text x="503" y="75" text-anchor="middle" fill="#25282B">Test</text></g><g data-role="output"><rect x="587" y="44" width="117" height="52" rx="3" fill="#DDEDE7" stroke="#39766D"/><rect x="591" y="48" width="109" height="44" rx="2" fill="none" stroke="#39766D"/><text x="645.5" y="75" text-anchor="middle" fill="#214B43">Output</text></g><g data-role="store"><rect x="305" y="149" width="119" height="43" rx="3" fill="#EAE4F2" stroke="#735B91"/><text x="364.5" y="175" text-anchor="middle" fill="#443357">Memory</text></g></svg>';
+let active="contribution", preset="conference", mapping={}, source=null, objectURL=null, currentSVG="", original=false;
+const allowedTags=new Set("svg g defs marker path rect polygon polyline line ellipse circle text tspan title desc".split(" "));
+const allowedAttrs=new Set("xmlns xmlns:xlink xml:space id class data-node data-edge data-role width height viewBox version preserveAspectRatio x y x1 y1 x2 y2 cx cy r rx ry d points transform fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-miterlimit opacity font-family font-size font-weight font-style text-anchor dominant-baseline dx dy textLength lengthAdjust marker-start marker-mid marker-end markerWidth markerHeight markerUnits refX refY orient paint-order".split(" "));
+function parseVector(raw){
+ if(raw.length>3000000)throw Error("SVG exceeds 3 MB.");
+ // Graphviz writes a fixed SVG 1.1 doctype. Strip it; reject all other declarations.
+ raw=raw.replace(/<!DOCTYPE svg PUBLIC\s+"-\/\/W3C\/\/DTD SVG 1\.1\/\/EN"\s+"http:\/\/www\.w3\.org\/Graphics\/SVG\/1\.1\/DTD\/svg11\.dtd"\s*>/i,"").replace(/^\s*<\?xml[^?]*\?>/,"");
+ if(/<!DOCTYPE|<!ENTITY|<\?/i.test(raw))throw Error("Unsupported XML declaration.");
+ const doc=new DOMParser().parseFromString(raw,"image/svg+xml");
+ if(doc.querySelector("parsererror")||doc.documentElement.localName!=="svg")throw Error("Invalid SVG.");
+ const root=doc.documentElement;
+ for(const el of [root,...root.querySelectorAll("*")]){
+  if(el.namespaceURI!=="http://www.w3.org/2000/svg"||!allowedTags.has(el.localName))throw Error("Unsupported SVG element: "+el.localName);
+  for(const a of el.attributes){
+   if(!allowedAttrs.has(a.name))throw Error("Unsupported SVG attribute: "+a.name);
+   if(/url\s*\(/i.test(a.value)&&(!["marker-start","marker-mid","marker-end","fill","stroke"].includes(a.name)||!/^url\(#[\w.-]+\)$/.test(a.value)))throw Error("External or unsupported paint reference.");
+  }
+ }
+ return root;
+}
+function bindRoles(root,spec){
+ const expected=new Map();
+ if(spec){if(!Array.isArray(spec.nodes))throw Error("spec.json must contain nodes.");
+  for(const n of spec.nodes){if(typeof n.id!=="string"||!roles.includes(n.role)||expected.has(n.id))throw Error("Invalid or duplicate node in spec.");expected.set(n.id,n.role);}}
+ const seen=new Set();let count=0;
+ for(const g of root.querySelectorAll("g")){
+  let role=g.getAttribute("data-role"),id=g.getAttribute("data-node");
+  if(!id&&g.classList.contains("node"))id=Array.from(g.children).find(x=>x.localName==="title")?.textContent;
+  if(spec&&id){if(!expected.has(id)||seen.has(id))throw Error("SVG/spec mismatch: "+id);
+   if(role&&role!==expected.get(id))throw Error("Conflicting SVG role: "+id);
+   role=expected.get(id);seen.add(id);}
+  if(role){if(!roles.includes(role))throw Error("Unknown role: "+role);g.setAttribute("data-role",role);count++;}
+ }
+ if(spec&&seen.size!==expected.size)throw Error("SVG/spec mismatch: missing nodes.");
+ if(!count)throw Error("No role-tagged nodes. Select the matching spec.json.");
+ for(const g of root.querySelectorAll("g[data-role]"))if(g.parentElement.closest("g[data-role]"))throw Error("Nested role groups are not supported.");
+ return root;
+}
+function recolor(root,colors){
+ const copy=root.cloneNode(true);
+ for(const g of copy.querySelectorAll("g[data-role]")){
+  const c=R.families[colors[g.getAttribute("data-role")]];
+  for(const el of g.querySelectorAll("rect,path,polygon,polyline,line,ellipse,circle")){
+   if(el.hasAttribute("fill")&&el.getAttribute("fill")!=="none")el.setAttribute("fill",c.fill);
+   if(el.hasAttribute("stroke")&&el.getAttribute("stroke")!=="none")el.setAttribute("stroke",c.stroke);
+  }
+  for(const t of g.querySelectorAll("text,tspan"))t.setAttribute("fill",c.text);
+ }
+ return new XMLSerializer().serializeToString(copy);
+}
+function setPreset(name){preset=name;mapping=Object.fromEntries(roles.map(r=>[r,R.compiler_palettes[name][r]||"neutral"]));$("preset").value=name;draw();}
+function paletteArgument(){return preset+":"+roles.map(r=>r+"="+mapping[r]).join(",");}
+function draw(){
+ $("roles").replaceChildren();
+ for(const r of roles){const c=R.families[mapping[r]],b=document.createElement("button");b.className="role-chip";b.setAttribute("aria-pressed",String(active===r));
+  const title=document.createElement("strong"),sub=document.createElement("span");title.textContent=roleNames[r];sub.textContent=mapping[r];b.append(title,sub);
+  Object.assign(b.style,{background:c.fill,borderColor:c.stroke,color:c.text});b.onclick=()=>{active=r;draw();};$("roles").append(b);}
+ for(const b of $("swatches").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.family===mapping[active]));
+ const c=R.families[mapping[active]];$("contrast").textContent=roleNames[active]+" · fill "+c.fill+" · stroke "+c.stroke+" · text "+c.text;
+ $("argument").value=paletteArgument();
+ currentSVG=recolor(source,mapping);
+ const svg=original?new XMLSerializer().serializeToString(source):currentSVG;
+ const next=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));$("figure").src=next;
+ if(objectURL)URL.revokeObjectURL(objectURL);objectURL=next;
+ $("original").setAttribute("aria-pressed",String(original));$("original").textContent=original?"Show recolored":"Original";
+}
+function message(s,error=false){$("status").textContent=s;$("status").classList.toggle("error",error);}
+function loadSample(){source=bindRoles(parseVector(sample));original=false;setPreset("conference");message("Example loaded.");}
+for(const name of Object.keys(R.compiler_palettes))$("preset").add(new Option(name,name));
+for(const [group,names] of Object.entries(R.library_groups)){
+ const label=document.createElement("div");label.className="group";label.textContent=group;$("swatches").append(label);
+ const grid=document.createElement("div");grid.className="swatches";$("swatches").append(grid);
+ for(const name of names){const c=R.families[name],b=document.createElement("button");b.className="swatch";b.dataset.family=name;b.textContent=name;b.title=c.fill;
+  Object.assign(b.style,{background:c.fill,borderColor:c.stroke,color:c.text});b.onclick=()=>{mapping[active]=name;original=false;draw();};grid.append(b);}
+}
+$("preset").onchange=()=>{original=false;setPreset($("preset").value);};
+$("original").onclick=()=>{original=!original;draw();};
+$("reset").onclick=()=>{original=false;setPreset(preset);};
+$("demo").onclick=loadSample;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(paletteArgument());message("Palette argument copied.");}catch{ $("argument").select();message("Select and copy the highlighted palette argument.");}};
+$("save").onclick=()=>{const url=URL.createObjectURL(new Blob([currentSVG],{type:"image/svg+xml"})),a=document.createElement("a");a.href=url;a.download="paperfig-recolored.svg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$("load").onclick=async()=>{try{const svg=$("svgFile").files[0],spec=$("specFile").files[0];if(!svg)throw Error("Choose an SVG first.");if(svg.size>3000000||spec?.size>1000000)throw Error("File exceeds size limit.");
+ const root=bindRoles(parseVector(await svg.text()),spec?JSON.parse(await spec.text()):null);
+ source=root;original=false;draw();message("Figure loaded. Geometry and labels retained.");
+ }catch(e){message(e.message,true);}};
+loadSample();
+// Browser smoke test, opt-in for CI or local verification.
+if(new URLSearchParams(location.search).has("selftest")){
+ try{
+  const root=bindRoles(parseVector(sample)), before=root.querySelector("g[data-role=contribution] rect").getAttribute("x");
+  mapping.contribution="mint";
+  const after=parseVector(recolor(root,mapping)), node=after.querySelector("g[data-role=contribution] rect");
+  if(node.getAttribute("fill")!==R.families.mint.fill||node.getAttribute("x")!==before)throw Error("Recolor failed");
+  const graph='<svg xmlns="http://www.w3.org/2000/svg"><g class="node"><title>a</title><polygon fill="#ffffff" stroke="#000000" points="0,0 1,0 1,1"/><text>a</text></g></svg>';
+  const imported=bindRoles(parseVector(graph),{nodes:[{id:"a",role:"input"}]});
+  if(!imported.querySelector("g[data-role=input]"))throw Error("Spec mapping failed");
+  let rejected=false;try{parseVector('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>');}catch{rejected=true;}
+  if(!rejected)throw Error("Unsafe SVG accepted");
+  document.body.setAttribute("data-selftest","pass");
+ }catch(e){document.body.setAttribute("data-selftest","fail");message(e.message,true);}
+}
+</script></body></html>
