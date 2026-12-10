@@ -145,8 +145,12 @@ def glyph(group, item, w, h):
         if (not isinstance(marks, list) or any(type(i) is not int or not 0 <= i < len(pts) for i in marks)
                 or len(set(marks)) != len(marks)):
             raise ValueError("invalid evaluation indices")
+        style = item.get("style", "solid")
+        if style not in ("solid", "dashed"):
+            raise ValueError("invalid curve style")
+        attrs = {"stroke_dasharray": "3 2"} if style == "dashed" else {}
         element(group, "polyline", points=" ".join(f"{x},{y}" for x,y in pts),
-                fill="none", stroke=ink, stroke_width=1.1)
+                fill="none", stroke=ink, stroke_width=1.1, **attrs)
         for i in marks:
             x, y = pts[i]
             element(group, "circle", cx=x, cy=y, r=1.9, fill=ink, data_mark=i)

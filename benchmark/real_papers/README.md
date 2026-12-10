@@ -116,3 +116,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Round 24
 
 [AlphaFold 3 Figure 1](rounds/24-af3-spatial.md): frozen abstract-informed baseline, publisher figure preview and caption comparison, explicit camera-frame spatial projection and evidence-separated composition. Partial development comparison; no accurate molecular reconstruction or independent quality claim.
+
+## Round 25
+
+[Randomized smoothing Figure 3](rounds/25-smoothing-proof.md): frozen abstract-informed certificate baseline, actual PDF screenshot, matched mathematical regions and analytic binary halfspace witness. Development comparison only.

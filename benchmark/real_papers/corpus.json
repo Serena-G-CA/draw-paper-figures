@@ -364,5 +364,16 @@
     "status": "partial_pilot_compared",
     "round": "rounds/24-af3-spatial.md",
     "remaining": "Publisher preview cropped; PDF screenshot unavailable; toy coordinates, missing quantitative evidence, abridged mechanism, no print or independent review."
+  },
+  {
+    "id": "smoothing-3",
+    "paper": "Certified Adversarial Robustness via Randomized Smoothing",
+    "url": "https://proceedings.mlr.press/v97/cohen19c/cohen19c.pdf#page=5",
+    "figure": "3",
+    "focus": "matched proof geometry, halfspace tightness witness, quantifiers and strict boundaries",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/25-smoothing-proof.md",
+    "remaining": "Binary illustrative case, source-only freeze; no independent evaluation or print proof."
   }
 ]
