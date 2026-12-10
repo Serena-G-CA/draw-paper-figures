@@ -1,6 +1,5 @@
 """Local-only PaperFig Studio. No upload to a provider without explicit consent."""
 import base64
-import copy
 import hmac
 import json
 import secrets
@@ -10,7 +9,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from pathlib import Path
 from .core import parse_json
-from .publication import PALETTE_REGISTRY, FAMILIES, PALETTES, node_colors
 from .manuscript import extract, normalize_source, brief, make_prompt, accept_spec, plan
 from .editor import new_project, svg_and_geometry, inspect, export_bundle, check_project
 
@@ -41,42 +39,11 @@ def demo(width=360, venue="ICML", palette="audit"):
 def design_from(data):
     return brief(data["venue"],data["width_pt"],data["figure_type"],data["palette"],data.get("requirements",""))
 
-def recolor(project, data):
-    """Recolor existing nodes without touching geometry, evidence or routes."""
-    check_project(project)
-    result=copy.deepcopy(project)
-    scope=data.get("scope")
-    if scope=="preset":
-        palette=data["palette"]
-        if palette not in PALETTES: raise ValueError("Unknown palette")
-        d=result["design"]
-        result["design"]=brief(d["venue"],d["width_pt"],d["figure_type"],palette,d.get("requirements",""))
-        for n in result["spec"]["nodes"]:
-            colors=dict(node_colors(n["role"],palette))
-            if d["profile"]=="nature": colors["text"]="#25282B"
-            result["layout"]["nodes"][n["id"]].update(colors)
-    elif scope in ("node","role"):
-        selected=next((n for n in result["spec"]["nodes"] if n["id"]==data["id"]),None)
-        if selected is None: raise ValueError("Select an existing node")
-        colors=data["colors"]
-        if not isinstance(colors,dict) or set(colors)!={"fill","stroke","text"}:
-            raise ValueError("Expected fill, stroke and text colors")
-        for n in result["spec"]["nodes"]:
-            if n["id"]==selected["id"] or (scope=="role" and n["role"]==selected["role"]):
-                result["layout"]["nodes"][n["id"]].update(colors)
-    else:
-        raise ValueError("Unknown recolor scope")
-    check_project(result)
-    return result
-
 def dispatch(path,data):
     if path=="/api/import":
         raw=base64.b64decode(data["base64"],validate=True)
         return {"source":extract(data["filename"],raw)}
     if path=="/api/demo": return {"project":demo()}
-    if path=="/api/palettes":
-        return {"families": FAMILIES, "groups": PALETTE_REGISTRY["library_groups"],
-                "presets": list(PALETTES)}
     if path in ("/api/brief","/api/prompt","/api/generate","/api/project"):
         d=design_from(data["design"])
         if path=="/api/brief": return d
@@ -92,7 +59,6 @@ def dispatch(path,data):
             gen={"method":"external-import","model":None}
         return {"project":new_project(spec,source,d,gen,data.get("mode","auto"))}
     project=data["project"]
-    if path=="/api/recolor": return {"project": recolor(project,data)}
     if path in ("/api/redesign","/api/relayout"):
         redesign=path=="/api/redesign"
         current=design_from(data["design"]) if redesign else check_project(project)

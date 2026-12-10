@@ -9,9 +9,15 @@ description: Design, redraw or critique editable research figures, method overvi
 
 1. **Extract meaning.** Read the method, equations and caption. For ordinary redraws inspect the existing figure; for reference-driven development do not open the target figure until the baseline has been frozen. State the single claim the reader must recover. Inventory inputs, operators, states and outputs; attach manuscript evidence to each node and edge. Record payload, direction, phase and forbidden information paths. Omit or flag unresolved claims; never invent results, timing or independence.
 2. **Choose structure.** Select a topology by scientific question, using [layout taxonomy](docs/style-system.md#figure-taxonomy) and [figure atlas](docs/atlas.md). Sketch at the actual insertion width in monochrome. Align comparisons at their true divergence; separate environment time from solver iterations; show data availability, train-only signals and exclusion branches. Label merges and recurrence explicitly.
-3. **Set visual language.** Read [style system](docs/style-system.md) and choose a consistent semantic palette. Use a neutral backbone, one contribution accent and additional accents only for distinct roles. The Studio scientific color library provides coordinated swatches, editable HEX triples and role-wide recoloring without relayout. Pair color with labels, shapes or line styles. Use Times New Roman first unless the target publication requires otherwise; consult [publication profiles](docs/publication-quality.md). Never imply quantitative scale without evidence.
+3. **Set visual language.** Read [style system](docs/style-system.md) and choose a consistent semantic palette. Use a neutral backbone, one contribution accent and additional accents only for distinct roles. Read the embedded [scientific color library](docs/color-library.md) and [registry](paperfig/palettes.json). Honor the user's chosen family IDs or explicit HEX triples for semantic roles. If none are specified, choose a suitable restrained preset and report the mapping. Do not require Studio or a server. Preserve geometry on color-only edits; check contrast and record exact colors across the manuscript. Pair color with labels, shapes or line styles. Use Times New Roman first unless the target publication requires otherwise; consult [publication profiles](docs/publication-quality.md). Never imply quantitative scale without evidence.
 4. **Render and revise.** Produce editable SVG, DOT or TikZ and vector PDF when possible. Use native SVG/TikZ for time grids, mathematical typography or detailed insets. Route around unrelated nodes and shorten labels; split crowded panels instead of shrinking text. Match the manuscript's notation and keep all source text editable.
 5. **Proof and deliver.** Follow [print proof](docs/style-system.md#print-proof): inspect at intended insertion size, grayscale and color-vision simulations; verify arrow semantics, clipping, glyphs, collisions and actual PDF fonts. Supply editable source, vector output, standalone caption and concise evidence/quality checklist. State any unavailable checks or unresolved facts. A successful render is not scientific or venue certification.
+
+## Color library
+
+![Scientific color library](assets/color-library.svg)
+
+Choose any of the 29 families in a drawing request, e.g. `input=sky, contribution=paper_ochre, output=mint`. For compiled graphs pass `--palette 'conference:input=sky,contribution=paper_ochre,output=mint'`; for native SVG/TikZ use the registry's fill/stroke/text values directly. See [all HEX triples](docs/color-library.md).
 
 ## Choose a starting point
 
@@ -37,7 +43,7 @@ python -m paperfig atlas "domain topology" --limit 5
 
 Use fixed layout when direction is semantically meaningful; auto compares six alternatives. Inspect audit.json, including typography, geometry, candidate selection and PDF font inventory and quality gate. Use `--strict` for batch checks; non-clear results retain the bundle for revision. Correct forbidden paths in the scientific specification, never weaken constraints just to render.
 
-For manuscript-to-figure editing, see [Studio](docs/studio.md). Author a spec with exact source quotations and import it, or run:
+For optional local manuscript-to-figure editing, see [Studio](docs/studio.md); ordinary skill usage does not require it. Author a spec with exact source quotations and import it, or run:
 
 ```sh
 paperfig draft MANUSCRIPT --venue VENUE --width-pt WIDTH --spec SPEC --out draft.zip

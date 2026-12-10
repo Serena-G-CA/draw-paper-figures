@@ -28,9 +28,26 @@ def contrast(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 
+def palette_roles(palette):
+    """Resolve a preset with optional explicit role=family overrides."""
+    name, sep, overrides = palette.partition(":")
+    if name not in PALETTES:
+        raise ValueError("unknown palette preset")
+    roles = dict(PALETTES[name])
+    if sep:
+        seen = set()
+        for part in overrides.split(","):
+            role, eq, family = part.partition("=")
+            if not eq or role not in {"input", "process", "contribution", "decision", "output", "store"} or family not in FAMILIES or role in seen:
+                raise ValueError("invalid or duplicate palette override: " + part)
+            seen.add(role)
+            roles[role] = family
+    return roles
+
 def options(profile="default", palette="classic", minimum_pt=None):
-    if profile not in PROFILES or palette not in PALETTES:
-        raise ValueError("unknown publication profile or palette")
+    if profile not in PROFILES:
+        raise ValueError("unknown publication profile")
+    palette_roles(palette)
     result = dict(PROFILES[profile], profile=profile, palette=palette)
     if minimum_pt is not None:
         if not math.isfinite(minimum_pt) or minimum_pt <= 0:
@@ -41,4 +58,4 @@ def options(profile="default", palette="classic", minimum_pt=None):
     return result
 
 def node_colors(role, palette):
-    return FAMILIES[PALETTES[palette].get(role, "neutral")]
+    return FAMILIES[palette_roles(palette).get(role, "neutral")]

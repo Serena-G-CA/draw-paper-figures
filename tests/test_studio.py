@@ -20,24 +20,10 @@ from paperfig.manuscript import extract, brief, evidence_report, make_prompt, ac
 from paperfig.editor import svg_and_geometry, export_bundle, check_project
 from paperfig.studio import demo, dispatch, make_server, DEMO_SOURCE
 from paperfig.cli import main
-from paperfig.publication import contrast
 
 NS={"s":"http://www.w3.org/2000/svg"}
 ROOT=Path(__file__).resolve().parents[1]
 HAS_DOT=bool(shutil.which("dot"))
-
-class PaletteTests(unittest.TestCase):
-    def test_library(self):
-        p=dispatch("/api/palettes",{})
-        names=[n for group in p["groups"].values() for n in group]
-        self.assertEqual(len(names),len(set(names)))
-        self.assertEqual(set(names),set(p["families"]))
-        self.assertGreaterEqual(len(names),25)
-        self.assertIn("conference",p["presets"])
-        for c in p["families"].values():
-            self.assertGreaterEqual(contrast(c["text"],c["fill"]),4.5)
-            self.assertGreaterEqual(contrast(c["stroke"],c["fill"]),3)
-            self.assertGreaterEqual(contrast(c["stroke"],"#FFFFFF"),3)
 
 class ManuscriptTests(unittest.TestCase):
     def test_local_import(self):
@@ -86,27 +72,6 @@ class ManuscriptTests(unittest.TestCase):
 @unittest.skipUnless(HAS_DOT,"Graphviz unavailable")
 class StudioTests(unittest.TestCase):
     def setUp(self):self.p=demo()
-
-    def test_recolor_preserves_geometry(self):
-        original=copy.deepcopy(self.p)
-        colors={"fill":"#DFEAF5","stroke":"#416990","text":"#213D58"}
-        for scope, targets in (("node",{"dev"}),("role",{"dev","audit"})):
-            p=dispatch("/api/recolor",{"project":self.p,"scope":scope,"id":"dev","colors":colors})["project"]
-            self.assertEqual(p["spec"],original["spec"])
-            self.assertEqual(p["layout"]["edges"],original["layout"]["edges"])
-            for id,g in p["layout"]["nodes"].items():
-                expected=dict(original["layout"]["nodes"][id])
-                if id in targets: expected.update(colors)
-                self.assertEqual(g,expected)
-            self.assertIn(colors["fill"],svg_and_geometry(p)[0])
-        p=dispatch("/api/recolor",{"project":self.p,"scope":"preset","palette":"conference"})["project"]
-        self.assertEqual(p["design"]["palette"],"conference")
-        self.assertEqual(p["design"]["publication"]["palette"],"conference")
-        self.assertEqual(p["layout"]["nodes"]["candidate"]["fill"],"#F6E5CD")
-        self.assertEqual(p["layout"]["edges"],original["layout"]["edges"])
-        self.assertEqual(self.p,original)
-        with self.assertRaises(ValueError):
-            dispatch("/api/recolor",{"project":self.p,"scope":"node","id":"dev","colors":dict(colors,fill="url(x)")})
 
     def test_demo_and_edit(self):
         p=self.p

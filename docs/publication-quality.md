@@ -19,7 +19,7 @@ paperfig render examples/independent-audit.json --out build/audit-nature --profi
 paperfig lint assets/horizon.svg --profile default --width-pt 240
 ```
 
-Ten palette choices: classic, architecture, audit, control, multimodal, agent, theory, teaser, conference and monochrome. These map explicit generic node roles, not hidden inferred semantics. Fine-grained semantic roles in the visual atlas are still manual. Always retain labels and shape differences; never rely on hue alone.
+Ten palette choices: classic, architecture, audit, control, multimodal, agent, theory, teaser, conference and monochrome. These map explicit generic node roles, not hidden inferred semantics. For graph compilation, customize a preset with `--palette 'conference:input=sky,contribution=paper_ochre'`; see [color library](color-library.md). Fine-grained semantic roles in the visual atlas are still manual. Always retain labels and shape differences; never rely on hue alone.
 
 The audit reports declared typography, approximate text/text and text/node bounding-box overlaps and possible clipping using Graphviz JSON metrics, and actual PDF font inventory via Poppler when available. Geometry is approximate, not a glyph-level proof; unsupported/missing tools are explicitly reported. It estimates transverse edge crossings from sampled splines; tangencies, shared segments, arrowhead collisions, non-text collisions, color-vision simulation and source-manuscript truth require manual review. An SVG lint exit of zero means no detected source typography error, not publication approval. Inspect all warnings and the rendered figure at actual insertion size. In Nature mode, standard label checks do not apply to separately styled panel letters; handle those manually.
 
