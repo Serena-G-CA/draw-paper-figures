@@ -1,4 +1,6 @@
+import hashlib
 import json
+from xml.etree import ElementTree as ET
 import unittest
 from pathlib import Path
 
@@ -29,3 +31,15 @@ class CoverageTests(unittest.TestCase):
                 self.assertTrue(p.is_file(), case["id"])
             if case["status"] == "partial_pilot_compared":
                 self.assertTrue(case.get("remaining"), case["id"])
+
+    def test_coverage_sheet(self):
+        source = ROOT / "rounds" / "final-coverage.svg"
+        self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
+                         "4a1b4a4da5721b29e32e0931476c67949888360c0e13e90e5e8418f470ef4ba5")
+        root = ET.parse(source).getroot()
+        groups = [e for e in root if e.get("data-case")]
+        expected = {"sam-1", "openvla-1", "openvla-2", "qmix", "af3", "dreamerv3"}
+        self.assertEqual(len(groups), len(expected))
+        self.assertEqual({e.get("data-case") for e in groups}, expected)
+        self.assertFalse(any(e.tag.endswith("}image") for e in root.iter()))
+        self.assertTrue(all(any(t.tag.endswith("}text") for t in e.iter()) for e in groups))
