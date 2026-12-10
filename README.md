@@ -68,7 +68,7 @@ python scripts/check.py
 python scripts/run_layout_benchmark.py --out build/layout-benchmark
 ```
 
-The [evaluation suite](benchmark/README.md) uses synthetic tasks and graph fixtures; no model-comparison or aesthetic-performance claim is made. See [CI](.github/workflows/check.yml) for the complete checks.
+The [evaluation suite](benchmark/README.md) includes synthetic tasks, graph fixtures, real-paper development records and a sealed paired-review protocol. No independent visual-quality gain is claimed. For a bounded style-repair demonstration run `python -m paperfig.critic benchmark/critic_demo/design.json --out build/critic --preview`. See [CI](.github/workflows/check.yml) for the complete checks.
 
 ---
 

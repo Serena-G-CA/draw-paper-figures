@@ -32,6 +32,10 @@ def label(parent, x, y, value, **attrs):
     element(parent, "text", x=x, y=y, **attrs).text = value
 
 
+def text_glyph(x, y, value):
+    return {"kind": "text", "at": [x, y], "text": value}
+
+
 def color(role):
     if role not in COLORS:
         raise ValueError("unknown semantic color")

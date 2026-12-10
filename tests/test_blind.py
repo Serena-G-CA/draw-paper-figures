@@ -1,0 +1,53 @@
+import copy
+import unittest
+from benchmark.blind import seal, packet, score, WEIGHTS
+
+
+class BlindTests(unittest.TestCase):
+    def setUp(self):
+        self.m={"salt":"private-test-salt-not-for-production","model":"test-model",
+                "skill_commit":"test-commit","budget":"equal fixture budget",
+                "repetitions":1,"raters":["A","B"],
+                "cases":[{"paper_id":"synthetic-paper","aliases":["https://arxiv.org/abs/9999.12345"],
+                          "figure":"1","width_pt":240,"input_sha256":"a"*64}]}
+        self.dev=[]
+        self.runs=[{"blind_id":str(i)*24,"paper_id":"synthetic-paper","condition":c,
+                    "repeat":0,"outcome":"rendered","artifact_sha256":"b"*64}
+                   for i,c in enumerate(("control","skill"),1)]
+        self.rows=[{"blind_id":run["blind_id"],"rater":r,"ratings":{k:3+i for k in WEIGHTS},
+                    "hard_failure":False,"evidence":"synthetic test annotation"}
+                   for i,run in enumerate(self.runs) for r in ("A","B")]
+
+    def args(self):
+        return self.m,seal(self.m),self.dev,self.runs
+
+    def test_packet_and_pair(self):
+        p=packet(*self.args())
+        self.assertEqual(set(p[0]),{"blind_id","width_pt","artifact_sha256"})
+        result=score(*self.args(),self.rows)
+        self.assertEqual(result["mean_delta"],20)
+        self.assertEqual(result["paired_eligible"],1)
+
+    def test_failure_missing_and_hard_failure(self):
+        result=score(*self.args(),self.rows[:-1])
+        self.assertIsNone(result["mean_delta"])
+        self.rows[0]["ratings"]["accuracy"]=None
+        self.assertIsNone(score(*self.args(),self.rows)["mean_delta"])
+        self.rows[0]["hard_failure"]=True
+        self.assertEqual(score(*self.args(),self.rows)["conditions"]["control"]["hard_failures"],1)
+        self.runs[1].update(outcome="failed",reason="render failed")
+        result=score(*self.args(),self.rows[:2])
+        self.assertEqual(result["conditions"]["skill"]["render_failures"],1)
+        self.assertIsNone(result["mean_delta"])
+
+    def test_reject_leakage_and_unbalanced(self):
+        with self.assertRaises(ValueError):
+            packet(self.m,"wrong",self.dev,self.runs)
+        with self.assertRaises(ValueError):
+            packet(*self.args()[:-1],self.runs[:-1])
+        self.dev=[{"paper":"Different title","url":"https://arxiv.org/pdf/9999.12345v2#page=1"}]
+        with self.assertRaises(ValueError):
+            packet(*self.args())
+        self.dev=[]
+        with self.assertRaises(ValueError):
+            score(*self.args(),self.rows+self.rows[:1])

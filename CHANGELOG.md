@@ -24,3 +24,9 @@
 - Graphviz semantic consistency check and expanded rendering checks.
 - Twelve synthetic evaluation tasks and task schema validation.
 - GitHub Actions template validation workflow.
+
+## Unreleased — final development rounds
+
+- Add bounded semantic SVG style repair with immutable before/after artifacts, equal-width previews and audit comparison (Round 29).
+- Add sealed paper-family paired-review inventory and descriptive scoring; independent real-paper results remain pending (Round 30).
+- Shorten the main Skill by moving preserved scientific recipes to `docs/reference-driven.md`; share JSON and panel text-glyph helpers.

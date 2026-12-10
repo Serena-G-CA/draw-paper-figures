@@ -1,0 +1,3 @@
+# Round 30 — independent evaluation infrastructure
+
+Freeze a private curator-selected paper-family manifest and public commitment, generate paired skill/control attempts with matched budgets, retain failures, anonymize renders, and collect two or more independently supplied ratings. See [protocol](../../README.md#sealed-real-paper-evaluation) and `benchmark/blind.py`. The tests are synthetic protocol tests, not real-paper observations. No external curator, sealed real-paper cohort, independent reviewers or genuine ratings were supplied; independent generalization remains unmeasured. Never substitute development cases or self-ratings for that evidence.

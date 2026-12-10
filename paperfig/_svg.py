@@ -40,6 +40,10 @@ def path(parts, d, arrow=True, dash=False, *, width=0.8, marker="arrow", color="
     parts.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}"{extra}/>')
 
 
+def write_json(path, data):
+    Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def run_cli(render, description, *, spec=False, tokens=False):
     """Keep independent schematic command-line contracts in one place."""
     parser = argparse.ArgumentParser(description=description)

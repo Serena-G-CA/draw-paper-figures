@@ -3,6 +3,7 @@ import json
 import argparse
 from pathlib import Path
 from .panels import ID, number, render
+from ._svg import write_json
 
 ROLES = {"mechanism", "measurement", "structure", "comparison", "limitation", "context"}
 
@@ -102,7 +103,7 @@ def main():
     result=plan(**json.loads(args.spec.read_text(encoding="utf-8")))
     args.output.write_text(render(**result["figure"]),encoding="utf-8")
     if args.audit:
-        args.audit.write_text(json.dumps(result["audit"],indent=2)+"\n",encoding="utf-8")
+        write_json(args.audit, result["audit"])
 
 
 if __name__=="__main__":

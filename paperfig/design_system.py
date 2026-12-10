@@ -7,7 +7,8 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from .panels import ID, number
 from .publication import FAMILIES
-from .typography import check_svg, length_pt, SVG
+from .typography import check_svg, SVG
+from ._svg import write_json
 
 HEX = re.compile(r"#[0-9a-fA-F]{6}\Z")
 SHAPES = {"path", "line", "polyline", "polygon", "rect", "circle", "ellipse"}
@@ -79,6 +80,18 @@ def pattern_of(value):
     return "dotted" if vals[0] <= vals[1]*.5 else "dashed"
 
 
+def svg_context(path, insertion):
+    root = ET.parse(path).getroot()
+    if root.tag != SVG+"svg":
+        raise ValueError("not an SVG document")
+    view = list(map(float, root.get("viewBox","").replace(","," ").split()))
+    if len(view)!=4 or not all(math.isfinite(v) for v in view) or min(view[2:])<=0:
+        raise ValueError("explicit valid viewBox required")
+    if not math.isfinite(insertion) or insertion<=0:
+        raise ValueError("positive insertion width required")
+    return root, insertion/view[2]
+
+
 def audit(design, figures, directory):
     entities=registry(design)
     if not isinstance(figures,list) or len(figures)<2:
@@ -97,13 +110,7 @@ def audit(design, figures, directory):
         expected=fig["entities"]
         if not isinstance(expected,list) or len(expected)!=len(set(expected)) or not set(expected)<=entities.keys():
             raise ValueError("invalid figure entity inventory")
-        root=ET.parse(path).getroot()
-        if root.tag!=SVG+"svg":
-            raise ValueError("not an SVG document")
-        view=list(map(float,root.get("viewBox","").replace(","," ").split()))
-        if len(view)!=4 or not all(math.isfinite(v) for v in view) or min(view[2:])<=0:
-            raise ValueError("explicit valid viewBox required")
-        factor=insertion/view[2]
+        root, factor = svg_context(path, insertion)
         type_report=check_svg(path,insertion,design["minimum_pt"],design["font"])
         errors.extend(f"{fid}: {e}" for e in type_report["errors"])
         warnings.extend(f"{fid}: {e}" for e in type_report["warnings"])
@@ -171,7 +178,7 @@ def main():
     args=p.parse_args()
     spec=json.loads(args.manifest.read_text(encoding="utf-8"))
     result=audit(spec["design"],spec["figures"],args.manifest.parent)
-    args.out.write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
+    write_json(args.out, result)
     if args.strict and result["status"]!="clear":
         raise SystemExit(1)
 
