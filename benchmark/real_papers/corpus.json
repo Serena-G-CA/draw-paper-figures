@@ -25,8 +25,10 @@
     "focus": "time grid and conditioning",
     "split": "development",
     "status": "partial_pilot_compared",
-    "reference_version": "IJRR extended version, Fig. 2(a), p. 3",
-    "round": "rounds/02-diffusion.md"
+    "reference_version": "IJRR extended version, Fig. 2(a–c), pp. 3–4",
+    "round": "rounds/03-conditioning.md",
+    "prior_round": "rounds/02-diffusion.md",
+    "remaining": "Reference photographs, action point clouds and full network geometry not reproduced"
   },
   {
     "id": "sam-1",
