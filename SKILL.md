@@ -35,7 +35,7 @@ python -m paperfig render SPEC.json --out NEW_DIRECTORY --layout auto --palette 
 python -m paperfig atlas "domain topology" --limit 5
 ```
 
-Use fixed layout when direction is semantically meaningful; auto compares six alternatives. Inspect audit.json, including typography, geometry, candidate selection and PDF font inventory. Correct forbidden paths in the scientific specification, never weaken constraints just to render.
+Use fixed layout when direction is semantically meaningful; auto compares six alternatives. Inspect audit.json, including typography, geometry, candidate selection and PDF font inventory and quality gate. Use `--strict` for batch checks; non-clear results retain the bundle for revision. Correct forbidden paths in the scientific specification, never weaken constraints just to render.
 
 For manuscript-to-figure editing, see [Studio](docs/studio.md). Author a spec with exact source quotations and import it, or run:
 

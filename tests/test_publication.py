@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from paperfig.core import compile_dot, read_spec
 from paperfig.publication import options, node_colors, PALETTES
-from paperfig.quality import graphviz_geometry, pdf_fonts
+from paperfig.quality import graphviz_geometry, quality_gate
 from paperfig.typography import check_svg
 from paperfig.cli import main
 
@@ -38,6 +38,26 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(report["possible_overlaps"],[["a","b"]])
         self.assertEqual(report["possible_outside"],["c"])
         self.assertEqual(graphviz_geometry({})["status"],"unavailable")
+
+    def test_label_node_geometry(self):
+        def label(text, x, y):
+            return [{"op":"F","size":10},{"op":"T","pt":[x,y],"width":10,"align":"c","text":text}]
+        graph = {"bb":"0,0,100,100","objects":[
+            {"name":"a","pos":"20,20","width":"0.5","height":"0.4","_ldraw_":label("own",20,20)},
+            {"name":"b","pos":"70,70","width":"0.5","height":"0.4","_ldraw_":label("other",70,70)}
+        ],"edges":[{"_ldraw_":label("edge",70,58)}]}
+        result = graphviz_geometry(graph)
+        self.assertEqual(result["nodes_with_geometry"],2)
+        self.assertEqual(result["possible_label_node_overlaps"],[["edge","b"]])
+
+    def test_quality_gate(self):
+        t={"errors":[],"warnings":[]}
+        g={"status":"estimated","edge_crossings":{"status":"estimated","pairs":[]}}
+        fonts={"status":"inspected","all_embedded":True}
+        self.assertEqual(quality_gate(t,g,fonts)["status"],"checks_clear")
+        self.assertEqual(quality_gate(t,g,{"status":"unavailable"})["status"],"review")
+        self.assertEqual(quality_gate(t,dict(g,possible_label_node_overlaps=[["a","b"]]),fonts)["status"],"issues")
+        self.assertTrue(quality_gate(t,g,fonts)["manual_review_required"])
 
     def test_monochrome(self):
         self.assertEqual(node_colors("input","monochrome"),node_colors("contribution","monochrome"))

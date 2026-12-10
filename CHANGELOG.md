@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add conservative label/node collision checks, font-size violation magnitude in layout ranking, and an opt-in strict quality gate with retained diagnostic bundles. Extend paired benchmark metrics and regression tests.
 - Unify author and developer documentation under `docs/`, with taxonomy and print proof in the design guide. Consolidate routing and label placement in one geometry module and regression suite. CLI commands and figure specifications are unchanged.
 - Consolidate four repository checks into `scripts/check.py`; centralize design and compiler palettes in packaged `paperfig/palettes.json`, reuse contrast calculation, and expand edge-label candidate positions to fix the failing collision regression.
 - Streamlined bilingual documentation and Agent Skill; refreshed the vector overview. Reuse the typography audit for compiler size reporting, remove the obsolete route midpoint helper and unused imports, and preserve all existing CLI commands.

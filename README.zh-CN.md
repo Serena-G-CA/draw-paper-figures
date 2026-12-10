@@ -36,7 +36,7 @@ paperfig studio
 
 ![科研配色](assets/palette-guide.svg)
 
-先核对科学语义，再设计布局与配色。统一角色映射，保留可编辑文字，默认 Times New Roman，并依据目标期刊实际规定选择字号。自动几何与字体检查不能替代人工校样。
+先核对科学语义，再设计布局与配色。统一角色映射，保留可编辑文字，默认 Times New Roman，并依据目标期刊实际规定选择字号。使用 `paperfig render SPEC.json --out build/proof --strict` 启用质量门控；检测问题或需复核时返回退出码 2，并保留输出包。自动几何与字体检查不能替代人工校样。
 
 [中文视觉规范](docs/style-system.zh-CN.md) · [结构分类](docs/style-system.md#figure-taxonomy) · [编译器](docs/compiler.md) · [Studio](docs/studio.md) · [印刷校样](docs/style-system.md#print-proof) · [评估](benchmark/README.md)
 

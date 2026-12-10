@@ -12,7 +12,7 @@ from . import __version__
 from .core import SpecError, compile_dot, read_spec, validate
 from .typography import check_svg
 from .publication import options, PROFILES, PALETTES
-from .quality import pdf_fonts
+from .quality import pdf_fonts, quality_gate
 from .layout import select_layout
 from .atlas import search_atlas
 
@@ -47,6 +47,7 @@ def render(spec, destination, profile="default", palette="classic", minimum_pt=N
         report["geometry"] = geometry
         report["layout_selection"] = selection
         report["pdf_fonts"] = pdf_fonts(work / "figure.pdf")
+        report["quality_gate"] = quality_gate(typography, geometry, report["pdf_fonts"])
         report["limitations"].append("Check final PDF, actual embedded fonts and collisions manually.")
         write_json(work / "spec.json", spec)
         write_json(work / "audit.json", report)
@@ -68,6 +69,7 @@ def main(argv=None):
             p.add_argument("--out", type=Path, required=True)
             p.add_argument("--min-pt", type=float)
             p.add_argument("--layout", choices=("fixed","auto"), default="fixed")
+            p.add_argument("--strict", action="store_true", help="exit 2 on detected issues or review flags; retain bundle")
     atlas = sub.add_parser("atlas", help="search the structured figure case index")
     atlas.add_argument("query", nargs="?", default="")
     atlas.add_argument("--limit", type=int, default=5)
@@ -137,7 +139,10 @@ def main(argv=None):
         elif args.command == "compile":
             print(compile_dot(spec, args.profile, args.palette), end="")
         else:
-            print(json.dumps(render(spec, args.out, args.profile, args.palette, args.min_pt, args.layout), indent=2))
+            report = render(spec, args.out, args.profile, args.palette, args.min_pt, args.layout)
+            print(json.dumps(report, indent=2))
+            if args.strict and report["quality_gate"]["status"] != "checks_clear":
+                return 2
         return 0
     except (ValueError, OSError, KeyError, TypeError, IndexError, subprocess.SubprocessError, ET.ParseError, UnicodeError) as exc:
         print(f"paperfig: {exc}", file=sys.stderr)

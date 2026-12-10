@@ -13,7 +13,15 @@ def graphviz_geometry(graph):
         if not all(math.isfinite(x) for x in (x0,y0,x1,y1)) or x1 < x0 or y1 < y0:
             raise ValueError("invalid bounding box")
         entries = [graph] + graph.get("objects", []) + graph.get("edges", [])
+        node_boxes = {}
         for i, entry in enumerate(entries):
+            # Graphviz node sizes are inches; positions and label metrics are points.
+            if all(key in entry for key in ("pos", "width", "height", "name")):
+                x, y = map(float, entry["pos"].split(","))
+                w, h = (72 * float(entry[key]) for key in ("width", "height"))
+                if not all(math.isfinite(v) for v in (x, y, w, h)) or min(w, h) <= 0:
+                    raise ValueError("invalid node geometry")
+                node_boxes[i] = (x-w/2, y-h/2, x+w/2, y+h/2, entry["name"])
             for key in ("_ldraw_", "_hldraw_", "_tldraw_"):
                 font = None
                 for op in entry.get(key, []):
@@ -38,11 +46,18 @@ def graphviz_geometry(graph):
             iy = min(a[3],b[3])-max(a[1],b[1])
             if ix > 1 and iy > 1:
                 overlaps.append([a[4],b[4]])
+        label_node_overlaps = []
         for a in boxes:
+            for owner, node in node_boxes.items():
+                if a[5] == owner:
+                    continue
+                if min(a[2], node[2])-max(a[0], node[0]) > 1 and min(a[3], node[3])-max(a[1], node[1]) > 1:
+                    label_node_overlaps.append([a[4], node[4]])
             if a[0] < x0-2 or a[1] < y0-2 or a[2] > x1+2 or a[3] > y1+2:
                 outside.append(a[4])
         return {"status":"estimated" if boxes and not warnings else "partial",
                 "labels":len(boxes),"possible_overlaps":overlaps,"possible_outside":outside,
+                "nodes_with_geometry":len(node_boxes),"possible_label_node_overlaps":label_node_overlaps,
                 "warnings":warnings,"edge_crossings":graphviz_routes(graph),"manual_review_required":True}
     except (KeyError, ValueError, TypeError, IndexError, AttributeError) as exc:
         return {"status":"unavailable","reason":str(exc),"manual_review_required":True}
@@ -66,3 +81,28 @@ def pdf_fonts(path):
                 "all_embedded":bool(rows) and all(r["embedded"] for r in rows)}
     except (OSError,subprocess.SubprocessError) as exc:
         return {"status":"unavailable","reason":str(exc)}
+
+
+def quality_gate(typography, geometry, fonts):
+    """Summarize automated findings without certifying publication readiness."""
+    issues, review = [], []
+    if typography["errors"]:
+        issues.append("typography_errors")
+    if typography["warnings"]:
+        review.append("typography_warnings")
+    if geometry.get("status") != "estimated":
+        review.append("geometry_incomplete")
+    for key in ("possible_overlaps", "possible_outside", "possible_label_node_overlaps"):
+        if geometry.get(key):
+            issues.append(key)
+    crossings = geometry.get("edge_crossings", {})
+    if crossings.get("status") != "estimated":
+        review.append("crossings_incomplete")
+    if crossings.get("pairs"):
+        review.append("possible_edge_crossings")
+    if fonts.get("status") != "inspected":
+        review.append("pdf_fonts_unavailable")
+    elif not fonts.get("all_embedded"):
+        issues.append("pdf_fonts_not_embedded")
+    return {"status": "issues" if issues else "review" if review else "checks_clear",
+            "issues": issues, "review": review, "manual_review_required": True}

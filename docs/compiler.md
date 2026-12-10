@@ -19,7 +19,7 @@ See the [versioned JSON Schema](../schema/figure-v1.schema.json) for editor/agen
 | notes | Optional array of strings |
 
 Node roles: input, process, contribution, decision, output, store.
-Edge kinds: data (solid), control (dashed), parameter (dotted), feedback (dashed, excluded from layout ranking).
+Edge kinds: data (solid), control (dashed), parameter (dotted), feedback (dashed, unconstrained by Graphviz rank assignment).
 All evidence fields are required, but the compiler cannot verify their factual accuracy.
 Identifiers must start with an ASCII letter and contain only ASCII letters, digits and underscores, up to 64 characters.
 Labels are single-line text; complex equations should use the editable source or a specialized renderer.
@@ -32,7 +32,7 @@ Validation rejects undeclared endpoints, duplicate identifiers/edges, undocument
     python -m paperfig compile examples/independent-audit.json > figure.dot
     python -m paperfig render examples/independent-audit.json --out build/audit
 
-The render command requires Graphviz on PATH. The destination must not exist; no existing bundle is overwritten. The bundle contains the source specification, editable DOT and SVG, vector PDF, caption and audit JSON, including node/edge evidence pointers and all checked forbidden-path constraints. The estimated minimum font size assumes uniform scaling to the requested insertion width. Inspect the final PDF manually for overlaps, arrow semantics, font embedding, clipping and grayscale. Complex timeline or multi-panel figures may be better served by the hand-authored templates.
+The render command requires Graphviz on PATH. The destination must not exist; no existing bundle is overwritten. The bundle contains the source specification, editable DOT and SVG, vector PDF, caption and audit JSON, including node/edge evidence pointers and all checked forbidden-path constraints. Use `--strict` to exit 2 when automated checks find issues or require review; the output bundle is retained. See [quality gate](publication-quality.md#automated-quality-gate). The estimated minimum font size assumes uniform scaling to the requested insertion width. Inspect the final PDF manually for overlaps, arrow semantics, font embedding, clipping and grayscale. Complex timeline or multi-panel figures may be better served by the hand-authored templates.
 
 ## Limits
 
