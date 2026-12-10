@@ -1,0 +1,9 @@
+# Round 18 — CLIP: relation-first abstraction
+
+Reference: Radford et al., ICML 2021, [arXiv v1 Figure 1, PDF page 2](https://arxiv.org/pdf/2103.00020#page=2). The abstract page was opened before [baseline source freeze](https://github.com/Serena-G-CA/draw-paper-figures/commit/5da2f3d139770234df0b20b23ca180fe1b294347); PDF and page 2 screenshot were opened afterward. Possible prior exposure; no pre-reveal raster or controlled model comparison.
+
+The [baseline](clip-narrative/baseline.svg) separates training and zero-shot rows but hides contrastive pairing in an operator and leaves the classifier ambiguous. Original uses a large training similarity matrix (positive pairs on diagonal), smaller class-text classifier construction panel and single-image prediction row. Text/image encoder colors persist. The matrix and score row communicate the mathematical relation rather than a list of steps.
+
+The [original revision](clip-narrative/revised.svg) uses the same nominal 720×240 canvas, symbolic 3×3 matrix and a three-class score row. Encoder colors indicate identity and diagonal fill indicates paired examples, not score magnitude. Explicit prompts and class embeddings; no invented predicted label or sample imagery. Omit encoder internals. Matrix-to-row is an analogy in scoring, not reuse of training examples.
+
+Runtime: the existing model planner requests claim-first selection, necessary context and safe omissions. Validation reports declared foreground/context candidates, repeated labels, isolated nodes and protected forbidden-path endpoints. Advisory only; not an importance model. Native mathematical rendering remains a separate agent-authored SVG path. Grid cell serialization now shares one helper; no new renderer or dependency. Transfer to DETR matching and Swin partitions is conceptual, not independent testing. No independent review, grayscale or insertion-size proof.

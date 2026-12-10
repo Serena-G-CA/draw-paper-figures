@@ -254,5 +254,16 @@
     "status": "sequential_pilot_compared",
     "round": "rounds/17-detr.md",
     "remaining": "No pre-reveal raster, independent review, print proof, grayscale proof, or newly generated transfer experiment"
+  },
+  {
+    "id": "clip-1",
+    "paper": "CLIP",
+    "url": "https://arxiv.org/pdf/2103.00020#page=2",
+    "figure": "1",
+    "focus": "relation-first abstraction and asymmetric matrix-to-row composition",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/18-clip.md",
+    "remaining": "No pre-reveal raster, independent review, actual insertion-width proof, or automatic native matrix layout"
   }
 ]
