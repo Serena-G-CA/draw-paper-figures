@@ -1,12 +1,9 @@
 """Editable, index-preserving token geometry for masked reconstruction schematics."""
-import argparse
-import json
-from pathlib import Path
+from functools import partial
 if __package__:
-    from ._svg import arrow_marker, document, finish
+    from . import _svg as svg
 else:
-    from _svg import arrow_marker, document, finish
-from xml.sax.saxutils import escape
+    import _svg as svg
 
 COLORS = {'visible': ('#E3ECF5','#496A8A'), 'mask': ('#F7F7F5','#676D70'),
           'prediction': ('#E3EDE5','#4A7458')}
@@ -20,9 +17,8 @@ def render(rows, cols, visible):
         raise ValueError('visible must contain unique valid indices and leave at least one mask')
     visible = sorted(visible)
     # Actual insertion width is 480 pt; all labels >= 8 pt.
-    p = document(158, arrow_marker(), marker_first=True)
-    def label(x, y, value, size=9):
-        p.append(f'<text x="{x}" y="{y}" text-anchor="middle" font-size="{size}">{escape(value)}</text>')
+    p = svg.document(158, svg.arrow_marker(), marker_first=True)
+    label = partial(svg.text, p, weight=None)
     def cell(x, y, s, role, stage, i):
         fill, stroke = COLORS[role]
         dash = ' stroke-dasharray="2 1.5"' if role == 'mask' else ''
@@ -34,7 +30,7 @@ def render(rows, cols, visible):
         for i in ids:
             cell(x0+(i%cols)*step,y0+(i//cols)*step,s,role_for(i),stage,i)
     def arrow(a,b):
-        p.append(f'<path d="M{a} 76 H{b}" stroke="#676D70" stroke-width="0.8" fill="none" marker-end="url(#arrow)"/>')
+        svg.path(p, f"M{a} 76 H{b}")
     def module(x,w,h,title,detail):
         p.append(f'<rect x="{x}" y="{76-h/2}" width="{w}" height="{h}" rx="3" fill="#F7F7F5" stroke="#676D70" stroke-width="0.8"/>')
         label(x+w/2,73,title,10); label(x+w/2,85,detail,8)
@@ -60,14 +56,11 @@ def render(rows, cols, visible):
     label(428,121,'Reconstruction')
     label(240,15,'Asymmetric masked reconstruction',11)
     label(240,151,'Indices are illustrative; module sizes are qualitative.',8)
-    return finish(p)
+    return svg.finish(p)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('spec',type=Path); parser.add_argument('output',type=Path)
-    args = parser.parse_args(); spec = json.loads(args.spec.read_text(encoding='utf-8'))
-    args.output.write_text(render(**spec),encoding='utf-8')
+    svg.run_cli(render, __doc__, spec=True)
 
 if __name__ == '__main__':
     main()

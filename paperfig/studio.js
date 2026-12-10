@@ -65,9 +65,6 @@ function inspector(){
  if(node){
   field(p,"Role","role",item.role,"text",["input","process","contribution","decision","output","store"]);
   field(p,"Phase","phase",item.phase,"text",project.spec.phases);
-  const grid=document.createElement("div");grid.className="two";p.append(grid);
-  for(const k of ["x","y","w","h","font","stroke_width"])field(grid,k+" (pt)",k,g[k],"number");
-  for(const k of ["fill","stroke","text"])field(grid,k,k,g[k],"color");
  }else{
   const ids=project.spec.nodes.map(n=>n.id);
   field(p,"Source node","source",item.source,"text",ids);field(p,"Target node","target",item.target,"text",ids);
@@ -75,10 +72,10 @@ function inspector(){
   for(const k of ["source_port","target_port"])field(p,k,k,g[k]||"auto","text",["auto","left","right","top","bottom"]);
   field(p,"Bends: [[x,y],…] in pt","bends",JSON.stringify(g.bends),"textarea");
   field(p,"Label position [x,y] or null","label_at",JSON.stringify(g.label_at),"textarea");
-  const grid=document.createElement("div");grid.className="two";p.append(grid);
-  for(const k of ["font","stroke_width"])field(grid,k+" (pt)",k,g[k],"number");
-  for(const k of ["stroke","text"])field(grid,k,k,g[k],"color");
  }
+ const grid=document.createElement("div");grid.className="two";p.append(grid);
+ for(const k of (node?["x","y","w","h","font","stroke_width"]:["font","stroke_width"]))field(grid,k+" (pt)",k,g[k],"number");
+ for(const k of (node?["fill","stroke","text"]:["stroke","text"]))field(grid,k,k,g[k],"color");
  const row=document.createElement("div");row.className="row";row.style.marginTop="8px";p.append(row);
  const button=(label,fn)=>{let b=document.createElement("button");b.textContent=label;b.onclick=fn;row.append(b);};
  button("Apply element",()=>task(async()=>{
@@ -108,7 +105,7 @@ function inspector(){
      else if(mode==="bottom")n.y=r.y+r.h-n.h;
      else if(mode==="width")n.w=r.w;
      else if(mode==="height")n.h=r.h;
-     for(const k of ["x","y","w","h"])n[k]=Math.round(n[k]*1000)/1000;
+     for(const k of ["x","y","w","h"])n[k]=round(n[k]);
     });status("Geometry aligned. Manual arrow bends preserved; inspect routes.");
    }));
   }
@@ -120,6 +117,7 @@ function inspector(){
  }
 }
 function localPoint(event,svg){let p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+const round=x=>Math.round(x*1000)/1000;
 function snap(x){let s=Math.max(.1,Number($("snap").value)||.5);return Math.round(x/s)*s;}
 $("canvas").addEventListener("pointerdown",e=>{
  if(busy||!project)return;const svg=$("canvas").querySelector("svg");if(!svg)return;
@@ -134,7 +132,7 @@ $("canvas").addEventListener("pointermove",e=>{
 });
 $("canvas").addEventListener("pointerup",e=>{
  if(!drag||e.pointerId!==drag.pointer)return;const d=drag;drag=null;d.el.removeAttribute("transform");
- if(d.dx||d.dy)task(async()=>{await commit(q=>{q.layout.nodes[d.id].x=Math.round((d.x+d.dx)*1000)/1000;q.layout.nodes[d.id].y=Math.round((d.y+d.dy)*1000)/1000;});});
+ if(d.dx||d.dy)task(async()=>{await commit(q=>{q.layout.nodes[d.id].x=round(d.x+d.dx);q.layout.nodes[d.id].y=round(d.y+d.dy);});});
 });
 $("canvas").addEventListener("pointercancel",()=>{if(drag)drag.el.removeAttribute("transform");drag=null;});
 $("manuscript").onchange=()=>task(async()=>{const file=$("manuscript").files[0];if(!file)return;if(file.size>15*1024*1024)throw Error("Maximum upload size is 15 MiB.");status("Extracting text locally…");let v=await api("import",{filename:file.name,base64:await fileBase64(file)});$("source").value=v.source;lines();status("Manuscript extracted locally. Select the relevant sections and review extraction before generating.");});
@@ -193,13 +191,14 @@ document.addEventListener("keydown",e=>{
  if(!busy&&project&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();$(e.shiftKey?"redo":"undo").click();return;}
  if(busy||!project||!selected.startsWith("n:")||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
  e.preventDefault();let s=Math.max(.1,Number($("snap").value)||.5)*(e.shiftKey?10:1),id=selected.slice(2);
- task(async()=>{await commit(q=>{let n=q.layout.nodes[id];n.x=Math.round((n.x+({"ArrowLeft":-s,"ArrowRight":s}[e.key]||0))*1000)/1000;n.y=Math.round((n.y+({"ArrowUp":-s,"ArrowDown":s}[e.key]||0))*1000)/1000;});});
+ task(async()=>{await commit(q=>{let n=q.layout.nodes[id];n.x=round(n.x+({"ArrowLeft":-s,"ArrowRight":s}[e.key]||0));n.y=round(n.y+({"ArrowUp":-s,"ArrowDown":s}[e.key]||0));});});
 });
 $("relayout").onclick=()=>task(async()=>{let v=await api("relayout",{project:requireProject(),mode:"auto"});setProject(v.project);status("New automatic layout. Undo to recover previous precision edits.");});
 $("applyPage").onclick=()=>task(async()=>{await commit(q=>{q.layout.height=Number($("height").value);q.layout.phase_font=Number($("phaseFont").value);});});
 $("applyCaption").onclick=()=>task(async()=>{await commit(q=>{q.spec.title=$("title").value;q.spec.caption=$("caption").value;});});
-$("undo").onclick=()=>{if(!history.length||busy)return;future.push(clone(project));project=history.pop();sync();invalidateAudit();render();};
-$("redo").onclick=()=>{if(!future.length||busy)return;history.push(clone(project));project=future.pop();sync();invalidateAudit();render();};
+function restore(from,to){if(!from.length||busy)return;to.push(clone(project));project=from.pop();sync();invalidateAudit();render();}
+$("undo").onclick=()=>restore(history,future);
+$("redo").onclick=()=>restore(future,history);
 $("audit").onclick=()=>task(async()=>{status("Running local publication and evidence audit…");let v=await api("audit",{project:requireProject()});$("report").textContent=JSON.stringify(v,null,2);$("report").parentElement.open=true;status("Audit complete. Evidence matches: "+v.evidence.matched+"/"+v.evidence.checked+". Review typography, geometry and policy warnings.");});
 $("save").onclick=()=>task(async()=>{download(new Blob([JSON.stringify(requireProject(),null,2)],{type:"application/json"}),"paperfig-project.json");status("Project saved locally. It includes manuscript text; share only with permission.");});
 $("load").onclick=()=>$("projectFile").click();

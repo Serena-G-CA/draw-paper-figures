@@ -1,11 +1,9 @@
 """Editable paired conditioning schematic and reusable causal-mask geometry."""
-import argparse
-from pathlib import Path
+from functools import partial
 if __package__:
-    from ._svg import arrow_marker, document, finish
+    from . import _svg as svg
 else:
-    from _svg import arrow_marker, document, finish
-from xml.sax.saxutils import escape
+    import _svg as svg
 
 
 def causal_mask(n):
@@ -17,14 +15,8 @@ def causal_mask(n):
 
 def render(n=5):
     mask = causal_mask(n)
-    p = document(218, arrow_marker(5))
-    def text(x,y,s,size=9,anchor='middle',weight='normal'):
-        p.append(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" font-weight="{weight}">{escape(s)}</text>')
-    def rect(x,y,w,h,fill='#F7F7F5',stroke='#676D70',attrs=''):
-        p.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.5" fill="{fill}" stroke="{stroke}" stroke-width="0.7" {attrs}/>')
-    def path(d,arrow=True,dash=False):
-        extra=(' marker-end="url(#arrow)"' if arrow else '')+(' stroke-dasharray="3 2"' if dash else '')
-        p.append(f'<path d="{d}" fill="none" stroke="#676D70" stroke-width="0.8"{extra}/>')
+    p = svg.document(218, svg.arrow_marker(5))
+    text, rect, path = (partial(fn, p) for fn in (svg.text, svg.rect, svg.path))
     def box(x,y,w,h,s,fill='#F7F7F5',stroke='#676D70'):
         rect(x,y,w,h,fill,stroke); text(x+w/2,y+h/2+3,s)
     blue=('#E3ECF5','#496A8A'); purple=('#ECE5F1','#765C88'); green=('#E3EDE5','#4A7458')
@@ -72,11 +64,10 @@ def render(n=5):
     path('M298 150 V160'); text(298,169,'⋮',12); path('M298 172 V177'); box(250,177,96,19,'Predicted noise ε',*green)
     text(414,174,'Filled: accessible',8); text(414,186,'×: masked future key',8)
     text(240,210,'One denoising-network call; token counts and layer depth are illustrative.',8)
-    return finish(p)
+    return svg.finish(p)
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('output',type=Path); p.add_argument('--tokens',type=int,default=5)
-    a=p.parse_args(); a.output.write_text(render(a.tokens),encoding='utf-8')
+    svg.run_cli(render, __doc__, tokens=True)
 
 if __name__=='__main__': main()
