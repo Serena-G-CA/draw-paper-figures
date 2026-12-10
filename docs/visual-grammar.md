@@ -54,3 +54,6 @@ Before composing, identify the relation that must be visible: execution dependen
 
 ### Spatial assemblies and evidence hierarchy
 When the scientific claim concerns a physical assembly, prefer sourced spatial views to generic process boxes. Preserve object identity, camera and coordinate frame across matched comparisons; distinguish predicted and reference geometry with redundant labels, and isolate quantitative evidence from the mechanism. A symbolic projection is not an atomic model or measured observation. If evidence is missing, reserve an explicitly missing panel. See [AF3 Fig. 1 development comparison](../benchmark/real_papers/rounds/24-af3-spatial.md).
+
+### Proof, tightness and counterexample
+For a mathematical claim, record assumptions, quantified variables, domain, strict versus non-strict boundary, and conclusion. Choose matched coordinate panels for comparisons and derive geometry and annotations from the same equations. Show one explicit admissible counterexample for an existential limitation; do not shade the entire outside of a sufficient guarantee as failure. Separate a concrete witness from a proof for arbitrary inputs. See [Round 25](../benchmark/real_papers/rounds/25-smoothing-proof.md).

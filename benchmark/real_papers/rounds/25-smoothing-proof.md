@@ -1,0 +1,14 @@
+# Round 25 — Theorem geometry and existential witnesses
+
+[Cohen, Rosenfeld and Kolter, ICML 2019, Figure 3, PDF page 5](https://proceedings.mlr.press/v97/cohen19c/cohen19c.pdf#page=5). [Frozen source](https://github.com/Serena-G-CA/draw-paper-figures/commit/3563174d53ff5e6853e536275c632a4c5d3cc18e) and [pre-reveal record](smoothing-proof/pre-reveal.md) precede the PDF reveal. Inspected the actual screenshot of page 5 and theorem/proof on page 4. Search snippets already exposed the L2 guarantee before freeze; no target pixels before freeze, no independent blind claim.
+
+| Baseline | Actual Figure 3 | General rule |
+|---|---|---|
+| Single certified ball | Matched nonlinear and extremal linear decision regions | Show competing constructions in the same coordinates. |
+| One input and an outside marker | Two translated Gaussians, matching contours | Keep nuisance parameters and contour levels fixed; distinguish distributions by line styles. |
+| Outside is unknown | Linear halfspace normal to the perturbation minimizes translated class-A mass | Show a concrete admissible witness and distinguish existential failure from universal failure. |
+| No proof assumptions | Caption and theorem tie the geometry to a probability constraint | Tie every visual boundary and witness to the equation and strictness. |
+
+[Revised fixture](smoothing-proof/revised.json) derives a separate, illustrative binary example from x=0, x′=δ e1, sigma=1, R=1 and δ=1.5. The worst-case halfspace A={z:z1<=R} yields pA=Phi(R/sigma) and qA=Phi((R-δ)/sigma). The nonlinear region is a superset of the halfspace (piecewise-linear boundary with nonnegative offsets, extended constantly at the visible endpoints); it satisfies the same lower probability bound, not necessarily equality. It is not claimed to be the paper's classifier. Identical axes and isotropic contour radii; solid/dashed denote the two distributions. For this witness qA<1/2 outside, qA>1/2 inside; equality is a tie, not a strict guarantee. No claim about every classifier outside the ball. This is a concrete binary special case, not a proof of the general theorem, multiclass tightness or an empirical estimate.
+
+Run `python -m paperfig.proof_geometry benchmark/real_papers/rounds/smoothing-proof/revised.json proof.svg`. The fixture parameters are inputs to an analytic renderer, not measured data. Regression tests check probability, strict boundary semantics, scale invariance, matched geometry, set containment at all piecewise-linear knots, and invalid input rejection. Reuses the shared region/curve compositor with one added dashed-curve option. Source freeze only; no independently rated visual improvement, print-size proof or external review. Transfer candidates: tight bounds, separation witnesses, feasibility limits, inclusion counterexamples.

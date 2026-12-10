@@ -19,3 +19,6 @@ A `region` accepts `rings` (one to sixteen explicit polygon boundaries, each thr
 
 ## Explicit spatial projection
 A `spatial` glyph takes a panel origin `at`, positive `scale`, and `entities` with unique IDs, semantic roles, explicit camera-frame `[x,y,z]` coordinates and optional within-entity edges. It maps x/y orthographically (positive y up), draws smaller z first with approximate edge-midpoint depth, and preserves entity IDs on SVG marks. It does not infer bonds, camera transforms, molecular surfaces, alignment or physical distances; for matched comparisons use a common verified coordinate frame, camera and scale. Real structure panels require source coordinates and domain rendering where appropriate. See [AF3 development example](../benchmark/real_papers/rounds/af3-spatial/revised.json); it is schematic only. Label role identity with text as well as color.
+
+## Matched theorem geometry
+A `curve` may specify `style: "solid"` (default) or `"dashed"` to distinguish identities without color. The [binary Gaussian halfspace example](../benchmark/real_papers/rounds/25-smoothing-proof.md) derives probabilities and geometry from shared parameters and illustrates an existential outside-radius witness. The renderer is a bounded teaching profile, not a general theorem prover or empirical certification tool.
