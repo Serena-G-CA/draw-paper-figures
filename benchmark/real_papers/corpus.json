@@ -61,7 +61,8 @@
     "split": "development",
     "status": "partial_pilot_compared",
     "round": "rounds/06-decoder.md",
-    "remaining": "Exact tensor dimensions, residual and positional encoding detail; general nested layout and transfer validation"
+    "remaining": "Exact tensor dimensions, residual and positional encoding detail; multi-panel composition and independent real-paper transfer validation",
+    "followup_round": "rounds/07-expansion.md"
   },
   {
     "id": "voyager-2",
