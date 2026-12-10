@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "title": "Illustrative aggregation",
+  "caption": "Schematic only; glyph dimensions and counts are illustrative.",
+  "width_pt": 480,
+  "direction": "LR",
+  "phases": [
+    "encode",
+    "merge",
+    "readout"
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "label": "Input A",
+      "role": "input",
+      "phase": "encode",
+      "evidence": "Synthetic author example"
+    },
+    {
+      "id": "b",
+      "label": "Input B",
+      "role": "input",
+      "phase": "encode",
+      "evidence": "Synthetic author example"
+    },
+    {
+      "id": "m",
+      "label": "Merge",
+      "role": "contribution",
+      "phase": "merge",
+      "evidence": "Synthetic author example"
+    },
+    {
+      "id": "o",
+      "label": "Readout",
+      "role": "output",
+      "phase": "readout",
+      "evidence": "Synthetic author example"
+    }
+  ],
+  "edges": [
+    {
+      "source": "a",
+      "target": "m",
+      "label": "signal",
+      "kind": "data",
+      "evidence": "Synthetic author example"
+    },
+    {
+      "source": "b",
+      "target": "m",
+      "label": "signal",
+      "kind": "data",
+      "evidence": "Synthetic author example"
+    },
+    {
+      "source": "m",
+      "target": "o",
+      "label": "signal",
+      "kind": "data",
+      "evidence": "Synthetic author example"
+    }
+  ],
+  "forbidden_paths": []
+}

@@ -1,0 +1,10 @@
+{
+  "profile": "default",
+  "palette": "conference:input=sky,contribution=paper_ochre,output=mint",
+  "concepts": {
+    "m": {
+      "label": "Merge",
+      "role": "contribution"
+    }
+  }
+}
