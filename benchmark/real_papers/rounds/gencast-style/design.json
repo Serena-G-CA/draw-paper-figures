@@ -1,0 +1,57 @@
+{
+  "design": {
+    "font": "Arial",
+    "minimum_pt": 6,
+    "entities": {
+      "gencast": {
+        "label": "GenCast",
+        "family": "paper_blue",
+        "pattern": "solid",
+        "stroke_pt": 1.2
+      },
+      "ens": {
+        "label": "ENS",
+        "family": "slate",
+        "pattern": "dashed",
+        "stroke_pt": 1.2
+      }
+    },
+    "scales": {
+      "humidity": {
+        "unit": "kg kg^-1",
+        "domain": [
+          0,
+          0.01
+        ],
+        "palette": "sequential example (not retrieved data)"
+      },
+      "skill": {
+        "unit": "%",
+        "domain": [
+          -20,
+          20
+        ],
+        "palette": "diverging example (not retrieved data)"
+      }
+    }
+  },
+  "figures": [
+    {
+      "id": "forecast",
+      "svg": "forecast.svg",
+      "insertion_width_pt": 240,
+      "entities": [
+        "gencast"
+      ]
+    },
+    {
+      "id": "skill",
+      "svg": "skill.svg",
+      "insertion_width_pt": 240,
+      "entities": [
+        "gencast",
+        "ens"
+      ]
+    }
+  ]
+}
