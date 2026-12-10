@@ -331,5 +331,16 @@
     "status": "partial_pilot_compared",
     "round": "rounds/21-conformal-risk.md",
     "remaining": "No original imagery or raw trial data, post-reveal figure choice, no pre-reveal raster, independent review or print proof"
+  },
+  {
+    "id": "neural-ode-1",
+    "paper": "Neural Ordinary Differential Equations",
+    "url": "https://arxiv.org/pdf/1806.07366v6#page=1",
+    "figure": "1",
+    "focus": "continuous versus discrete dynamics, matched axes, evaluation points and vector field",
+    "split": "development",
+    "status": "sequential_pilot_compared",
+    "round": "rounds/22-neural-ode.md",
+    "remaining": "Illustrative field and evaluation locations, no actual solver output or pre-reveal raster, independent visual review and transfer"
   }
 ]

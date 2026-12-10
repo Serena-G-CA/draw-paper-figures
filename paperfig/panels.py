@@ -67,6 +67,33 @@ def glyph(group, item, w, h):
                 for j, role in enumerate(row):
                     element(group, "rect", x=x+j*a/n, y=y+i*b/len(rows), width=a/n,
                             height=b/len(rows), fill=color(role), stroke=ink, stroke_width=.4)
+    elif kind == "curve":
+        points = item["points"]
+        if not isinstance(points, list) or not 2 <= len(points) <= 400:
+            raise ValueError("invalid curve points")
+        pts = [point(p, w, h) for p in points]
+        marks = item.get("marks", [])
+        if (not isinstance(marks, list) or any(type(i) is not int or not 0 <= i < len(pts) for i in marks)
+                or len(set(marks)) != len(marks)):
+            raise ValueError("invalid evaluation indices")
+        element(group, "polyline", points=" ".join(f"{x},{y}" for x,y in pts),
+                fill="none", stroke=ink, stroke_width=1.1)
+        for i in marks:
+            x, y = pts[i]
+            element(group, "circle", cx=x, cy=y, r=1.9, fill=ink, data_mark=i)
+    elif kind == "vector":
+        x, y = point(item["at"], w, h)
+        u, v = point(item["to"], w, h)
+        length = math.hypot(u-x, v-y)
+        if length == 0:
+            raise ValueError("zero vector")
+        dx, dy = (u-x)/length, (v-y)/length
+        head = min(3, length*.35)
+        left = point((u-head*dx-head*.45*dy, v-head*dy+head*.45*dx), w, h)
+        right = point((u-head*dx+head*.45*dy, v-head*dy-head*.45*dx), w, h)
+        element(group, "line", x1=x, y1=y, x2=u, y2=v, stroke=ink, stroke_width=.65, opacity=.55)
+        element(group, "polyline", points=" ".join(f"{a},{b}" for a,b in (left,(u,v),right)),
+                fill="none", stroke=ink, stroke_width=.65, opacity=.55)
     elif kind in ("trajectory", "graph"):
         points = item["points"]
         if not isinstance(points, list) or not 2 <= len(points) <= 200:

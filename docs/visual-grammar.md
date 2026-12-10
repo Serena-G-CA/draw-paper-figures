@@ -41,3 +41,7 @@ Use physical coordinates and stable object identity for mesh mappings, fixed geo
 ## Statistical evidence grammar
 
 For statistical and empirical figures, distinguish a mechanism explanation from evidence of its behavior. Show the observable example, target metric and competing cost together when supported; mark the threshold and its meaning, and distinguish a marginal expectation from a per-run guarantee. Use actual data for histograms, never invented frequencies. If evidence is unavailable, label the empty panel explicitly rather than simulating results. Use matched comparison scales and redundant category labels. See [Round 21](../benchmark/real_papers/rounds/21-conformal-risk.md).
+
+## Continuous dynamics grammar
+
+For continuous dynamics, preserve matched state/depth axes, separate the sampled rendering of a continuous solution from numerical evaluation locations, and distinguish local vector directions from state trajectories. Mark illustrative dynamics and evaluation schedules as schematic unless supplied by a real solver. Do not encode time as a chain of boxes when the scientific contribution is a transformation law. Reuse explicit curves, evaluation indices and vector arrows in the panel compositor. Avoid equating displayed sample density with actual function evaluations.

@@ -32,3 +32,26 @@ class PanelTests(unittest.TestCase):
                 render("A", 100, 100, [dict(panel, **patch)])
         with self.assertRaises(ValueError):
             render("A", 100, 100, [panel, panel])
+
+    def test_neural_ode_fixture(self):
+        p = ROOT / "benchmark/real_papers/rounds/neural-ode/revised.json"
+        spec = json.loads(p.read_text())
+        self.assertEqual(spec["panels"][0]["size"], spec["panels"][1]["size"])
+        root = ET.fromstring(render(**spec))
+        groups = root.findall("s:g", NS)
+        self.assertEqual([len(g.findall("s:circle", NS)) for g in groups], [15, 14])
+        self.assertEqual(len(groups[0].findall("s:line", NS)), 0)
+        self.assertEqual(len(groups[1].findall("s:line", NS)), 24)
+
+    def test_curve_marks_and_vectors(self):
+        panel = {"id": "a", "at": [0, 0], "size": [100, 100],
+                 "title": "A", "evidence": "schematic"}
+        curve = {"kind": "curve", "points": [[10, 20], [30, 40], [50, 60]], "marks": [0, 2]}
+        root = ET.fromstring(render("A", 100, 100, [dict(panel, glyphs=[curve])]))
+        self.assertEqual([e.get("data-mark") for e in root.findall(".//s:circle", NS)], ["0", "2"])
+        for marks in ([0, 0], [3], [-1], [True]):
+            with self.assertRaises(ValueError):
+                render("A", 100, 100, [dict(panel, glyphs=[dict(curve, marks=marks)])])
+        for to in ([10, 20], [101, 20]):
+            with self.assertRaises(ValueError):
+                render("A", 100, 100, [dict(panel, glyphs=[{"kind": "vector", "at": [10, 20], "to": to}])])
