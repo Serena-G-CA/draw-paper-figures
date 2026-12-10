@@ -28,3 +28,7 @@ inkscape mae.svg --export-type=pdf --export-filename=mae.pdf
 ```
 
 This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns; 1–6 visible indices, with at least one masked). Do not silently truncate larger sequences: adapt the geometry or label a representative schematic. It is not a general tensor renderer.
+
+## Round 02
+
+[Diffusion Policy time-grid pilot](rounds/02-diffusion.md) adds a two-cycle index-aligned renderer and tests. This is partial coverage of Fig. 2(a), not a complete reconstruction. The renderer supports 1–6 observations and 1–10 predicted actions, execution no longer than prediction, at most 18 total displayed time indices; larger cases require splitting.

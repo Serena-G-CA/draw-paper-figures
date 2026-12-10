@@ -50,3 +50,5 @@ Run `python scripts/check.py templates` after modifying shipped examples. Report
 ## Reference-driven development
 
 Follow [real-paper evaluation](benchmark/real_papers/README.md) when improving the skill. Freeze generation before revealing the target figure; known atlas cases are development only. Turn observed failures into reusable geometry and regression tests, rather than copying artwork. For small masked-reconstruction schematics, use `python -m paperfig.token_layout SPEC.json OUTPUT.svg` with the [example](benchmark/real_papers/mae.json); preserve visible indices and restore missing positions explicitly. Document illustrative dimensions and actual insertion size. Do not claim improvements without matched independent evaluation.
+
+For rolling-control time grids, use `python -m paperfig.horizon_layout SPEC.json OUTPUT.svg` with [the example](benchmark/real_papers/diffusion.json). Align every observation and action by physical index, mark the executed prefix and unexecuted tail, and separate internal solver iterations from physical time. Reject overly dense grids instead of truncating them. Adapt the action-index convention to the source.
