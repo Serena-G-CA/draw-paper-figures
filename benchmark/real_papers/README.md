@@ -76,3 +76,7 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Consolidation
 
 [Final development coverage](rounds/final-coverage.md) records partial comparison of the remaining original references, including [Voyager key/value retrieval](rounds/09-memory-flow.md) and [MLP-Mixer axis mixing](rounds/mixer-axis/README.md). No full-reconstruction or independent visual-quality claim.
+
+## Round 15
+
+[Swin partition geometry](rounds/15-swin.md) compares a frozen source with the actual arXiv Figure 2 and adds a parameterized coordinate-preserving partition renderer. Caption cue exposure and missing pre-reveal preview are documented; no independent gain claim.
