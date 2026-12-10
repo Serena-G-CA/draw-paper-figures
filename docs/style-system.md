@@ -26,6 +26,22 @@ White canvas, shallow fill, related darker stroke, readable text. Avoid gradient
 
 Contrast ratios use the WCAG sRGB relative luminance formula. Internal targets: 4.5:1 for label text, 3:1 for outlines against fill and white. These are not print standards or proof of color-vision accessibility. Inspect grayscale and protan/deutan simulations; use words, symbols or line treatment in addition to hue.
 
+### Conference preset: warm focal point, cool context
+
+![Conference palette and role grammar](../assets/conference-palette.svg)
+
+Use `--palette conference` or select `conference` in Studio for a restrained architecture diagram. The following original values are inspired by the role-based visual language described in the source study, particularly OpenVLA Fig. 2 ([paper](https://arxiv.org/html/2406.09246#S3)), not claimed as sampled colors or a conference requirement. The source paper's caption confirms the distinct visual-feature streams, projector and language backbone; this iteration does not independently extract the figure colors.
+
+| Role | Fill | Stroke | Text | Text/fill | Stroke/fill |
+|---|---|---|---|---:|---:|
+| Input | `#DFEAF5` | `#416990` | `#213D58` | 9.20 | 4.72 |
+| Contribution | `#F6E5CD` | `#976126` | `#553718` | 8.74 | 4.20 |
+| Output | `#DDEDE7` | `#39766D` | `#214B43` | 8.06 | 4.35 |
+| Storage | `#EAE4F2` | `#735B91` | `#443357` | 9.09 | 4.64 |
+| Process / decision | Existing neutral | Existing neutral | Existing neutral | 13.82 | 4.90 |
+
+The contribution is the focal accent, not every trainable component. Use neutral boxes for routine steps and a diamond for decisions; preserve output double borders and storage cylinders. A warm accent is not a warning by itself. Drop unused families; keep direct labels and line/shape encodings, and check grayscale and CVD at manuscript size. The contrast tests check local readability, not inter-family discrimination or actual print output. See [scientific color guidance](https://doi.org/10.1002/cpz1.1126).
+
 ## 3. Paper-type profiles
 
 Defaults for a new manuscript, not universal meanings. Select only necessary roles; do not silently change the mapping mid-paper.

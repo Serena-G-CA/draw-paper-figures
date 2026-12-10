@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from paperfig.core import compile_dot, read_spec
-from paperfig.publication import options, node_colors, PALETTES
+from paperfig.publication import options, node_colors, PALETTES, contrast
 from paperfig.quality import graphviz_geometry, quality_gate
 from paperfig.typography import check_svg
 from paperfig.cli import main
@@ -58,6 +58,24 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(quality_gate(t,g,{"status":"unavailable"})["status"],"review")
         self.assertEqual(quality_gate(t,dict(g,possible_label_node_overlaps=[["a","b"]]),fonts)["status"],"issues")
         self.assertTrue(quality_gate(t,g,fonts)["manual_review_required"])
+
+    def test_conference_palette(self):
+        spec = read_spec(ROOT/"examples/independent-audit.json")
+        roles = {"input": "#DFEAF5", "contribution": "#F6E5CD",
+                 "output": "#DDEDE7", "store": "#EAE4F2",
+                 "process": "#F7F7F5", "decision": "#F7F7F5"}
+        for role, fill in roles.items():
+            with self.subTest(role=role):
+                c = node_colors(role, "conference")
+                self.assertEqual(c["fill"], fill)
+                self.assertGreaterEqual(contrast(c["text"], c["fill"]), 4.5)
+                self.assertGreaterEqual(contrast(c["stroke"], c["fill"]), 3)
+                self.assertGreaterEqual(contrast(c["stroke"], "#FFFFFF"), 3)
+        dot = compile_dot(spec, palette="conference")
+        self.assertIn("#F6E5CD", dot)
+        self.assertIn("shape=diamond", dot)
+        self.assertIn("peripheries=2", dot)
+        self.assertEqual(dot.count('fontname="Times New Roman"'), 3)
 
     def test_monochrome(self):
         self.assertEqual(node_colors("input","monochrome"),node_colors("contribution","monochrome"))
