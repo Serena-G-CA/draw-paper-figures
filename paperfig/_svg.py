@@ -52,13 +52,14 @@ def run_cli(render, description, *, spec=False, tokens=False, **integer_options)
     if spec:
         parser.add_argument("spec", type=Path)
     parser.add_argument("output", type=Path)
-    if tokens:
-        integer_options["tokens"] = 5
+    legacy_tokens = tokens is True
+    if tokens is not False:
+        integer_options = {"tokens": 5 if legacy_tokens else tokens, **integer_options}
     for name, default in integer_options.items():
         parser.add_argument("--" + name, type=int, default=default)
     args = parser.parse_args()
     kwargs = json.loads(args.spec.read_text(encoding="utf-8")) if spec else {
-        ("n" if tokens and name == "tokens" else name): getattr(args, name)
+        ("n" if legacy_tokens and name == "tokens" else name): getattr(args, name)
         for name in integer_options
     }
     args.output.write_text(render(**kwargs), encoding="utf-8")
