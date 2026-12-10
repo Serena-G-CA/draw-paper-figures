@@ -1,6 +1,10 @@
 """Editable paired conditioning schematic and reusable causal-mask geometry."""
 import argparse
 from pathlib import Path
+if __package__:
+    from ._svg import arrow_marker, document, finish
+else:
+    from _svg import arrow_marker, document, finish
 from xml.sax.saxutils import escape
 
 
@@ -13,9 +17,7 @@ def causal_mask(n):
 
 def render(n=5):
     mask = causal_mask(n)
-    p = ['<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="218pt" viewBox="0 0 480 218" font-family="Times New Roman, Liberation Serif, serif" font-size="9" fill="#25282B">',
-         '<rect width="480" height="218" fill="white"/>',
-         '<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#676D70"/></marker></defs>']
+    p = document(218, arrow_marker(5))
     def text(x,y,s,size=9,anchor='middle',weight='normal'):
         p.append(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" font-weight="{weight}">{escape(s)}</text>')
     def rect(x,y,w,h,fill='#F7F7F5',stroke='#676D70',attrs=''):
@@ -70,8 +72,7 @@ def render(n=5):
     path('M298 150 V160'); text(298,169,'⋮',12); path('M298 172 V177'); box(250,177,96,19,'Predicted noise ε',*green)
     text(414,174,'Filled: accessible',8); text(414,186,'×: masked future key',8)
     text(240,210,'One denoising-network call; token counts and layer depth are illustrative.',8)
-    p.append('</svg>')
-    return '\n'.join(p)+'\n'
+    return finish(p)
 
 
 def main():

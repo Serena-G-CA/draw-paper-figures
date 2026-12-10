@@ -2,6 +2,10 @@
 import argparse
 import json
 from pathlib import Path
+if __package__:
+    from ._svg import arrow_marker, document, finish
+else:
+    from _svg import arrow_marker, document, finish
 from xml.sax.saxutils import escape
 
 COLORS = {'visible': ('#E3ECF5','#496A8A'), 'mask': ('#F7F7F5','#676D70'),
@@ -16,7 +20,7 @@ def render(rows, cols, visible):
         raise ValueError('visible must contain unique valid indices and leave at least one mask')
     visible = sorted(visible)
     # Actual insertion width is 480 pt; all labels >= 8 pt.
-    p = ['<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="158pt" viewBox="0 0 480 158" font-family="Times New Roman, Liberation Serif, serif" font-size="9" fill="#25282B">', '<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#676D70"/></marker></defs>', '<rect width="480" height="158" fill="white"/>']
+    p = document(158, arrow_marker(), marker_first=True)
     def label(x, y, value, size=9):
         p.append(f'<text x="{x}" y="{y}" text-anchor="middle" font-size="{size}">{escape(value)}</text>')
     def cell(x, y, s, role, stage, i):
@@ -56,8 +60,7 @@ def render(rows, cols, visible):
     label(428,121,'Reconstruction')
     label(240,15,'Asymmetric masked reconstruction',11)
     label(240,151,'Indices are illustrative; module sizes are qualitative.',8)
-    p.append('</svg>')
-    return '\n'.join(p)+'\n'
+    return finish(p)
 
 
 def main():

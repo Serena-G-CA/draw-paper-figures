@@ -93,6 +93,17 @@ def detour(points, source, target, obstacles, width, height, clearance=4.):
         feasible.append((round(length,6),len(p),tuple(p)))
     return list(min(feasible)[2]) if feasible else points
 
+def cubic_points(points, parameters):
+    """Yield sampled cubic xdot spline points, preserving sample order."""
+    if len(points) < 4 or (len(points)-1) % 3:
+        return
+    for j in range(0, len(points)-1, 3):
+        a,b,c,d = points[j:j+4]
+        for t in parameters:
+            u = 1-t
+            yield tuple(u**3*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t**3*d[k] for k in (0,1))
+
+
 def graphviz_routes(graph):
     """Sample cubic xdot splines for approximate crossing diagnostics."""
     routes=[]
@@ -100,12 +111,8 @@ def graphviz_routes(graph):
         points=[]
         for op in edge.get("_draw_",[]):
             pts=op.get("points",[])
-            if op.get("op") in ("b","B") and len(pts)>=4 and (len(pts)-1)%3==0:
-                for j in range(0,len(pts)-1,3):
-                    a,b,c,d=pts[j:j+4]
-                    for t in (0.,.2,.4,.6,.8,1.):
-                        u=1-t
-                        points.append(tuple(u**3*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t**3*d[k] for k in (0,1)))
+            if op.get("op") in ("b","B"):
+                points.extend(cubic_points(pts, (0.,.2,.4,.6,.8,1.)))
             elif op.get("op")=="L":
                 points.extend(map(tuple,pts))
         routes.append(clean(points))

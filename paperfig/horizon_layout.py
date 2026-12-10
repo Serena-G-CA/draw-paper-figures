@@ -2,6 +2,10 @@
 import argparse
 import json
 from pathlib import Path
+if __package__:
+    from ._svg import arrow_marker, document, finish
+else:
+    from _svg import arrow_marker, document, finish
 from xml.sax.saxutils import escape
 
 
@@ -17,9 +21,7 @@ def render(observation, prediction, execution):
     step = min(34, 344/count)
     left = 120
     x = lambda i: left+(i-first)*step
-    p = ['<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="228pt" viewBox="0 0 480 228" font-family="Times New Roman, Liberation Serif, serif" font-size="9" fill="#25282B">',
-         '<rect width="480" height="228" fill="white"/>',
-         '<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#676D70"/></marker></defs>']
+    p = document(228, arrow_marker())
     def text(a,b,s,size=9,anchor='start',weight='normal'):
         p.append(f'<text x="{a:.2f}" y="{b}" font-size="{size}" text-anchor="{anchor}" font-weight="{weight}">{escape(s)}</text>')
     def line(a,b,c,d,arrow=False,dash=False):
@@ -58,8 +60,7 @@ def render(observation, prediction, execution):
         bx=x(decision+execution)
         line(bx,y+32,bx,y+47,dash=True)
     text(8,218,f'Illustrative: Tₒ={observation}, Tₚ={prediction}, Tₐ={execution}; dashed cells = unexecuted plan tail.',8)
-    p.append('</svg>')
-    return '\n'.join(p)+'\n'
+    return finish(p)
 
 
 def main():

@@ -2,6 +2,10 @@
 import argparse
 import math
 from pathlib import Path
+if __package__:
+    from ._svg import document, finish
+else:
+    from _svg import document, finish
 
 
 def energy(a):
@@ -18,9 +22,7 @@ def density(a):
 
 
 def render():
-    p = ['<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="198pt" viewBox="0 0 480 198" font-family="Times New Roman, Liberation Serif, serif" font-size="9" fill="#25282B">',
-         '<rect width="480" height="198" fill="white"/>',
-         '<defs><marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#496A8A"/></marker></defs>']
+    p = document(198, '<defs><marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#496A8A"/></marker></defs>')
     def text(x,y,s,size=9,bold=False):
         p.append(f'<text x="{x}" y="{y}" text-anchor="middle" font-size="{size}" font-weight="{"bold" if bold else "normal"}">{s}</text>')
     def line(x,y,u,v,arrow=False,color='#676D70',dash=False):
@@ -60,8 +62,7 @@ def render():
         end=xp(2,a)+7*math.copysign(1,score(a))
         p.append(f'<path data-a="{a}" data-score="{score(a):.8f}" d="M{xp(2,a):.2f} 151 H{end:.2f}" stroke="#496A8A" stroke-width="0.9" marker-end="url(#tip)"/>')
     text(240,193,'Illustrative fixed observation; not measured distributions or inference trajectories.',8)
-    p.append('</svg>')
-    return '\n'.join(p)+'\n'
+    return finish(p)
 
 
 def main():
