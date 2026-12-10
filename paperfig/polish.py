@@ -20,7 +20,7 @@ def choose_label(text,font,points,nodes,occupied,width,height):
     walked=0.
     for a,b,length in zip(points,points[1:],lengths):
         if length<1e-6: continue
-        for t in (.5,.25,.75):
+        for t in (.5,.25,.75,.125,.875):
             x=a[0]+t*(b[0]-a[0]);y=a[1]+t*(b[1]-a[1])
             # Keep labels horizontally readable regardless of edge orientation.
             positions=[(x,y-offset),(x,y+offset+font*.5)]

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Consolidate four repository checks into `scripts/check.py`; centralize design and compiler palettes in packaged `paperfig/palettes.json`, reuse contrast calculation, and expand edge-label candidate positions to fix the failing collision regression.
 - Streamlined bilingual documentation and Agent Skill; refreshed the vector overview. Reuse the typography audit for compiler size reporting, remove the obsolete route midpoint helper and unused imports, and preserve all existing CLI commands.
 - v0.5.3: reference-based node alignment, size matching, fit-width zoom, keyboard undo/redo, deterministic automatic label placement and collision diagnostics, cylinder storage symbol, regression tests.
 - v0.5.2: executable paired layout stress test, three additional synthetic graph fixtures, complete audit bundles, paired metrics and CI integration.

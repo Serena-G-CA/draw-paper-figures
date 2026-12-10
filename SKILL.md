@@ -45,4 +45,4 @@ paperfig draft MANUSCRIPT --venue VENUE --width-pt WIDTH --spec SPEC --out draft
 
 Retain project.json and export from edited geometry. Model planning requires explicit consent to transmit text; it is disabled for the Nature profile. Check actual publisher policy. Exact quotation matching is not entailment.
 
-Run `python scripts/check_templates.py` after modifying shipped examples. Report actual validation and benchmark results only; see [evaluation protocol](benchmark/README.md).
+Run `python scripts/check.py templates` after modifying shipped examples. Report actual validation and benchmark results only; see [evaluation protocol](benchmark/README.md).

@@ -22,4 +22,4 @@ paperfig = "paperfig.cli:main"
 include = ["paperfig*"]
 
 [tool.setuptools.package-data]
-paperfig = ["atlas.json", "studio.html", "studio.js"]
+paperfig = ["atlas.json", "palettes.json", "studio.html", "studio.js"]

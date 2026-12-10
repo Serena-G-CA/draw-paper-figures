@@ -6,7 +6,7 @@ Compare the same model with and without SKILL.md, holding model version, task, o
 
 For each task, score required relations as present and correct (1) or absent/incorrect (0). Count forbidden claims separately; a scientifically invalid diagram cannot be rescued by aesthetics. Also rate legibility, editability and caption accuracy on a prespecified 1–5 scale. Report per-task paired differences and uncertainty; treat this small suite as exploratory. Do not treat repeated generations as independent tasks.
 
-Save source and rendered artifacts. Use two reviewers where practical and report agreement. Run scripts/check_benchmark.py to validate the task file structure. The script does not evaluate AI outputs or claim performance improvement.
+Save source and rendered artifacts. Use two reviewers where practical and report agreement. Run scripts/check.py benchmark to validate the task file structure. The script does not evaluate AI outputs or claim performance improvement.
 
 ## Executable paired layout stress test
 

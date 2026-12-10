@@ -60,7 +60,7 @@ The compiler rejects invalid endpoints, undocumented backward phase edges and pr
 
 ```sh
 python -m unittest discover -s tests -v
-python scripts/check_templates.py
+python scripts/check.py
 python scripts/run_layout_benchmark.py --out build/layout-benchmark
 ```
 
