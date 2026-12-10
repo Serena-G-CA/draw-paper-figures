@@ -101,6 +101,7 @@ class StudioTests(unittest.TestCase):
             self.assertIn(colors["fill"],svg_and_geometry(p)[0])
         p=dispatch("/api/recolor",{"project":self.p,"scope":"preset","palette":"conference"})["project"]
         self.assertEqual(p["design"]["palette"],"conference")
+        self.assertEqual(p["design"]["publication"]["palette"],"conference")
         self.assertEqual(p["layout"]["nodes"]["candidate"]["fill"],"#F6E5CD")
         self.assertEqual(p["layout"]["edges"],original["layout"]["edges"])
         self.assertEqual(self.p,original)

@@ -49,9 +49,12 @@ def recolor(project, data):
     if scope=="preset":
         palette=data["palette"]
         if palette not in PALETTES: raise ValueError("Unknown palette")
-        result["design"]["palette"]=palette
+        d=result["design"]
+        result["design"]=brief(d["venue"],d["width_pt"],d["figure_type"],palette,d.get("requirements",""))
         for n in result["spec"]["nodes"]:
-            result["layout"]["nodes"][n["id"]].update(node_colors(n["role"],palette))
+            colors=dict(node_colors(n["role"],palette))
+            if d["profile"]=="nature": colors["text"]="#25282B"
+            result["layout"]["nodes"][n["id"]].update(colors)
     elif scope in ("node","role"):
         selected=next((n for n in result["spec"]["nodes"] if n["id"]==data["id"]),None)
         if selected is None: raise ValueError("Select an existing node")
