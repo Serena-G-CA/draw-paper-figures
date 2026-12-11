@@ -161,7 +161,14 @@ class HTTPTests(unittest.TestCase):
             html=urllib.request.urlopen(url,timeout=5).read().decode()
             token=re.search(r'name="paperfig-token" content="([^"]+)"',html)[1]
             self.assertIn("PaperFig Studio",html)
-            self.assertIn("pointermove",urllib.request.urlopen(url+"/studio.js",timeout=5).read().decode())
+            script=urllib.request.urlopen(url+"/studio.js",timeout=5).read().decode()
+            self.assertIn("pointermove",script)
+            for control in ("referenceFile","referenceOpacity","referenceVisible","referenceClear","referenceInfo"):
+                self.assertIn('id="'+control+'"',html)
+                self.assertIn('$("'+control+'")',script)
+            self.assertIn("pointer-events: none",html)
+            self.assertIn("URL.createObjectURL(file)",script)
+            self.assertIn("URL.revokeObjectURL",script)
             data=json.dumps({"filename":"paper.md","base64":base64.b64encode(b"method text").decode()}).encode()
             req=urllib.request.Request(url+"/api/import",data=data,headers={"Content-Type":"application/json","Origin":url,"X-PaperFig-Token":token})
             self.assertEqual(json.load(urllib.request.urlopen(req,timeout=5))["source"],"method text")
