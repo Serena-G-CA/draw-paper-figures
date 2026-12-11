@@ -15,11 +15,13 @@ def arrow_marker(size=6):
             '<path d="M0 0 L8 4 L0 8Z" fill="#676D70"/></marker></defs>')
 
 
-def document(height, marker, *, marker_first=False):
-    root = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}pt" '
-            f'height="{height}pt" viewBox="0 0 {WIDTH} {height}" '
-            f'font-family="{FONT}" font-size="9" fill="#25282B">')
-    background = f'<rect width="{WIDTH}" height="{height}" fill="white"/>'
+def document(height, marker=None, *, marker_first=False, width=WIDTH, font_size=9):
+    root = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}pt" '
+            f'height="{height}pt" viewBox="0 0 {width} {height}" '
+            f'font-family="{FONT}" font-size="{font_size}" fill="#25282B">')
+    background = f'<rect width="{width}" height="{height}" fill="white"/>'
+    if marker is None:
+        return [root, background]
     return [root, marker, background] if marker_first else [root, background, marker]
 
 
@@ -44,14 +46,28 @@ def write_json(path, data):
     Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def run_cli(render, description, *, spec=False, tokens=False):
+def run_cli(render, description, *, spec=False, tokens=False, **integer_options):
     """Keep independent schematic command-line contracts in one place."""
     parser = argparse.ArgumentParser(description=description)
     if spec:
         parser.add_argument("spec", type=Path)
     parser.add_argument("output", type=Path)
-    if tokens:
-        parser.add_argument("--tokens", type=int, default=5)
+    legacy_tokens = tokens is True
+    if tokens is not False:
+        integer_options = {"tokens": 5 if legacy_tokens else tokens, **integer_options}
+    for name, default in integer_options.items():
+        parser.add_argument("--" + name, type=int, default=default)
     args = parser.parse_args()
-    kwargs = json.loads(args.spec.read_text(encoding="utf-8")) if spec else ({"n": args.tokens} if tokens else {})
+    kwargs = json.loads(args.spec.read_text(encoding="utf-8")) if spec else {
+        ("n" if legacy_tokens and name == "tokens" else name): getattr(args, name)
+        for name in integer_options
+    }
     args.output.write_text(render(**kwargs), encoding="utf-8")
+
+
+def audit_cli(audit, description):
+    """Read an SVG and print its declared-semantic audit as JSON."""
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("svg", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(audit(args.svg.read_text(encoding="utf-8")), indent=2))

@@ -1,6 +1,8 @@
 """Editable cumulative feature provenance: concat states and new feature groups."""
-import argparse
-from pathlib import Path
+if __package__:
+    from . import _svg as svg
+else:
+    import _svg as svg
 
 PALETTE = [('#E3ECF5','#496A8A'),('#E3EDE5','#4A7458'),('#ECE5F1','#765C88'),('#F8EBD7','#89652F'),('#DDEDEC','#457575'),('#F5E4E2','#A05250')]
 
@@ -8,10 +10,9 @@ PALETTE = [('#E3ECF5','#496A8A'),('#E3EDE5','#4A7458'),('#ECE5F1','#765C88'),('#
 def render(layers=4):
     if type(layers) is not int or not 2 <= layers <= 5:
         raise ValueError('layers must be an integer in 2..5; split larger panels')
-    width, height = 420, 172
     dx = 356/layers
     x = [32+i*dx for i in range(layers+1)]
-    p=['<svg xmlns="http://www.w3.org/2000/svg" width="420pt" height="172pt" viewBox="0 0 420 172" font-family="Times New Roman, Liberation Serif, serif" font-size="9" fill="#25282B">','<rect width="420" height="172" fill="white"/>','<defs>']
+    p = svg.document(172, '<defs>', width=420)
     for i,(_,stroke) in enumerate(PALETTE):
         p.append(f'<marker id="a{i}" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.7" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="{stroke}"/></marker>')
     p.append('<marker id="neutral" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.7" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker></defs>')
@@ -41,12 +42,10 @@ def render(layers=4):
     text(210,141,'C₀ = [x₀],   xⱼ = Hⱼ(Cⱼ₋₁),   Cⱼ = [Cⱼ₋₁, xⱼ]',10)
     text(210,155,'∥: concatenate channels   ·   Each colored strip denotes a feature group.',8)
     text(210,166,'Strip size is schematic, not channel count.',8)
-    p.append('</svg>')
-    return '\n'.join(p)+'\n'
+    return svg.finish(p)
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('output',type=Path); p.add_argument('--layers',type=int,default=4)
-    a=p.parse_args(); a.output.write_text(render(a.layers),encoding='utf-8')
+    svg.run_cli(render, __doc__, layers=4)
 
 if __name__=='__main__': main()
