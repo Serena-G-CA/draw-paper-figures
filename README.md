@@ -61,6 +61,8 @@ Use color to encode roles, not decoration. Retain editable text, an explicit rea
 
 [Design guide](docs/style-system.md) · [Publication profiles](docs/publication-quality.md)
 
+**Editorial composition review:** `python -m paperfig.editorial SPEC.json --open-context PROCESS_ID --out build/editorial` produces a boxed baseline and three reflowed, selectively unboxed graph candidates with equal-width previews and a graph identity/proxy audit. Explicitly approve only nonsemantic process borders; retain the baseline and choose by rendered review, not an aesthetic score.
+
 ## Validation
 
 The compiler rejects invalid endpoints, undocumented backward phase edges and prohibited transitive paths. Layout search compares six deterministic candidates using approximate geometry and typography checks. Inkscape proof checks actual rendered text bounds for explicitly annotated label/rectangle pairs, including padding and centering. These checks do not establish manuscript truth, collision-free artwork or venue compliance. Inspect the final figure at actual insertion size.

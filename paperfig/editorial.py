@@ -1,0 +1,120 @@
+"""Generate restrained, evidence-preserving graph compositions for visual review."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+from collections import Counter
+
+from .core import compile_dot, read_spec, validate
+from .critic import preview
+from .layout import graphviz_json
+from .publication import options
+from .quality import graphviz_geometry
+from .typography import check_svg
+from ._svg import write_json
+
+
+def fingerprint(graph):
+    """Compare graph identities, cluster memberships, labels and edge semantics, not positions."""
+    objects = graph.get("objects", [])
+    names = {obj["_gvid"]: obj["name"] for obj in objects}
+    nodes = sorted((obj["name"], obj.get("label", "")) for obj in objects
+                   if "pos" in obj and "width" in obj and "height" in obj)
+    clusters = sorted((obj["name"], obj.get("label", ""),
+                       tuple(sorted(names[i] for i in obj["nodes"])))
+                      for obj in objects if "nodes" in obj)
+    edges = Counter((names[e["tail"]], names[e["head"]], e.get("label", ""),
+                     e.get("style", ""), e.get("constraint", ""))
+                    for e in graph.get("edges", []))
+    return nodes, clusters, edges
+
+
+def concerns(typ, geom):
+    return (int(geom.get("status") != "estimated"),
+            len(geom.get("possible_outside", [])),
+            len(geom.get("possible_overlaps", [])),
+            len(geom.get("possible_label_node_overlaps", [])),
+            len(typ["errors"]), typ["size_violation_pt"], len(typ["warnings"]),
+            int(geom.get("edge_crossings", {}).get("status") != "estimated"),
+            len(geom.get("edge_crossings", {}).get("pairs", [])))
+
+
+def compose(spec, out, approved=(), profile="default", palette="conference"):
+    """Retain all candidates and raster previews; no automatic aesthetic winner."""
+    validate(spec)
+    cfg = options(profile, palette)
+    approved = tuple(approved)
+    if not approved:
+        raise ValueError("explicitly approve at least one nonsemantic process border")
+    if len(set(approved)) != len(approved):
+        raise ValueError("duplicate approved process ID")
+    baseline = compile_dot(spec, profile, palette)
+    variants = [("baseline", baseline)]
+    for spacing in ("normal", "compact", "spacious"):
+        variants.append(("editorial-"+spacing,
+                         compile_dot(spec, profile, palette, spacing, open_context=approved)))
+    dot = shutil.which("dot")
+    if not dot:
+        raise ValueError("Graphviz dot is required")
+    inkscape = shutil.which("inkscape")
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=False)
+    write_json(out/"spec.json", spec)
+    rows, original, base_checks = [], None, None
+    for name, source in variants:
+        folder = out/name
+        folder.mkdir()
+        src, svg = folder/"figure.dot", folder/"figure.svg"
+        src.write_text(source, encoding="utf-8")
+        row = {"id": name}
+        try:
+            for kind in ("svg", "pdf"):
+                subprocess.run([dot, "-T"+kind, str(src), "-o", str(folder/("figure."+kind))],
+                               check=True, capture_output=True, timeout=30)
+            graph = graphviz_json(dot, src)
+            identity = fingerprint(graph)
+            typ = check_svg(svg, spec["width_pt"], cfg["minimum_pt"], cfg["font"], cfg["maximum_pt"])
+            geom = graphviz_geometry(graph)
+            checks = concerns(typ, geom)
+            if name == "baseline":
+                original, base_checks = identity, checks
+            same = original is not None and identity == original
+            raster = preview(svg, spec["width_pt"], inkscape)
+            row.update(status="rendered", graph_identity_matches_baseline=same,
+                       typography=typ, geometry=geom, proxy_vector=list(checks),
+                       no_proxy_regression=base_checks is not None and all(
+                           a <= b for a,b in zip(checks,base_checks)),
+                       preview=raster, svg_sha256=hashlib.sha256(svg.read_bytes()).hexdigest())
+            row["eligible_for_review"] = (same and row["no_proxy_regression"]
+                                          and raster["status"] == "rendered")
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+            row.update(status="failed", reason=str(exc), eligible_for_review=False)
+        rows.append(row)
+    report = {"insertion_width_pt": spec["width_pt"], "profile": cfg,
+              "approved_open_context": list(approved), "candidates": rows,
+              "manual_review_required": True, "selected": None,
+              "scope": "Graph identities, labels, phase membership and edge styles are compared to baseline; source and approximate geometry checks are not visual quality or manuscript truth. Review equal-width previews and reject if ports, grouping, readability or claim emphasis suffer."}
+    write_json(out/"composition.json", report)
+    return report
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("spec", type=Path)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--open-context", nargs="+", required=True, metavar="PROCESS_ID")
+    p.add_argument("--profile", default="default")
+    p.add_argument("--palette", default="conference")
+    a = p.parse_args(argv)
+    try:
+        result = compose(read_spec(a.spec), a.out, a.open_context, a.profile, a.palette)
+        print(json.dumps(result, indent=2))
+        return 0 if any(r["eligible_for_review"] for r in result["candidates"][1:]) else 2
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
