@@ -13,6 +13,8 @@ Read the relevant manuscript, equations, caption and existing figure (if revisin
 
 ## 2. Pick the visual structure
 
+Apply [Scientific Art Direction](docs/art-direction.md) before selecting a renderer: record a claim-first editorial brief, sketch two materially different faithful compositions at the intended width, and choose by scientific readability. Preserve required symmetry, scales and topology; never add arbitrary asymmetry or decorative marks to simulate human design.
+
 Choose the representation before drawing. Consult the [visual grammar](docs/visual-grammar.md), [atlas](docs/atlas.md) and [composition guide](docs/panel-composition.md).
 
 | Scientific relation | Preferred representation |
@@ -49,11 +51,11 @@ paperfig lint FIGURE.svg --width-pt 240
 paperfig proof FIGURE.svg --width-pt 240
 ```
 
-Proof measures rendered bounding boxes using Inkscape. Inspect actual pixels: check text centering, padding, arrow continuity, collisions, grayscale, color vision and PDF font embedding. Report unavailable checks. See [design guide](docs/style-system.md). The [bounded critic](docs/publication-quality.md#bounded-visual-critic) repairs tagged style attributes while preserving content.
+Proof measures rendered bounding boxes using Inkscape. Apply the art-direction matched-width visual review after rendering, record localized defects and repairs, and restart composition if the relation form is wrong. Optional source screening: `python -m paperfig.art_direction FIGURE.svg` (advisory only; no aesthetic score). Inspect actual pixels: check text centering, padding, arrow continuity, collisions, grayscale, color vision and PDF font embedding. Report unavailable checks. See [design guide](docs/style-system.md). The [bounded critic](docs/publication-quality.md#bounded-visual-critic) repairs tagged style attributes while preserving content.
 
 ## 5. Deliver
 
-Return editable SVG or TikZ/DOT, vector PDF where possible, standalone caption, and a compact record of evidence, insertion width, fonts and remaining review items. Use [Studio](docs/studio.md) for optional editing or local manuscript import; external model planning requires explicit consent. Check publisher policy.
+Return editable SVG or TikZ/DOT, vector PDF where possible, standalone caption, and a compact record of evidence, insertion width, fonts, selected composition, visual review and remaining review items. Use [Studio](docs/studio.md) for optional editing or local manuscript import; external model planning requires explicit consent. Check publisher policy.
 
 ## Further references
 
