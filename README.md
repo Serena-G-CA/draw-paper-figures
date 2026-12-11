@@ -61,7 +61,7 @@ Use color to encode roles, not decoration. Retain editable text, an explicit rea
 
 [Design guide](docs/style-system.md) · [Publication profiles](docs/publication-quality.md)
 
-**Editorial composition review:** `python -m paperfig.editorial SPEC.json --open-context PROCESS_ID --out build/editorial` produces a boxed baseline and three reflowed, selectively unboxed graph candidates with equal-width previews and a graph identity/proxy audit. Explicitly approve only nonsemantic process borders; retain the baseline and choose by rendered review, not an aesthetic score.
+**Editorial composition review:** `python -m paperfig.editorial SPEC.json --open-context PROCESS_ID --out build/editorial` produces a boxed baseline and three reflowed, selectively unboxed graph candidates with equal-width previews and a graph identity/proxy audit plus Inkscape-measured label-to-label overlap and near-contact diagnostics. Explicitly approve only nonsemantic process borders; retain the baseline and choose by rendered review, not an aesthetic score.
 
 ## Validation
 

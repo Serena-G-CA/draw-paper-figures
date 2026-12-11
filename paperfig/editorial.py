@@ -9,6 +9,7 @@ from collections import Counter
 
 from .core import compile_dot, read_spec, validate
 from .critic import preview
+from .label_feedback import measure, no_new_overlaps
 from .layout import graphviz_json
 from .publication import options
 from .quality import graphviz_geometry
@@ -62,7 +63,7 @@ def compose(spec, out, approved=(), profile="default", palette="conference"):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     write_json(out/"spec.json", spec)
-    rows, original, base_checks = [], None, None
+    rows, original, base_checks, base_labels = [], None, None, None
     for name, source in variants:
         folder = out/name
         folder.mkdir()
@@ -78,16 +79,20 @@ def compose(spec, out, approved=(), profile="default", palette="conference"):
             typ = check_svg(svg, spec["width_pt"], cfg["minimum_pt"], cfg["font"], cfg["maximum_pt"])
             geom = graphviz_geometry(graph)
             checks = concerns(typ, geom)
+            labels = measure(svg, spec["width_pt"], inkscape)
             if name == "baseline":
-                original, base_checks = identity, checks
+                original, base_checks, base_labels = identity, checks, labels
             same = original is not None and identity == original
             raster = preview(svg, spec["width_pt"], inkscape)
             row.update(status="rendered", graph_identity_matches_baseline=same,
                        typography=typ, geometry=geom, proxy_vector=list(checks),
                        no_proxy_regression=base_checks is not None and all(
                            a <= b for a,b in zip(checks,base_checks)),
+                       rendered_labels=labels,
+                       no_new_rendered_overlaps=no_new_overlaps(base_labels, labels),
                        preview=raster, svg_sha256=hashlib.sha256(svg.read_bytes()).hexdigest())
             row["eligible_for_review"] = (same and row["no_proxy_regression"]
+                                          and row["no_new_rendered_overlaps"]
                                           and raster["status"] == "rendered")
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             row.update(status="failed", reason=str(exc), eligible_for_review=False)
@@ -95,7 +100,7 @@ def compose(spec, out, approved=(), profile="default", palette="conference"):
     report = {"insertion_width_pt": spec["width_pt"], "profile": cfg,
               "approved_open_context": list(approved), "candidates": rows,
               "manual_review_required": True, "selected": None,
-              "scope": "Graph identities, labels, phase membership and edge styles are compared to baseline; source and approximate geometry checks are not visual quality or manuscript truth. Review equal-width previews and reject if ports, grouping, readability or claim emphasis suffer."}
+              "scope": "Graph identities, labels, phase membership and edge styles are compared to baseline; source, approximate geometry, and actual rendered label-pair checks are not visual quality or manuscript truth. Review equal-width previews and reject if ports, grouping, readability or claim emphasis suffer."}
     write_json(out/"composition.json", report)
     return report
 

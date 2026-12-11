@@ -22,8 +22,8 @@ class EditorialTests(unittest.TestCase):
     def test_only_approved_border_changes(self):
         original = compile_dot(self.spec)
         revised = compile_dot(self.spec, open_context=["context"])
-        old = [x for x in original.splitlines() if '"context" [label=' in x]
-        new = [x for x in revised.splitlines() if '"context" [label=' in x]
+        old = [x for x in original.splitlines() if x.lstrip().startswith('"context" [label=')]
+        new = [x for x in revised.splitlines() if x.lstrip().startswith('"context" [label=')]
         self.assertEqual(len(old), 1)
         self.assertEqual(len(new), 1)
         self.assertIn("shape=plaintext", new[0])
@@ -61,6 +61,8 @@ class EditorialTests(unittest.TestCase):
             self.assertTrue(all((out/r["id"]/"figure.pdf").exists() for r in report["candidates"]))
             if shutil.which("inkscape"):
                 self.assertTrue(all(r["preview"]["status"]=="rendered" for r in report["candidates"]))
+                self.assertTrue(all(r["rendered_labels"]["status"]=="measured" for r in report["candidates"]))
+                self.assertTrue(all(r["rendered_labels"]["checked"]>0 for r in report["candidates"]))
             with self.assertRaises(FileExistsError):
                 compose(self.spec,out,["context"],palette="classic")
 
