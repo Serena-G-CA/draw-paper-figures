@@ -35,3 +35,13 @@ An independent curator privately creates a manifest with random `salt`, `model`,
 Freeze each attempted run in a private array with opaque random `blind_id`, `paper_id`, `condition` (`control` or `skill`), zero-based `repeat`, `outcome` (`rendered` or `failed`), `artifact_sha256` for renders or `reason` for failures. Independently verify hashes against actual files and deliver anonymized renders, not revealing filenames or metadata. Run `python -m benchmark.blind packet PRIVATE.json --commitment HASH --runs RUNS.json` to validate a balanced inventory and output a neutral ID/width/hash index. The curator randomizes presentation and retains the key; this command does not anonymize files or provide reviewers.
 
 After independent review, ratings rows contain `blind_id`, `rater`, all eight `ratings` keys (see `WEIGHTS` in `benchmark/blind.py`; 0–5 or null), Boolean `hard_failure` and textual `evidence`. Run `python -m benchmark.blind score PRIVATE.json --commitment HASH --runs RUNS.json --ratings RATINGS.json`. The scorer reports failures, missing reviews, rater score ranges and paper-level paired differences only for complete scientifically valid pairs. No numeric score is imputed for missing ratings or failed renders; report selection and failure counts alongside any descriptive contrast. Do not claim a generalizable gain from complete-case scores alone. No held-out manifest, actual independent annotations or generalization result is shipped. Tests use synthetic annotations only.
+
+## File-verified private review packet
+
+After freezing paired runs, put each rendered PNG under its opaque blind ID (e.g. `<blind_id>.png`) in a **private** artifact folder. Use 2 pixels per insertion point, with exactly round(2 × width_pt) pixels across. Freeze SHA-256 of the actual PNG bytes in the run inventory. Run:
+
+```bash
+python -m benchmark.pack_review PRIVATE.json --commitment HASH --runs RUNS.json --artifacts PRIVATE_PNGS --out PRIVATE_REVIEW
+```
+
+The packer checks the manifest commitment, complete paired inventory, file digest and PNG header width; retains failure counts; exports only neutral IDs, PNGs and a blank reviewer form. No condition/paper map or private rater list is exported. It does **not** decode PNGs, strip metadata, inspect pixels for identifying text, or guarantee blinding: the independent curator must perform those steps before distributing, and randomize presentation per reviewer. Any transformation of frozen bytes must be separately recorded, not silently substituted. Blank forms are not observations. Do not commit any private materials or claim held-out gains before actual independent ratings exist.

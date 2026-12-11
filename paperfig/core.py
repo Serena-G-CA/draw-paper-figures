@@ -159,8 +159,11 @@ def quote(text):
     # Force literal strings; prevent Graphviz escape expansion.
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
-def compile_dot(spec, profile="default", palette="classic", spacing="normal"):
+def compile_dot(spec, profile="default", palette="classic", spacing="normal", *, open_context=()):
     validate(spec)
+    allowed = {n["id"] for n in spec["nodes"] if n["role"] == "process"}
+    open_context = set(open_context)
+    need(open_context <= allowed, "open context must name explicitly approved process nodes")
     cfg = options(profile, palette)
     q = quote
     spacings = {"normal": (0.30, 0.44), "compact": (0.20, 0.30), "spacious": (0.45, 0.65)}
@@ -179,7 +182,10 @@ def compile_dot(spec, profile="default", palette="classic", spacing="normal"):
             attrs = [f"label={q(n['label'])}"]
             colors = node_colors(n["role"], palette)
             attrs += [f"fillcolor={q(colors['fill'])}", f"color={q(colors['stroke'])}", f"fontcolor={q(colors['text'])}"]
-            if n["role"] == "contribution":
+            if n["id"] in open_context:
+                # Explicit opt-in: a process label is still a graph node with its original ports.
+                attrs += ['shape=plaintext', 'style="solid"', 'margin="0.06,0.04"']
+            elif n["role"] == "contribution":
                 attrs += ['penwidth=1.15']
             elif n["role"] == "decision":
                 attrs += ["shape=diamond", 'style="filled"']
