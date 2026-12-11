@@ -51,3 +51,28 @@ class BlindTests(unittest.TestCase):
         self.dev=[]
         with self.assertRaises(ValueError):
             score(*self.args(),self.rows+self.rows[:1])
+
+    def test_multiple_papers_and_repeats(self):
+        second = copy.deepcopy(self.m["cases"][0])
+        second.update(paper_id="second", aliases=["https://arxiv.org/abs/9999.54321"])
+        self.m["cases"].append(second)
+        self.m["repetitions"] = 2
+        self.runs = []
+        self.rows = []
+        for paper in self.m["cases"]:
+            for condition in ("control", "skill"):
+                for repeat in range(2):
+                    blind = f"{len(self.runs)+1:024x}"
+                    self.runs.append(dict(blind_id=blind, paper_id=paper["paper_id"],
+                                          condition=condition, repeat=repeat,
+                                          outcome="rendered", artifact_sha256="b"*64))
+                    for rater in ("A", "B"):
+                        self.rows.append(dict(blind_id=blind, rater=rater,
+                                              ratings=dict.fromkeys(WEIGHTS, 4 if condition=="skill" else 3),
+                                              hard_failure=False, evidence="fixture"))
+        result = score(*self.args(), list(reversed(self.rows)))
+        self.assertEqual(result["paired_eligible"], 2)
+        self.assertEqual(result["mean_delta"], 20)
+        self.assertEqual(result["conditions"]["skill"]["runs"], 4)
+        self.assertEqual(result["conditions"]["control"]["runs"], 4)
+        self.assertEqual([row["blind_id"] for row in result["runs"]], sorted(row["blind_id"] for row in self.runs))
