@@ -44,14 +44,71 @@ function commit(mut){
  return api("preview",{project:next}).then(v=>{++renderSeq;push();project=next;sync();invalidateAudit();show(v);});
 }
 function show(v){
- $("canvas").innerHTML=v.svg; // server creates SVG using XML escaping and validates every editable style.
- sizeSvg();highlight();$("warnings").textContent=v.geometry.warnings.length?v.geometry.warnings.join("\n"):"No warnings from current basic geometry checks. Run measured audit and inspect visually.";
+ const stage=document.createElement("div");stage.className="figure-stage";
+ stage.innerHTML=v.svg; // server creates SVG using XML escaping and validates every editable style.
+ $("canvas").replaceChildren(stage);
+ sizeSvg();showReference();highlight();$("warnings").textContent=v.geometry.warnings.length?v.geometry.warnings.join("\n"):"No warnings from current basic geometry checks. Run measured audit and inspect visually.";
 }
 async function render(){
  if(!project)return;let n=++renderSeq;
  try{let v=await api("preview",{project});if(n===renderSeq)show(v);}catch(e){if(n===renderSeq)status(e.message,true);}
 }
 function sizeSvg(){const svg=$("canvas").querySelector("svg");if(svg&&project)svg.style.width=(project.layout.width*4/3*Number($("zoom").value)/100)+"px";}
+// Reference state is deliberately outside project/history/API/export payloads.
+let reference=null, referenceSeq=0;
+function referenceFit(width,height,pixelsX,pixelsY){
+ if(![width,height,pixelsX,pixelsY].every(x=>Number.isFinite(x)&&x>0))throw Error("Invalid reference dimensions.");
+ const scale=Math.min(width/pixelsX,height/pixelsY);
+ return {scale, mismatch:Math.abs((width/height)/(pixelsX/pixelsY)-1)>.01};
+}
+function showReference(){
+ const stage=$("canvas").querySelector(".figure-stage");
+ if(stage)stage.querySelector(".reference-overlay")?.remove();
+ if(!reference){$("referenceInfo").textContent="No reference loaded.";return;}
+ let info=reference.width+" × "+reference.height+" px · local only";
+ if(stage&&project){
+  const fit=referenceFit(project.layout.width,project.layout.height,reference.width,reference.height);
+  info+=" · "+fit.scale.toFixed(4)+" pt/reference px";
+  if(fit.mismatch)info+=" · Aspect ratios differ: centered without stretching; crop reference or adjust canvas before precise comparison.";
+  const img=document.createElement("img");
+  img.className="reference-overlay";img.alt="";img.setAttribute("aria-hidden","true");
+  img.src=reference.url;img.hidden=!$("referenceVisible").checked;
+  img.style.opacity=Number($("referenceOpacity").value)/100;
+  stage.append(img);
+ }else info+=" · Load a figure to compare.";
+ $("referenceInfo").textContent=info;
+}
+function clearReference(){
+ ++referenceSeq;
+ if(reference)URL.revokeObjectURL(reference.url);
+ reference=null;$("referenceFile").value="";showReference();
+}
+$("referenceClear").onclick=clearReference;
+$("referenceVisible").onchange=showReference;
+$("referenceOpacity").oninput=()=>{
+ const img=$("canvas").querySelector(".reference-overlay");
+ if(img)img.style.opacity=Number($("referenceOpacity").value)/100;
+};
+$("referenceFile").onchange=async()=>{
+ const file=$("referenceFile").files[0],seq=++referenceSeq;
+ if(!file)return;
+ if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>15*1024*1024){
+  status("Choose a PNG, JPEG or WebP reference up to 15 MiB.",true);return;
+ }
+ const url=URL.createObjectURL(file);
+ let retained=false;
+ try{
+  const image=new Image();image.src=url;await image.decode();
+  if(seq!==referenceSeq)return;
+  if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>40000000)
+   throw Error("Reference must contain at most 40 million pixels.");
+  if(reference)URL.revokeObjectURL(reference.url);
+  reference={url,width:image.naturalWidth,height:image.naturalHeight};retained=true;
+  $("referenceVisible").checked=true;showReference();
+  status("Reference loaded locally. Adjust opacity and inspect the same insertion width; no image is uploaded or exported.");
+ }catch(e){if(seq===referenceSeq)status("Reference could not be loaded: "+e.message,true);}
+ finally{if(!retained)URL.revokeObjectURL(url);}
+};
 $("zoom").oninput=sizeSvg;
 $("fitZoom").onclick=()=>{if(!project)return;const z=Math.floor(100*Math.max(1,$("canvas").clientWidth-42)/(project.layout.width*4/3));$("zoom").value=Math.max(10,Math.min(400,z));sizeSvg();};
 function highlight(){document.querySelectorAll("#canvas .selected").forEach(e=>e.classList.remove("selected"));if(!selected)return;const elements=$("canvas").querySelectorAll(selected.startsWith("n:")?"[data-node]":"[data-edge]");for(const e of elements){if((e.dataset.node||e.dataset.edge)===selected.slice(2))e.classList.add("selected");}}

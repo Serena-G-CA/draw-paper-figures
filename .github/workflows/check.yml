@@ -21,6 +21,7 @@ jobs:
           python3 -m paperfig atlas "forecasting time grid" --limit 3
           python3 -m paperfig proof benchmark/real_papers/rounds/final-coverage-proof.svg --width-pt 540
           node --check paperfig/studio.js
+          node tests/reference_overlay.test.js
           python3 scripts/run_layout_benchmark.py --out build/layout-benchmark
           python3 -m paperfig.critic benchmark/critic_demo/design.json --out build/critic --preview
           python3 -c 'import json; assert json.load(open("build/critic/critic.json"))["accepted_proxy_improvement"]'
