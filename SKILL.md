@@ -27,7 +27,7 @@ Choose the representation before drawing. Consult the [visual grammar](docs/visu
 | Spatial or robot scene | Sourced coordinates, labeled schematic when illustrative |
 | Multi-panel scientific narrative | One focal claim, matched views, clear reading order |
 
-For a supplied or lawfully accessed reference figure, use the [screenshot-guided Studio workflow](docs/studio.md#screenshot-guided-refinement-local-reference-overlay): freeze baseline, compare actual figure bounds at equal width, identify transferable shape/spacing/typography rules and reconstruct with original editable marks. Keep reference images private; preserve scientific semantics over pixel similarity.
+For a supplied or lawfully accessed reference figure, use the [screenshot-guided Studio workflow](docs/studio.md#screenshot-guided-refinement-local-reference-overlay): freeze baseline, compare actual figure bounds at equal width, use the landmark ruler for concrete spacing and proportion measurements, identify transferable shape/spacing/typography rules and reconstruct with original editable marks. Keep reference images private; preserve scientific semantics over pixel similarity.
 
 Sketch at the intended insertion width. Keep one visual focal point, concise labels and meaningful whitespace; use native SVG/TikZ for non-graph geometry.
 

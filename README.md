@@ -35,7 +35,7 @@ python -m pip install -e .
 paperfig render examples/independent-audit.json --out build/audit
 ```
 
-The compiler writes the original JSON specification, DOT, SVG, vector PDF, caption and audit. The optional Studio supports manuscript import, manual point-coordinate editing, node alignment, routing, local screenshot-reference overlays with opacity control, and export. Optional model planning requires configured credentials and explicit consent to send manuscript text; no model or API key is needed for manual work.
+The compiler writes the original JSON specification, DOT, SVG, vector PDF, caption and audit. The optional Studio supports manuscript import, manual point-coordinate editing, node alignment, routing, local screenshot-reference overlays with opacity control and landmark measurements, and export. Optional model planning requires configured credentials and explicit consent to send manuscript text; no model or API key is needed for manual work.
 
 | Task | Command / reference |
 | --- | --- |
