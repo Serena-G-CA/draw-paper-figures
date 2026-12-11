@@ -3,10 +3,12 @@
 The contract checks declared roles and typed edges, not actual embedding,
 retrieval, verification, or rendered geometry.
 """
-import argparse
-import json
-from pathlib import Path
 from xml.etree import ElementTree as ET
+
+if __package__:
+    from . import _svg as svg
+else:
+    import _svg as svg
 
 ROLES = frozenset({
     "program", "description", "key_encoder", "store", "task", "plan",
@@ -58,10 +60,7 @@ def audit(svg):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("svg", type=Path)
-    args = parser.parse_args()
-    print(json.dumps(audit(args.svg.read_text(encoding="utf-8")), indent=2))
+    svg.audit_cli(audit, __doc__)
 
 
 if __name__ == "__main__":

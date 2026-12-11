@@ -1,12 +1,14 @@
 """Axis-aware, shape-preserving two-stage mixing schematic."""
-import argparse
-from pathlib import Path
+if __package__:
+    from . import _svg as svg
+else:
+    import _svg as svg
 
 
 def render(tokens=4, channels=3):
     if any(type(n) is not int or not 2 <= n <= 5 for n in (tokens, channels)):
         raise ValueError('illustrated axis sizes must be integers in 2..5')
-    p = ['<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="144pt" viewBox="0 0 480 144" font-family="Times New Roman, Liberation Serif, serif" font-size="9" fill="#25282B">', '<rect width="480" height="144" fill="white"/>', '<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#676D70"/></marker></defs>']
+    p = svg.document(144, '<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#676D70"/></marker></defs>')
     def text(x,y,s,size=9):
         p.append(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="middle">{s}</text>')
     def edge(d, role):
@@ -36,15 +38,10 @@ def render(tokens=4, channels=3):
     text(321.5,105,'One MLP shared across S rows',8)
     text(240,119,'Rows: patches (S)   ·   Columns: channels (C)   ·   LN: over channels',8)
     text(240,132,'Highlighted slices show the mixing axis, not measured values; dropout omitted.',8)
-    return '\n'.join([*p,'</svg>',''])
+    return svg.finish(p)
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output',type=Path)
-    parser.add_argument('--tokens',type=int,default=4)
-    parser.add_argument('--channels',type=int,default=3)
-    a=parser.parse_args()
-    a.output.write_text(render(a.tokens,a.channels),encoding='utf-8')
+    svg.run_cli(render, __doc__, tokens=4, channels=3)
 
 if __name__=='__main__': main()

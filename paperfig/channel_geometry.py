@@ -1,6 +1,8 @@
 """Channel recalibration schematic with stable indexed slice and vector glyphs."""
-import argparse
-from pathlib import Path
+if __package__:
+    from . import _svg as svg
+else:
+    import _svg as svg
 
 COLORS = (('#E3ECF5','#496A8A'),('#ECE5F1','#765C88'),('#E3EDE5','#4A7458'),('#F8EBD7','#89652F'),('#DDEDEC','#457575'))
 
@@ -8,7 +10,7 @@ COLORS = (('#E3ECF5','#496A8A'),('#ECE5F1','#765C88'),('#E3EDE5','#4A7458'),('#F
 def render(channels=4):
     if type(channels) is not int or not 2 <= channels <= 5:
         raise ValueError('illustrated channel count must be an integer in 2..5')
-    p = ['<svg xmlns="http://www.w3.org/2000/svg" width="420pt" height="178pt" viewBox="0 0 420 178" font-family="Times New Roman, Liberation Serif, serif" font-size="10" fill="#25282B">', '<rect width="420" height="178" fill="white"/>', '<defs><marker id="a" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker></defs>']
+    p = svg.document(178, '<defs><marker id="a" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker></defs>', width=420, font_size=10)
     def text(x,y,s,size=10):
         p.append(f'<text x="{x:.2f}" y="{y:.2f}" text-anchor="middle" font-size="{size}">{s}</text>')
     def arrow(d, stage):
@@ -44,12 +46,10 @@ def render(channels=4):
     text(244,65,'Fₑₓ(z) = σ(W₂ ReLU(W₁z))',10)
     text(210,159,'z from spatial means; each output slice is multiplied by its own weight.',8)
     text(210,171,'Colors and indices identify channels; glyphs do not encode measured magnitudes.',8)
-    p.append('</svg>')
-    return '\n'.join(p)+'\n'
+    return svg.finish(p)
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('output',type=Path); p.add_argument('--channels',type=int,default=4)
-    a=p.parse_args(); a.output.write_text(render(a.channels),encoding='utf-8')
+    svg.run_cli(render, __doc__, channels=4)
 
 if __name__=='__main__': main()

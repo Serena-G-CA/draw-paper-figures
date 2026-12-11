@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import re
+from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
@@ -113,20 +114,25 @@ def score(manifest, commitment, development, runs, ratings):
             raise ValueError("record hard-failure decision and review evidence")
         observations[key]=row
     rows=[]
+    by_paper = defaultdict(lambda: defaultdict(list))
+    by_condition = defaultdict(list)
     for blind,run in sorted(by_id.items()):
         reviews=[observations.get((blind,r)) for r in sorted(raters)]
         rendered=run["outcome"]=="rendered"
         complete=rendered and all(review is not None and all(v is not None for v in review["ratings"].values()) for review in reviews)
         hard=any(review and review["hard_failure"] for review in reviews)
         totals=[sum(WEIGHTS[k]*v/5 for k,v in review["ratings"].items()) for review in reviews] if complete else []
-        rows.append({"paper_id":run["paper_id"],"condition":run["condition"],"blind_id":blind,
+        row = {"paper_id":run["paper_id"],"condition":run["condition"],"blind_id":blind,
                      "rendered":rendered,"complete":complete,"hard_failure":hard,
                      "valid":False if not rendered or hard else True if complete else None,
                      "score":mean(totals) if totals else None,
-                     "rater_range":max(totals)-min(totals) if totals else None})
+                     "rater_range":max(totals)-min(totals) if totals else None}
+        rows.append(row)
+        by_paper[row["paper_id"]][row["condition"]].append(row)
+        by_condition[row["condition"]].append(row)
     paired=[]
     for pid in cases:
-        groups={c:[x for x in rows if x["paper_id"]==pid and x["condition"]==c] for c in CONDITIONS}
+        groups=by_paper[pid]
         # Only fully rated, scientifically valid paired papers enter the numeric quality contrast.
         eligible=all(x["valid"] is True for group in groups.values() for x in group)
         paired.append({"paper_id":pid,"eligible":eligible,
@@ -136,7 +142,7 @@ def score(manifest, commitment, development, runs, ratings):
             "conditions":{c:{"runs":len(g),"render_failures":sum(not x["rendered"] for x in g),
                             "hard_failures":sum(x["hard_failure"] for x in g),
                             "incomplete_reviews":sum(x["rendered"] and not x["complete"] for x in g)}
-                          for c in CONDITIONS for g in [[x for x in rows if x["condition"]==c]]},
+                          for c, g in ((c, by_condition[c]) for c in CONDITIONS)},
             "paired":paired,"runs":rows,
             "scope":"Descriptive complete valid paper-level contrasts only; all failures retained. No independence, blinding, artifact integrity or causal claim established by software."}
 
@@ -156,8 +162,8 @@ def main():
     a=p.parse_args()
     m=load(a.manifest)
     dev=load(a.development)
-    validate(m,dev)
     if a.command=="seal":
+        validate(m,dev)
         result=seal(m)
     else:
         if not a.commitment or not a.runs or (a.command=="score" and not a.ratings):

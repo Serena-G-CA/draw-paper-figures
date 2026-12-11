@@ -1,13 +1,15 @@
 """Editable promptable segmentation schematic with explicit input provenance."""
-import argparse
-from pathlib import Path
+if __package__:
+    from . import _svg as svg
+else:
+    import _svg as svg
 from xml.sax.saxutils import escape
 
 
 def render(candidates=3):
     if type(candidates) is not int or not 1 <= candidates <= 4:
         raise ValueError('candidates must be an integer in 1..4')
-    p=['<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="212pt" viewBox="0 0 480 212" font-family="Times New Roman, Liberation Serif, serif" font-size="9" fill="#25282B">', '<rect width="480" height="212" fill="white"/>', '<defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker></defs>']
+    p = svg.document(212, '<defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#676D70"/></marker></defs>')
     def text(x,y,s,size=9,bold=False):
         p.append(f'<text x="{x}" y="{y}" text-anchor="middle" font-size="{size}" font-weight="{"bold" if bold else "normal"}">{escape(s)}</text>')
     def box(x,y,w,h,s,role='neutral',ident=''):
@@ -36,11 +38,10 @@ def render(candidates=3):
         p.append(f'<path d="{shapes[i]}" transform="translate(397 {y+2})" fill="#E3EDE5" stroke="#4A7458" stroke-width="0.7"/>')
         edge('decoder',f'mask{i}',f'M374 110V{y+14}H393'); text(449,y+17,f'score {i+1}',8)
     text(420,25,'Candidate masks',9,True); text(240,204,'*Text: exploratory prompt mode. Masks and score labels are schematic.',8)
-    p.append('</svg>'); return '\n'.join(p)+'\n'
+    return svg.finish(p)
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument('output',type=Path); parser.add_argument('--candidates',type=int,default=3)
-    a=parser.parse_args(); a.output.write_text(render(a.candidates),encoding='utf-8')
+    svg.run_cli(render, __doc__, candidates=3)
 
 if __name__=='__main__': main()
