@@ -156,3 +156,22 @@ class EditorialTests(unittest.TestCase):
         trace = []
         self.assertEqual(list(search_candidates([],{},8,trace,{})),[])
         self.assertEqual(trace,[])
+
+    def test_semantic_glyphs(self):
+        original = compile_dot(self.spec)
+        revised = compile_dot(self.spec, glyphs={"context":"operation"})
+        self.assertIn("shape=ellipse", revised)
+        self.assertEqual(original, compile_dot(self.spec, glyphs={}))
+        for bad in ({"context":"dataset"},{"absent":"operation"},{"context":"bad"}):
+            with self.assertRaises(SpecError):
+                compile_dot(self.spec, glyphs=bad)
+        with self.assertRaises(SpecError):
+            compile_dot(self.spec, open_context=["context"], glyphs={"context":"operation"})
+
+    @unittest.skipUnless(shutil.which("dot"), "Graphviz required")
+    def test_glyph_render(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = compose(self.spec,Path(tmp)/"glyph",glyphs={"context":"operation"})
+            self.assertEqual(report["approved_glyphs"],{"context":"operation"})
+            self.assertTrue(all(r["graph_identity_matches_baseline"] for r in report["candidates"]))
+            self.assertIsNone(report["selected"])
