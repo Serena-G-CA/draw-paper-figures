@@ -23,3 +23,7 @@ Use --adaptive-budget 8 instead of --optimize. Four original renders are retaine
 ## Composition feedback
 
 Each reference-matched editorial candidate now includes advisory node-box coverage (exact rectangular union), area-weighted centroid, similar-area group size and largest node area share. Differences against the matched reference trigger structured review suggestions for spacing, focal placement, glyph identity and hierarchy. Thresholds are provisional heuristics; these are not pixel saliency, actual whitespace, human preferences or visual-quality scores. They do not override the existing quality gates, change scientific content, or automatically remove borders. All metrics describe only matched landmarks, not the entire figure.
+
+## Search policy refactor
+
+A single lazy candidate iterator now handles presets, grid and adaptive search, keeping compilation and rendering in one path. Adaptive neighbors are ordered by signed node-box coverage discrepancy at the current eligible anchor: higher candidate coverage tries larger spacings first; lower coverage tries smaller spacings first. This ordering is heuristic and may be wrong for complex graphs; the geometric objective and existing quality gates are unchanged. No additional dependencies or visual improvement claims.
