@@ -159,7 +159,7 @@ def quote(text):
     # Force literal strings; prevent Graphviz escape expansion.
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
-def compile_dot(spec, profile="default", palette="classic", spacing="normal", *, open_context=()):
+def compile_dot(spec, profile="default", palette="classic", spacing="normal", *, open_context=(), spacing_points=None):
     validate(spec)
     allowed = {n["id"] for n in spec["nodes"] if n["role"] == "process"}
     open_context = set(open_context)
@@ -169,6 +169,11 @@ def compile_dot(spec, profile="default", palette="classic", spacing="normal", *,
     spacings = {"normal": (0.30, 0.44), "compact": (0.20, 0.30), "spacious": (0.45, 0.65)}
     need(spacing in spacings, "unknown layout spacing")
     nodesep, ranksep = spacings[spacing]
+    if spacing_points is not None:
+        need(isinstance(spacing_points, (tuple, list)) and len(spacing_points) == 2
+             and all(type(v) is int and 10 <= v <= 90 for v in spacing_points),
+             "spacing override requires two integers in [10,90] hundredths of an inch")
+        nodesep, ranksep = (v / 100 for v in spacing_points)
     out = ["digraph paperfig {",
            f"  graph [rankdir={spec['direction']}, bgcolor=\"white\", pad=0.08, nodesep={nodesep:.2f}, ranksep={ranksep:.2f}, fontname=\"Times New Roman\", fontsize=12];",
            '  node [shape=box, style="rounded,filled", color="#676D70", fillcolor="#F7F7F5", fontcolor="#25282B", fontname="Times New Roman", fontsize=12, penwidth=0.85, margin="0.10,0.06"];',

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from paperfig.core import compile_dot, SpecError
-from paperfig.editorial import compose, fingerprint, concerns
+from paperfig.editorial import compose, fingerprint, concerns, spacing_grid
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -84,3 +84,30 @@ class EditorialTests(unittest.TestCase):
             self.assertEqual(json.loads((out/"reference.json").read_text()), reference)
             for row, candidate in zip(ranking["candidates"],report["candidates"]):
                 self.assertEqual(row["eligible"],candidate["eligible_for_review"])
+
+    def test_spacing_grid(self):
+        self.assertEqual(len(spacing_grid()), 6)
+        original = compile_dot(self.spec)
+        revised = compile_dot(self.spec, spacing_points=(20,44))
+        self.assertEqual(original.replace("nodesep=0.30", "nodesep=0.20"), revised)
+        for bad in ((0,44), (True,44), (20,91), (20,), "20"):
+            with self.assertRaises(SpecError):
+                compile_dot(self.spec, spacing_points=bad)
+        with self.assertRaises(ValueError):
+            compose(self.spec, "unused", ["context"], optimize=True)
+
+    @unittest.skipUnless(shutil.which("dot"), "Graphviz required")
+    def test_optimized_reference(self):
+        reference = {"width":100,"height":60,"landmarks":{"context":[10,10,20,10]}}
+        with tempfile.TemporaryDirectory() as tmp:
+            report = compose(self.spec,Path(tmp)/"grid",["context"],palette="classic",
+                             reference=reference,optimize=True)
+            self.assertEqual(len(report["candidates"]),10)
+            self.assertTrue(all(r["graph_identity_matches_baseline"] for r in report["candidates"]))
+            rows = report["reference_ranking"]["candidates"]
+            self.assertTrue(all("loss" in r for r in rows))
+            old = [r["loss"] for r in rows[:4] if r["eligible"]]
+            new = [r["loss"] for r in rows if r["eligible"]]
+            if old:
+                self.assertLessEqual(min(new),min(old))
+            self.assertIsNone(report["selected"])

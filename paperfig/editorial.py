@@ -18,6 +18,12 @@ from ._svg import write_json
 from .reference_geometry import geometry, graph_landmarks, rank
 
 
+def spacing_grid():
+    """Bounded independent node/rank spacing grid, excluding existing presets."""
+    presets = {(30,44), (20,30), (45,65)}
+    return [(a,b) for a in (20,30,45) for b in (30,44,65) if (a,b) not in presets]
+
+
 def fingerprint(graph):
     """Compare graph identities, cluster memberships, labels and edge semantics, not positions."""
     objects = graph.get("objects", [])
@@ -43,9 +49,11 @@ def concerns(typ, geom):
             len(geom.get("edge_crossings", {}).get("pairs", [])))
 
 
-def compose(spec, out, approved=(), profile="default", palette="conference", *, reference=None):
+def compose(spec, out, approved=(), profile="default", palette="conference", *, reference=None, optimize=False):
     """Retain all candidates and raster previews; no automatic aesthetic winner."""
     validate(spec)
+    if optimize and reference is None:
+        raise ValueError("optimization requires reference geometry")
     if reference is not None:
         geometry(**reference)
         if not set(reference["landmarks"]) <= {node["id"] for node in spec["nodes"]}:
@@ -61,6 +69,10 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
     for spacing in ("normal", "compact", "spacious"):
         variants.append(("editorial-"+spacing,
                          compile_dot(spec, profile, palette, spacing, open_context=approved)))
+    if optimize:
+        for a,b in spacing_grid():
+            variants.append((f"grid-{a}-{b}", compile_dot(spec, profile, palette,
+                             open_context=approved, spacing_points=(a,b))))
     dot = shutil.which("dot")
     if not dot:
         raise ValueError("Graphviz dot is required")
@@ -113,6 +125,7 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
             matched.append(item)
     report = {"insertion_width_pt": spec["width_pt"], "profile": cfg,
               "approved_open_context": list(approved), "candidates": rows,
+              "spacing_search": "grid" if optimize else "presets",
               "manual_review_required": True, "selected": None,
               "scope": "Graph identities, labels, phase membership and edge styles are compared to baseline; source, approximate geometry, and actual rendered label-pair checks are not visual quality or manuscript truth. Review equal-width previews and reject if ports, grouping, readability or claim emphasis suffer."}
     if reference is not None:
@@ -130,10 +143,11 @@ def main(argv=None):
     p.add_argument("--profile", default="default")
     p.add_argument("--palette", default="conference")
     p.add_argument("--reference", type=Path, help="Matched node geometry in graph-content crop")
+    p.add_argument("--optimize", action="store_true", help="Evaluate six additional spacing pairs")
     a = p.parse_args(argv)
     try:
         reference = json.loads(a.reference.read_text(encoding="utf-8")) if a.reference else None
-        result = compose(read_spec(a.spec), a.out, a.open_context, a.profile, a.palette, reference=reference)
+        result = compose(read_spec(a.spec), a.out, a.open_context, a.profile, a.palette, reference=reference, optimize=a.optimize)
         print(json.dumps(result, indent=2))
         return 0 if any(r["eligible_for_review"] for r in result["candidates"][1:]) else 2
     except (OSError, ValueError) as exc:
