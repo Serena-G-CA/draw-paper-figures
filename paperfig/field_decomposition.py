@@ -1,5 +1,7 @@
 """Aligned additive scalar-field panels; schematic values are not model outputs."""
 import argparse
+import base64
+import struct
 import json
 import math
 from pathlib import Path
@@ -53,7 +55,23 @@ def registered_fields(distance, direction, semantics, query):
     return n, values, tuple(query)
 
 
-def render(n=9, *, data=None):
+def background_uri(png):
+    """Embed a user-supplied square PNG; header check, not a full decoder."""
+    if (not isinstance(png, bytes) or not 33 <= len(png) <= 4_000_000
+            or png[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"):
+        raise ValueError("expected a PNG of at most 4 MB")
+    width, height = struct.unpack(">II", png[16:24])
+    if not 1 <= width == height <= 4096:
+        raise ValueError("background must be square, at most 4096 pixels")
+    return "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+
+
+def render(n=9, *, data=None, background=None, opacity=.65):
+    if type(opacity) not in (int, float) or not 0 < opacity <= 1:
+        raise ValueError("opacity must be in (0, 1]")
+    if background is not None and data is None:
+        raise ValueError("background requires supplied score data")
+    image = background_uri(background) if background is not None else None
     if data is None:
         values, q = fields(n)
         qx = qy = q
@@ -66,9 +84,11 @@ def render(n=9, *, data=None):
     for j, name in enumerate(("Combined", "Distance", "Direction", "Semantics")):
         left = 8+121*j
         text(parts, left+50, 12, name, size=10)
+        if image:
+            parts.append(f'<image x="{left}" y="20" width="{size}" height="{size}" href="{image}"/>')
         for i, row in enumerate(values):
             x, y = i % n, i // n
-            parts.append(f'<rect x="{left+x*cell:.6f}" y="{20+y*cell:.6f}" width="{cell:.6f}" height="{cell:.6f}" fill="{color(row[j],limit)}"/>')
+            parts.append(f'<rect x="{left+x*cell:.6f}" y="{20+y*cell:.6f}" width="{cell:.6f}" height="{cell:.6f}" fill="{color(row[j],limit)}" fill-opacity="{opacity if image else 1}"/>')
         parts.append(f'<rect x="{left+qx*cell:.6f}" y="{20+qy*cell:.6f}" width="{cell:.6f}" height="{cell:.6f}" fill="none" stroke="#25282B" stroke-width="1.2"/>')
         if j < 3:
             text(parts, left+110, 73, "=" if j == 0 else "+", size=13)
@@ -85,6 +105,9 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--n", type=int, default=9)
     group.add_argument("--data", type=Path)
+    parser.add_argument("--background", type=Path)
+    parser.add_argument("--opacity", type=float, default=.65)
     args = parser.parse_args()
     data = json.loads(args.data.read_text(encoding="utf-8")) if args.data else None
-    args.output.write_text(render(args.n, data=data), encoding="utf-8")
+    background = args.background.read_bytes() if args.background else None
+    args.output.write_text(render(args.n, data=data, background=background, opacity=args.opacity), encoding="utf-8")
