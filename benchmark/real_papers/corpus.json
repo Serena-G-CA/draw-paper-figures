@@ -408,5 +408,16 @@
     "status": "partial_pilot_compared",
     "round": "rounds/28-gencast-style.md",
     "remaining": "Cropped image previews only, no PDF screenshot or underlying data, no full manuscript or independent visual review."
+  },
+  {
+    "id": "pape-2",
+    "paper": "Parabolic Positional Encoding (NeurIPS 2026 Spotlight)",
+    "url": "https://arxiv.org/pdf/2602.01418v3#page=4",
+    "figure": "2",
+    "focus": "registered additive scalar fields, shared query and signed scale",
+    "split": "development",
+    "status": "pending",
+    "round": "rounds/31-pape.md",
+    "remaining": "No rendered comparison, actual attention data, original image, compiled math labels or independent review."
   }
 ]
