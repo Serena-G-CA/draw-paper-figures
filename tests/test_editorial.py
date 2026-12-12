@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from paperfig.core import compile_dot, SpecError
-from paperfig.editorial import compose, fingerprint, concerns, spacing_grid, adaptive_proposals, best_spacing
+from paperfig.editorial import compose, fingerprint, concerns, spacing_grid, adaptive_proposals, best_spacing, search_candidates
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -141,3 +141,18 @@ class EditorialTests(unittest.TestCase):
             if any(r["eligible"] for r in rows[1:4]):
                 self.assertGreater(search["evaluated"],0)
             self.assertIsNone(report["selected"])
+
+    def test_live_search_policy(self):
+        for delta, expected in ((.2,(42,44)),(-.2,(18,44)),(0,(18,44))):
+            trace, observations, feedback = [], {}, {}
+            gen = search_candidates([("editorial-normal",(30,44))],
+                                    observations, 1, trace, feedback)
+            self.assertEqual(next(gen), ("editorial-normal",(30,44)))
+            observations[(30,44)] = .1
+            feedback[(30,44)] = delta
+            self.assertEqual(next(gen)[1],expected)
+            self.assertEqual(len(list(gen)),0)
+            self.assertEqual(len(trace),1)
+        trace = []
+        self.assertEqual(list(search_candidates([],{},8,trace,{})),[])
+        self.assertEqual(trace,[])

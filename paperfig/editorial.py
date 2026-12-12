@@ -38,8 +38,33 @@ def best_spacing(observations):
 
 def spacing_grid():
     """Bounded independent node/rank spacing grid, excluding existing presets."""
-    presets = {(30,44), (20,30), (45,65)}
+    presets = set(PRESET_POINTS.values())
     return [(a,b) for a in (20,30,45) for b in (30,44,65) if (a,b) not in presets]
+
+
+def search_candidates(variants, observations, budget, trace, feedback):
+    """Yield presets, then bounded axial proposals using live render feedback."""
+    yield from variants
+    tried = set(PRESET_POINTS.values())
+    anchor, step = None, 12
+    while len(trace) < budget:
+        best = best_spacing(observations)
+        if best is None:
+            return
+        if best == anchor:
+            step //= 2
+        anchor = best
+        if step < 2:
+            return
+        proposals = adaptive_proposals(anchor, tried, step)
+        # Coverage is only a heuristic for proposal ordering, never a gate.
+        delta = feedback.get(anchor, 0)
+        proposals.sort(key=lambda p: -delta*sum(v-u for v,u in zip(p,anchor)))
+        for a,b in proposals[:budget-len(trace)]:
+            tried.add((a,b))
+            name = f"adaptive-{a}-{b}"
+            trace.append({"id":name,"anchor":list(anchor),"step":step})
+            yield name, (a,b)
 
 
 def fingerprint(graph):
@@ -86,15 +111,9 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
         raise ValueError("explicitly approve at least one nonsemantic process border")
     if len(set(approved)) != len(approved):
         raise ValueError("duplicate approved process ID")
-    baseline = compile_dot(spec, profile, palette)
-    variants = [("baseline", baseline)]
-    for spacing in ("normal", "compact", "spacious"):
-        variants.append(("editorial-"+spacing,
-                         compile_dot(spec, profile, palette, spacing, open_context=approved)))
+    variants = [("baseline", None), *PRESET_POINTS.items()]
     if optimize:
-        for a,b in spacing_grid():
-            variants.append((f"grid-{a}-{b}", compile_dot(spec, profile, palette,
-                             open_context=approved, spacing_points=(a,b))))
+        variants += [(f"grid-{a}-{b}", (a,b)) for a,b in spacing_grid()]
     dot = shutil.which("dot")
     if not dot:
         raise ValueError("Graphviz dot is required")
@@ -104,38 +123,10 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
     write_json(out/"spec.json", spec)
     rows, original, base_checks, base_labels = [], None, None, None
     matched = []
-    points = dict(PRESET_POINTS)
-    tried = set(points.values())
-    observations = {}
-    trace = []
-    pending = []
-    remaining, step, anchor = adaptive_budget, 12, None
-    index = 0
-    while index < len(variants) or remaining:
-        if index == len(variants):
-            best = best_spacing(observations)
-            if best is None:
-                break
-            if not pending:
-                if anchor == best:
-                    step //= 2
-                anchor = best
-                while step >= 2 and not pending:
-                    pending = adaptive_proposals(anchor, tried, step)
-                    if not pending:
-                        step //= 2
-                if not pending:
-                    break
-            a,b = pending.pop(0)
-            name = f"adaptive-{a}-{b}"
-            points[name] = (a,b)
-            tried.add((a,b))
-            variants.append((name, compile_dot(spec, profile, palette,
-                             open_context=approved, spacing_points=(a,b))))
-            trace.append({"id":name,"anchor":list(anchor),"step":step})
-            remaining -= 1
-        name, source = variants[index]
-        index += 1
+    observations, feedback, trace = {}, {}, []
+    for name, point in search_candidates(variants, observations, adaptive_budget, trace, feedback):
+        source = compile_dot(spec, profile, palette, open_context=approved if point else (),
+                             spacing_points=point)
         folder = out/name
         folder.mkdir()
         src, svg = folder/"figure.dot", folder/"figure.svg"
@@ -177,8 +168,9 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
                 except (ValueError, KeyError, TypeError) as exc:
                     row["reference_geometry_error"] = str(exc)
             matched.append(item)
-            if name in points and item["eligible_for_review"] and "geometry" in item:
-                observations[points[name]] = compare(reference, item["geometry"])["loss"]
+            if point and item["eligible_for_review"] and "composition_feedback" in row:
+                observations[point] = compare(reference, item["geometry"])["loss"]
+                feedback[point] = row["composition_feedback"]["delta"]["node_box_coverage"]
     report = {"insertion_width_pt": spec["width_pt"], "profile": cfg,
               "approved_open_context": list(approved), "candidates": rows,
               "spacing_search": "adaptive" if adaptive_budget else "grid" if optimize else "presets",
