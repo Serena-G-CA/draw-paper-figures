@@ -15,6 +15,7 @@ from .publication import options
 from .quality import graphviz_geometry
 from .typography import check_svg
 from ._svg import write_json
+from .reference_geometry import geometry, graph_landmarks, rank
 
 
 def fingerprint(graph):
@@ -42,9 +43,13 @@ def concerns(typ, geom):
             len(geom.get("edge_crossings", {}).get("pairs", [])))
 
 
-def compose(spec, out, approved=(), profile="default", palette="conference"):
+def compose(spec, out, approved=(), profile="default", palette="conference", *, reference=None):
     """Retain all candidates and raster previews; no automatic aesthetic winner."""
     validate(spec)
+    if reference is not None:
+        geometry(**reference)
+        if not set(reference["landmarks"]) <= {node["id"] for node in spec["nodes"]}:
+            raise ValueError("reference landmarks must match scientific node IDs")
     cfg = options(profile, palette)
     approved = tuple(approved)
     if not approved:
@@ -64,6 +69,7 @@ def compose(spec, out, approved=(), profile="default", palette="conference"):
     out.mkdir(parents=True, exist_ok=False)
     write_json(out/"spec.json", spec)
     rows, original, base_checks, base_labels = [], None, None, None
+    matched = []
     for name, source in variants:
         folder = out/name
         folder.mkdir()
@@ -97,10 +103,21 @@ def compose(spec, out, approved=(), profile="default", palette="conference"):
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             row.update(status="failed", reason=str(exc), eligible_for_review=False)
         rows.append(row)
+        if reference is not None:
+            item = {"id": name, "eligible_for_review": row.get("eligible_for_review", False)}
+            if row["status"] == "rendered":
+                try:
+                    item["geometry"] = graph_landmarks(graph, reference["landmarks"])
+                except (ValueError, KeyError, TypeError) as exc:
+                    row["reference_geometry_error"] = str(exc)
+            matched.append(item)
     report = {"insertion_width_pt": spec["width_pt"], "profile": cfg,
               "approved_open_context": list(approved), "candidates": rows,
               "manual_review_required": True, "selected": None,
               "scope": "Graph identities, labels, phase membership and edge styles are compared to baseline; source, approximate geometry, and actual rendered label-pair checks are not visual quality or manuscript truth. Review equal-width previews and reject if ports, grouping, readability or claim emphasis suffer."}
+    if reference is not None:
+        write_json(out/"reference.json", reference)
+        report["reference_ranking"] = rank(reference, matched)
     write_json(out/"composition.json", report)
     return report
 
@@ -112,9 +129,11 @@ def main(argv=None):
     p.add_argument("--open-context", nargs="+", required=True, metavar="PROCESS_ID")
     p.add_argument("--profile", default="default")
     p.add_argument("--palette", default="conference")
+    p.add_argument("--reference", type=Path, help="Matched node geometry in graph-content crop")
     a = p.parse_args(argv)
     try:
-        result = compose(read_spec(a.spec), a.out, a.open_context, a.profile, a.palette)
+        reference = json.loads(a.reference.read_text(encoding="utf-8")) if a.reference else None
+        result = compose(read_spec(a.spec), a.out, a.open_context, a.profile, a.palette, reference=reference)
         print(json.dumps(result, indent=2))
         return 0 if any(r["eligible_for_review"] for r in result["candidates"][1:]) else 2
     except (OSError, ValueError) as exc:

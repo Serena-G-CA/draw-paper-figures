@@ -5,3 +5,9 @@ Use the existing reference landmark ruler (separate PR) or manually measured box
 Run python -m paperfig.reference_geometry input.json report.json. Input keys: reference (geometry), candidates (array of id, geometry, eligible_for_review). The last flag must come from an independent semantic and quality audit, not a visual similarity threshold.
 
 The algorithm measures center displacement, size displacement, and page aspect difference in insertion-width units. Equal weights are a provisional engineering choice, not learned perceptual weights. It ranks supplied candidate geometries and retains invalid candidates. It does not automatically detect landmarks in raster images, generate candidates, modify layouts, validate the eligibility flag, or establish aesthetic quality. The actual paper comparison, renderer integration, multimodal critic, and independent benchmark are still pending.
+
+## Editorial renderer integration
+
+Run python -m paperfig.editorial SPEC.json --out build/reference --open-context PROCESS_ID --reference reference.json.
+
+The reference uses the same geometry schema, with landmark names matching spec node IDs. Crop the reference to the graph content rectangle (Graphviz bb), not SVG padding. Graphviz node boxes are extracted automatically for each of the existing four rendered compositions. The report includes the geometric ranking, but only candidates satisfying the existing scientific graph identity, no proxy regression, rendered label overlap and raster gates may be preferred. The reference is retained in the output bundle. No candidate is automatically accepted for publication. This is finite candidate search, not unrestricted iterative reflow; raster landmark detection, real-paper comparisons and independent ratings remain pending.
