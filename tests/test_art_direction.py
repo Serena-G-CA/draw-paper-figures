@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from paperfig.art_direction import screen
+from paperfig.art_direction import screen, composition_metrics, composition_feedback
 
 
 class ArtDirectionTests(unittest.TestCase):
@@ -47,3 +47,20 @@ class ArtDirectionTests(unittest.TestCase):
         result = self.scan("")
         self.assertEqual(result["review_prompts"], [])
         self.assertTrue(result["manual_review_required"])
+
+    def test_composition_metrics_union(self):
+        page = {"width":100,"height":100,"landmarks":{"a":[0,0,50,50],"b":[0,0,50,50]}}
+        result = composition_metrics(page)
+        self.assertAlmostEqual(result["node_box_coverage"],.25)
+        self.assertEqual(result["area_weighted_center"],[.25,.25])
+        self.assertEqual(result["similar_area_group"],2)
+        self.assertEqual(composition_feedback(page,page)["review_prompts"],[])
+
+    def test_reference_relative_feedback(self):
+        ref = {"width":100,"height":100,"landmarks":{"a":[0,0,20,20]}}
+        cand = {"width":100,"height":100,"landmarks":{"a":[60,60,40,40]}}
+        report = composition_feedback(ref,cand)
+        self.assertEqual({p["issue"] for p in report["review_prompts"]},
+                         {"coverage_difference","center_difference"})
+        self.assertTrue(report["manual_review_required"])
+        self.assertNotIn("score",report)

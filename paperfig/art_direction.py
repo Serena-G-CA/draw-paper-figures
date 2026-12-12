@@ -6,6 +6,7 @@ import math
 from xml.etree import ElementTree as ET
 
 from .typography import SVG
+from .reference_geometry import geometry
 
 SHAPES = {"rect", "circle", "ellipse", "line", "polyline", "polygon", "path"}
 SKIP = {"defs", "metadata", "title", "desc", "clipPath", "mask", "marker", "pattern", "symbol"}
@@ -72,6 +73,57 @@ def screen(path):
             "limitations": sorted(limitations),
             "manual_review_required": True,
             "scope": "Source counts only; no actual visibility, rendered geometry, scientific fidelity or aesthetic score."}
+
+
+def composition_metrics(page):
+    """Advisory node-box proxies, not pixel saliency or aesthetic scoring."""
+    aspect, boxes = geometry(**page)
+    areas = {k:w*h for k,(x,y,w,h) in boxes.items()}
+    total = sum(areas.values())
+    cx = sum(boxes[k][0]*a for k,a in areas.items())/total
+    cy = sum(boxes[k][1]*a for k,a in areas.items())/total/aspect
+    # Exact union area of axis-aligned boxes; overlaps are not double counted.
+    edges = sorted({x+s*w/2 for x,y,w,h in boxes.values() for s in (-1,1)})
+    covered = 0.
+    for left,right in zip(edges,edges[1:]):
+        intervals = sorted((y-h/2,y+h/2) for x,y,w,h in boxes.values()
+                           if x-w/2 < right and x+w/2 > left)
+        end = -math.inf
+        length = 0.
+        for lo,hi in intervals:
+            length += max(0.,hi-max(lo,end))
+            end = max(end,hi)
+        covered += (right-left)*length
+    repeat = max(sum(abs(a-b)<=.1*min(a,b) for b in areas.values())
+                 for a in areas.values())
+    return {"node_count":len(boxes), "node_box_coverage":min(1.,covered/aspect),
+            "area_weighted_center":[cx,cy], "similar_area_group":repeat,
+            "largest_node_area_share":max(areas.values())/total}
+
+
+def composition_feedback(reference, candidate):
+    """Report differences, not universal ideals of balance or symmetry."""
+    ref, cand = composition_metrics(reference), composition_metrics(candidate)
+    delta = {k:cand[k]-ref[k] for k in ("node_box_coverage","similar_area_group",
+                                        "largest_node_area_share")}
+    delta["area_weighted_center"] = [b-a for a,b in zip(ref["area_weighted_center"],
+                                                       cand["area_weighted_center"])]
+    prompts = []
+    if abs(delta["node_box_coverage"]) > .10:
+        prompts.append({"issue":"coverage_difference","action":"review_spacing",
+                        "detail":"Compare spacing candidates; box coverage is not actual ink or whitespace."})
+    if max(map(abs,delta["area_weighted_center"])) > .10:
+        prompts.append({"issue":"center_difference","action":"review_focal_placement",
+                        "detail":"Inspect relative placement of the scientific focal object."})
+    if delta["similar_area_group"] >= 2:
+        prompts.append({"issue":"repetition_difference","action":"review_glyph_identity",
+                        "detail":"Keep required repeated objects; consider nonsemantic border removal only with approval."})
+    if abs(delta["largest_node_area_share"]) > .15:
+        prompts.append({"issue":"hierarchy_difference","action":"review_focal_hierarchy",
+                        "detail":"Check whether relative node sizes convey the intended scientific claim."})
+    return {"reference":ref,"candidate":cand,"delta":delta,"review_prompts":prompts,
+            "manual_review_required":True,
+            "scope":"Matched node-box proxies; not raster perception, actual ink, or aesthetic judgment."}
 
 
 def main(argv=None):
