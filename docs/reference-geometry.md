@@ -15,3 +15,7 @@ The reference uses the same geometry schema, with landmark names matching spec n
 ## Bounded spacing optimization
 
 Add --optimize to the editorial reference command to evaluate ten total candidates: the original four and six additional independent node/rank spacing combinations. The compiler accepts an optional validated pair of integer hundredths of an inch; all scientific graph identities and existing quality gates remain unchanged. The grid includes the original candidates, so non-increasing best eligible geometric loss is by construction, not empirical evidence of better aesthetics. Runtime increases with six extra render bundles. No reference image detection, learned weights, unrestricted reflow or multimodal model is introduced.
+
+## Adaptive spacing feedback
+
+Use --adaptive-budget 8 instead of --optimize. Four original renders are retained; the additional render budget is capped at 12. The search starts from the best eligible measured editorial preset, tries axial neighbors with step 12 hundredths of an inch, and halves the step when a neighborhood fails to improve. Already tried coordinates are excluded and every attempted render is retained. If no eligible editorial preset exists, search stops rather than relaxing gates. The trace records anchor, step and candidate ID. This is deterministic local search, not global optimization or a learned visual critic. No actual paper-level improvement or cost advantage over the grid has been measured.
