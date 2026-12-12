@@ -15,7 +15,24 @@ from .publication import options
 from .quality import graphviz_geometry
 from .typography import check_svg
 from ._svg import write_json
-from .reference_geometry import geometry, graph_landmarks, rank
+from .reference_geometry import geometry, graph_landmarks, rank, compare
+
+
+PRESET_POINTS = {"editorial-normal": (30,44), "editorial-compact": (20,30),
+                 "editorial-spacious": (45,65)}
+
+
+def adaptive_proposals(anchor, tried, step):
+    """Deterministic axial neighbors; clamp to the compiler's safe domain."""
+    a,b = anchor
+    points = [(a-step,b),(a+step,b),(a,b-step),(a,b+step)]
+    return list(dict.fromkeys((x,y) for x,y in points
+                              if 10 <= x <= 90 and 10 <= y <= 90 and (x,y) not in tried))
+
+
+def best_spacing(observations):
+    """Only quality-eligible, measured candidates may guide the next round."""
+    return min(observations, key=lambda p:(observations[p],p)) if observations else None
 
 
 def spacing_grid():
@@ -49,10 +66,14 @@ def concerns(typ, geom):
             len(geom.get("edge_crossings", {}).get("pairs", [])))
 
 
-def compose(spec, out, approved=(), profile="default", palette="conference", *, reference=None, optimize=False):
+def compose(spec, out, approved=(), profile="default", palette="conference", *, reference=None, optimize=False, adaptive_budget=0):
     """Retain all candidates and raster previews; no automatic aesthetic winner."""
     validate(spec)
-    if optimize and reference is None:
+    if type(adaptive_budget) is not int or not 0 <= adaptive_budget <= 12:
+        raise ValueError("adaptive budget must be an integer in [0,12]")
+    if optimize and adaptive_budget:
+        raise ValueError("choose grid or adaptive search, not both")
+    if (optimize or adaptive_budget) and reference is None:
         raise ValueError("optimization requires reference geometry")
     if reference is not None:
         geometry(**reference)
@@ -82,7 +103,38 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
     write_json(out/"spec.json", spec)
     rows, original, base_checks, base_labels = [], None, None, None
     matched = []
-    for name, source in variants:
+    points = dict(PRESET_POINTS)
+    tried = set(points.values())
+    observations = {}
+    trace = []
+    pending = []
+    remaining, step, anchor = adaptive_budget, 12, None
+    index = 0
+    while index < len(variants) or remaining:
+        if index == len(variants):
+            best = best_spacing(observations)
+            if best is None:
+                break
+            if not pending:
+                if anchor == best:
+                    step //= 2
+                anchor = best
+                while step >= 2 and not pending:
+                    pending = adaptive_proposals(anchor, tried, step)
+                    if not pending:
+                        step //= 2
+                if not pending:
+                    break
+            a,b = pending.pop(0)
+            name = f"adaptive-{a}-{b}"
+            points[name] = (a,b)
+            tried.add((a,b))
+            variants.append((name, compile_dot(spec, profile, palette,
+                             open_context=approved, spacing_points=(a,b))))
+            trace.append({"id":name,"anchor":list(anchor),"step":step})
+            remaining -= 1
+        name, source = variants[index]
+        index += 1
         folder = out/name
         folder.mkdir()
         src, svg = folder/"figure.dot", folder/"figure.svg"
@@ -123,9 +175,13 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
                 except (ValueError, KeyError, TypeError) as exc:
                     row["reference_geometry_error"] = str(exc)
             matched.append(item)
+            if name in points and item["eligible_for_review"] and "geometry" in item:
+                observations[points[name]] = compare(reference, item["geometry"])["loss"]
     report = {"insertion_width_pt": spec["width_pt"], "profile": cfg,
               "approved_open_context": list(approved), "candidates": rows,
-              "spacing_search": "grid" if optimize else "presets",
+              "spacing_search": "adaptive" if adaptive_budget else "grid" if optimize else "presets",
+              "adaptive_search": {"budget": adaptive_budget, "evaluated": len(trace),
+                                  "trace": trace, "best_spacing": best_spacing(observations)} if adaptive_budget else None,
               "manual_review_required": True, "selected": None,
               "scope": "Graph identities, labels, phase membership and edge styles are compared to baseline; source, approximate geometry, and actual rendered label-pair checks are not visual quality or manuscript truth. Review equal-width previews and reject if ports, grouping, readability or claim emphasis suffer."}
     if reference is not None:
@@ -144,10 +200,11 @@ def main(argv=None):
     p.add_argument("--palette", default="conference")
     p.add_argument("--reference", type=Path, help="Matched node geometry in graph-content crop")
     p.add_argument("--optimize", action="store_true", help="Evaluate six additional spacing pairs")
+    p.add_argument("--adaptive-budget", type=int, default=0, help="At most 12 additional adaptive renders")
     a = p.parse_args(argv)
     try:
         reference = json.loads(a.reference.read_text(encoding="utf-8")) if a.reference else None
-        result = compose(read_spec(a.spec), a.out, a.open_context, a.profile, a.palette, reference=reference, optimize=a.optimize)
+        result = compose(read_spec(a.spec), a.out, a.open_context, a.profile, a.palette, reference=reference, optimize=a.optimize, adaptive_budget=a.adaptive_budget)
         print(json.dumps(result, indent=2))
         return 0 if any(r["eligible_for_review"] for r in result["candidates"][1:]) else 2
     except (OSError, ValueError) as exc:

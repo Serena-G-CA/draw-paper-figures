@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from paperfig.core import compile_dot, SpecError
-from paperfig.editorial import compose, fingerprint, concerns, spacing_grid
+from paperfig.editorial import compose, fingerprint, concerns, spacing_grid, adaptive_proposals, best_spacing
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -110,4 +110,34 @@ class EditorialTests(unittest.TestCase):
             new = [r["loss"] for r in rows if r["eligible"]]
             if old:
                 self.assertLessEqual(min(new),min(old))
+            self.assertIsNone(report["selected"])
+
+    def test_adaptive_policy(self):
+        self.assertEqual(adaptive_proposals((10,10), {(22,10)}, 12), [(10,22)])
+        self.assertEqual(best_spacing({(20,30):.2,(30,44):.1}), (30,44))
+        self.assertEqual(best_spacing({(20,30):.1,(30,44):.1}), (20,30))
+        self.assertIsNone(best_spacing({}))
+        for bad in (-1,13,True):
+            with self.assertRaises(ValueError):
+                compose(self.spec,"unused",["context"],adaptive_budget=bad)
+        with self.assertRaises(ValueError):
+            compose(self.spec,"unused",["context"],adaptive_budget=1)
+
+    @unittest.skipUnless(shutil.which("dot") and shutil.which("inkscape"), "render tools required")
+    def test_adaptive_reference(self):
+        reference = {"width":100,"height":60,"landmarks":{"context":[10,10,20,10]}}
+        with tempfile.TemporaryDirectory() as tmp:
+            report = compose(self.spec,Path(tmp)/"adaptive",["context"],palette="classic",
+                             reference=reference,adaptive_budget=3)
+            search = report["adaptive_search"]
+            rows = report["reference_ranking"]["candidates"]
+            self.assertLessEqual(search["evaluated"],3)
+            self.assertEqual(len(rows),4+search["evaluated"])
+            self.assertEqual(len({r["id"] for r in rows}),len(rows))
+            old = [r["loss"] for r in rows[:4] if r["eligible"]]
+            new = [r["loss"] for r in rows if r["eligible"]]
+            if old:
+                self.assertLessEqual(min(new),min(old))
+            if any(r["eligible"] for r in rows[1:4]):
+                self.assertGreater(search["evaluated"],0)
             self.assertIsNone(report["selected"])
