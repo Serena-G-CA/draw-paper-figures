@@ -55,16 +55,83 @@ async function render(){
 }
 function sizeSvg(){const svg=$("canvas").querySelector("svg");if(svg&&project)svg.style.width=(project.layout.width*4/3*Number($("zoom").value)/100)+"px";}
 // Reference state is deliberately outside project/history/API/export payloads.
-let reference=null, referenceSeq=0;
+let reference=null, referenceSeq=0, referencePoints=[], measuring=false;
 function referenceFit(width,height,pixelsX,pixelsY){
  if(![width,height,pixelsX,pixelsY].every(x=>Number.isFinite(x)&&x>0))throw Error("Invalid reference dimensions.");
  const scale=Math.min(width/pixelsX,height/pixelsY);
- return {scale, mismatch:Math.abs((width/height)/(pixelsX/pixelsY)-1)>.01};
+ return {scale, x:(width-pixelsX*scale)/2, y:(height-pixelsY*scale)/2,
+         mismatch:Math.abs((width/height)/(pixelsX/pixelsY)-1)>.01};
 }
+function referencePixel(x,y,fit,width,height){
+ const u=(x-fit.x)/fit.scale,v=(y-fit.y)/fit.scale;
+ if(![u,v].every(Number.isFinite)||u<0||v<0||u>width||v>height)return null;
+ return [u,v];
+}
+function referenceMetrics(a,b,fit){
+ const dx=b[0]-a[0],dy=b[1]-a[1];
+ return {dx,dy,distance:Math.hypot(dx,dy),dxPt:dx*fit.scale,dyPt:dy*fit.scale,distancePt:Math.hypot(dx,dy)*fit.scale};
+}
+function setMeasuring(active){
+ measuring=!!active;
+ $("referenceMeasure").setAttribute("aria-pressed",String(measuring));
+ $("referenceMeasure").textContent=measuring?"Stop measuring":"Measure two points";
+ $("canvas").classList.toggle("measuring",measuring);
+}
+function drawReferenceRuler(){
+ const stage=$("canvas").querySelector(".figure-stage");
+ if(stage)stage.querySelector(".reference-ruler")?.remove();
+ if(!reference||!project||!referencePoints.length){
+  $("referenceReading").textContent=measuring?"Select first landmark.":"No measurement.";return;
+ }
+ const {width,height}=project.layout,fit=referenceFit(width,height,reference.width,reference.height);
+ const fmt=n=>n.toFixed(2);
+ const [a,b]=referencePoints;
+ const prefix="A: ("+a.map(fmt).join(", ")+") px";
+ if(!b)$("referenceReading").textContent=prefix+"\nSelect second landmark.";
+ else{
+  const m=referenceMetrics(a,b,fit);
+  $("referenceReading").textContent=prefix+" · B: ("+b.map(fmt).join(", ")+") px\n"
+   +"Δx "+fmt(m.dx)+" px · Δy "+fmt(m.dy)+" px · Distance "+fmt(m.distance)+" px\n"
+   +"Fitted: Δx "+fmt(m.dxPt)+" pt · Δy "+fmt(m.dyPt)+" pt · Distance "+fmt(m.distancePt)+" pt"
+   +(fit.mismatch?"\nAspect ratios differ: fitted coordinates only.":"");
+ }
+ if(!stage||!$("referenceVisible").checked)return;
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+ svg.setAttribute("class","reference-ruler");svg.setAttribute("viewBox","0 0 "+width+" "+height);
+ svg.setAttribute("aria-hidden","true");
+ const coords=referencePoints.map(([x,y])=>[fit.x+x*fit.scale,fit.y+y*fit.scale]);
+ function shape(tag,attrs){
+  const el=document.createElementNS(ns,tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+  svg.append(el);
+ }
+ if(b)shape("line",{x1:coords[0][0],y1:coords[0][1],x2:coords[1][0],y2:coords[1][1],stroke:"#b03a24","stroke-width":1.2,"vector-effect":"non-scaling-stroke","stroke-dasharray":"4 3"});
+ for(const [x,y] of coords)shape("circle",{cx:x,cy:y,r:Math.max(1,width/200),fill:"#fff",stroke:"#b03a24","stroke-width":1.2,"vector-effect":"non-scaling-stroke"});
+ stage.append(svg);
+}
+function resetRuler(){
+ referencePoints=[];setMeasuring(false);drawReferenceRuler();
+}
+function captureReferencePoint(x,y){
+ if(!reference||!project||!$("referenceVisible").checked)return;
+ const {width,height}=project.layout,fit=referenceFit(width,height,reference.width,reference.height);
+ const p=referencePixel(x,y,fit,reference.width,reference.height);
+ if(!p){status("Choose a landmark inside the reference image, not its letterbox.",true);return;}
+ if(referencePoints.length===2)referencePoints=[];
+ referencePoints.push(p);
+ if(referencePoints.length===2)setMeasuring(false);
+ drawReferenceRuler();
+}
+$("referenceMeasure").onclick=()=>{
+ if(!reference||!project){status("Load a reference and an editable figure first.",true);return;}
+ if(measuring){setMeasuring(false);drawReferenceRuler();return;}
+ $("referenceVisible").checked=true;referencePoints=[];setMeasuring(true);showReference();
+};
+$("referenceReset").onclick=resetRuler;
 function showReference(){
  const stage=$("canvas").querySelector(".figure-stage");
  if(stage)stage.querySelector(".reference-overlay")?.remove();
- if(!reference){$("referenceInfo").textContent="No reference loaded.";return;}
+ if(!reference){$("referenceInfo").textContent="No reference loaded.";drawReferenceRuler();return;}
  let info=reference.width+" × "+reference.height+" px · local only";
  if(stage&&project){
   const fit=referenceFit(project.layout.width,project.layout.height,reference.width,reference.height);
@@ -76,15 +143,15 @@ function showReference(){
   img.style.opacity=Number($("referenceOpacity").value)/100;
   stage.append(img);
  }else info+=" · Load a figure to compare.";
- $("referenceInfo").textContent=info;
+ $("referenceInfo").textContent=info;drawReferenceRuler();
 }
 function clearReference(){
  ++referenceSeq;
  if(reference)URL.revokeObjectURL(reference.url);
- reference=null;$("referenceFile").value="";showReference();
+ reference=null;$("referenceFile").value="";resetRuler();showReference();
 }
 $("referenceClear").onclick=clearReference;
-$("referenceVisible").onchange=showReference;
+$("referenceVisible").onchange=()=>{if(!$("referenceVisible").checked)setMeasuring(false);showReference();};
 $("referenceOpacity").oninput=()=>{
  const img=$("canvas").querySelector(".reference-overlay");
  if(img)img.style.opacity=Number($("referenceOpacity").value)/100;
@@ -103,7 +170,7 @@ $("referenceFile").onchange=async()=>{
   if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>40000000)
    throw Error("Reference must contain at most 40 million pixels.");
   if(reference)URL.revokeObjectURL(reference.url);
-  reference={url,width:image.naturalWidth,height:image.naturalHeight};retained=true;
+  reference={url,width:image.naturalWidth,height:image.naturalHeight};retained=true;resetRuler();
   $("referenceVisible").checked=true;showReference();
   status("Reference loaded locally. Adjust opacity and inspect the same insertion width; no image is uploaded or exported.");
  }catch(e){if(seq===referenceSeq)status("Reference could not be loaded: "+e.message,true);}
@@ -186,6 +253,7 @@ const round=x=>Math.round(x*1000)/1000;
 function snap(x){let s=Math.max(.1,Number($("snap").value)||.5);return Math.round(x/s)*s;}
 $("canvas").addEventListener("pointerdown",e=>{
  if(busy||!project)return;const svg=$("canvas").querySelector("svg");if(!svg)return;
+ if(measuring){e.preventDefault();const p=localPoint(e,svg);captureReferencePoint(p.x,p.y);return;}
  if(place){const p=localPoint(e,svg),action=place;place=null;task(async()=>{await commit(q=>{let g=q.layout.edges[action.id];if(action.kind==="bend")g.bends.push([snap(p.x),snap(p.y)]);else g.label_at=[snap(p.x),snap(p.y)];});});return;}
  const n=e.target.closest("[data-node]"),edge=e.target.closest("[data-edge]");
  if(n){e.preventDefault();select("n:"+n.dataset.node);let p=localPoint(e,svg),g=project.layout.nodes[n.dataset.node];drag={id:n.dataset.node,el:n,x:g.x,y:g.y,start:p,svg,pointer:e.pointerId,dx:0,dy:0};$("canvas").setPointerCapture(e.pointerId);}
@@ -252,6 +320,7 @@ $("remove").onclick=()=>task(async()=>{
  });select("");status("Element removed. Recheck scientific completeness.");
 });
 document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&measuring){setMeasuring(false);drawReferenceRuler();return;}
  if(!busy&&project&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();$(e.shiftKey?"redo":"undo").click();return;}
  if(busy||!project||!selected.startsWith("n:")||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
  e.preventDefault();let s=Math.max(.1,Number($("snap").value)||.5)*(e.shiftKey?10:1),id=selected.slice(2);

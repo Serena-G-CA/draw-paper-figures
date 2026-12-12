@@ -10,7 +10,7 @@ const doc={
  querySelector:()=>({content:"test-token"}),
  getElementById:id=>{
   if(!elements.has(id))elements.set(id,{
-   addEventListener(){},style:{},value:"",checked:false,
+   addEventListener(){},setAttribute(){},classList:{toggle(){}},style:{},value:"",checked:false,
    querySelector(){return null;},textContent:""
   });
   return elements.get(id);
@@ -32,4 +32,16 @@ run("clearReference()");
 assert.equal(run("reference"),null);
 assert.equal(run("JSON.stringify(project)"),before);
 assert.deepEqual(revoked,["blob:test"]);
-console.log("Reference fit and project isolation checks passed.");
+assert.equal(run("referenceFit(360,180,720,720).x"),90);
+assert.equal(run("referenceFit(360,180,720,720).y"),0);
+assert.equal(run("referencePixel(89,90,referenceFit(360,180,720,720),720,720)"),null);
+assert.equal(run("JSON.stringify(referencePixel(90,90,referenceFit(360,180,720,720),720,720))"),"[0,360]");
+assert.equal(run("referenceMetrics([0,0],[300,400],{scale:.5}).distancePt"),250);
+assert.equal(run("referenceMetrics([10,20],[0,0],{scale:.5}).dxPt"),-5);
+run('reference={url:"blob:second",width:720,height:360};$("referenceVisible").checked=true;setMeasuring(true);captureReferencePoint(0,0);captureReferencePoint(150,100)');
+assert.equal(run("referencePoints.length"),2);
+assert.equal(run("measuring"),false);
+assert.equal(run("JSON.stringify(project)"),before);
+run("resetRuler()");
+assert.equal(run("referencePoints.length"),0);
+console.log("Reference fit, ruler conversion and project isolation checks passed.");
