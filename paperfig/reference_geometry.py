@@ -26,6 +26,39 @@ def geometry(width, height, landmarks):
     return height/width, result
 
 
+def graph_landmarks(graph, names):
+    """Extract matched Graphviz node boxes in graph-relative top-left points.
+
+    Graphviz coordinates exclude SVG outer padding; reference must use the
+    same graph-content crop, not the full rendered page.
+    """
+    x0, y0, x1, y1 = map(float, graph["bb"].split(","))
+    boxes = {}
+    wanted = set(names)
+    for obj in graph.get("objects", []):
+        name = obj.get("name")
+        if name not in wanted or not all(k in obj for k in ("pos", "width", "height")):
+            continue
+        if name in boxes:
+            raise ValueError("duplicate graph landmark")
+        x, y = map(float, obj["pos"].split(","))
+        w, h = 72*float(obj["width"]), 72*float(obj["height"])
+        left, top = x-x0-w/2, y1-y-h/2
+        # Graphviz rounds sizes independently of bounding boxes. Allow only
+        # tiny numerical edge excursions, not genuine out-of-bounds nodes.
+        right, bottom = left+w, top+h
+        width, height = x1-x0, y1-y0
+        if min(left, top) < -.05 or right > width+.05 or bottom > height+.05:
+            raise ValueError("graph landmark outside bounds")
+        left, top = max(0., left), max(0., top)
+        boxes[name] = [left, top, min(width,right)-left, min(height,bottom)-top]
+    if set(boxes) != wanted:
+        raise ValueError("missing graph landmarks")
+    result = {"width":x1-x0, "height":y1-y0, "landmarks":boxes}
+    geometry(**result)
+    return result
+
+
 def compare(reference, candidate):
     """Per-landmark center and size errors, in fractions of insertion width."""
     rh, ref = geometry(**reference)

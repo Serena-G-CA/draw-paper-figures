@@ -1,5 +1,5 @@
 import unittest
-from paperfig.reference_geometry import geometry, compare, rank
+from paperfig.reference_geometry import geometry, compare, rank, graph_landmarks
 
 
 def page(x=10, scale=1):
@@ -29,3 +29,11 @@ class ReferenceGeometryTests(unittest.TestCase):
                 geometry(**bad)
         with self.assertRaises(ValueError):
             compare(page(), dict(width=100,height=60,landmarks={"b":[1,1,1,1]}))
+
+    def test_graph_landmarks(self):
+        graph = {"bb":"10,20,110,80","objects":[
+            {"name":"a","pos":"30,65","width":str(20/72),"height":str(10/72)}]}
+        result = graph_landmarks(graph, ["a"])
+        self.assertAlmostEqual(compare(page(), result)["loss"], 0)
+        with self.assertRaises(ValueError):
+            graph_landmarks(graph, ["missing"])

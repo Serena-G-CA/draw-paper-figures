@@ -70,3 +70,17 @@ class EditorialTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):
                 compose(self.spec,Path(tmp)/"bundle")
+
+    @unittest.skipUnless(shutil.which("dot"), "Graphviz required")
+    def test_reference_feedback(self):
+        reference = {"width":100,"height":60,"landmarks":{"context":[10,10,20,10]}}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/"reference"
+            report = compose(self.spec,out,["context"],palette="classic",reference=reference)
+            ranking = report["reference_ranking"]
+            self.assertEqual(len(ranking["candidates"]),4)
+            self.assertIsNone(ranking["selected"])
+            self.assertTrue(all("loss" in row for row in ranking["candidates"]))
+            self.assertEqual(json.loads((out/"reference.json").read_text()), reference)
+            for row, candidate in zip(ranking["candidates"],report["candidates"]):
+                self.assertEqual(row["eligible"],candidate["eligible_for_review"])
