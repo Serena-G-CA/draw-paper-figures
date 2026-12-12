@@ -7,6 +7,8 @@ description: Create, redraw, improve or critique editable scientific paper figur
 
 Produce a scientifically faithful, editable vector figure. Read only the linked guides needed for the request.
 
+**Mandatory final typography:** follow the [LaTeX-first font contract](docs/latex-typography.md). Use actual Times New Roman (not a silent fallback) for English text, numbers and Latin math letters unless the official venue explicitly requires another family. Author final labels in English LaTeX/TikZ, compile the standalone source with XeLaTeX, inspect the log and actual embedded PDF fonts using `python -m paperfig.latex_proof`, and block final delivery on failures or unavailable checks. SVG/DOT previews do not satisfy this gate.
+
 ## 1. Understand the scientific claim
 
 Read the relevant manuscript, equations, caption and existing figure (if revising). State one claim the figure must communicate. List inputs, operators, states, outputs, evidence and phase boundaries. Preserve arrow direction, payload, units, training-only information and forbidden paths. Flag missing evidence; do not invent measurements, images, timing or dependencies.
