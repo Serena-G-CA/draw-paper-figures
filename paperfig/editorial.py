@@ -16,6 +16,7 @@ from .quality import graphviz_geometry
 from .typography import check_svg
 from ._svg import write_json
 from .reference_geometry import geometry, graph_landmarks, rank, compare
+from .art_direction import composition_feedback
 
 
 PRESET_POINTS = {"editorial-normal": (30,44), "editorial-compact": (20,30),
@@ -172,6 +173,7 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
             if row["status"] == "rendered":
                 try:
                     item["geometry"] = graph_landmarks(graph, reference["landmarks"])
+                    row["composition_feedback"] = composition_feedback(reference, item["geometry"])
                 except (ValueError, KeyError, TypeError) as exc:
                     row["reference_geometry_error"] = str(exc)
             matched.append(item)

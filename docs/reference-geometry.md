@@ -19,3 +19,7 @@ Add --optimize to the editorial reference command to evaluate ten total candidat
 ## Adaptive spacing feedback
 
 Use --adaptive-budget 8 instead of --optimize. Four original renders are retained; the additional render budget is capped at 12. The search starts from the best eligible measured editorial preset, tries axial neighbors with step 12 hundredths of an inch, and halves the step when a neighborhood fails to improve. Already tried coordinates are excluded and every attempted render is retained. If no eligible editorial preset exists, search stops rather than relaxing gates. The trace records anchor, step and candidate ID. This is deterministic local search, not global optimization or a learned visual critic. No actual paper-level improvement or cost advantage over the grid has been measured.
+
+## Composition feedback
+
+Each reference-matched editorial candidate now includes advisory node-box coverage (exact rectangular union), area-weighted centroid, similar-area group size and largest node area share. Differences against the matched reference trigger structured review suggestions for spacing, focal placement, glyph identity and hierarchy. Thresholds are provisional heuristics; these are not pixel saliency, actual whitespace, human preferences or visual-quality scores. They do not override the existing quality gates, change scientific content, or automatically remove borders. All metrics describe only matched landmarks, not the entire figure.
