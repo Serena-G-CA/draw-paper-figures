@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Install render tools
@@ -18,6 +18,8 @@ jobs:
           python3 -m paperfig render examples/independent-audit.json --out build/audit
           python3 -m paperfig render examples/train-deploy.json --out build/train-deploy
           python3 -m paperfig render examples/independent-audit.json --out build/audit-auto --layout auto --palette audit
+          python3 -m paperfig.field_decomposition build/field-decomposition.svg --n 9
+          inkscape build/field-decomposition.svg --export-type=png --export-filename=build/field-decomposition.png
           python3 -m paperfig atlas "forecasting time grid" --limit 3
           python3 -m paperfig proof benchmark/real_papers/rounds/final-coverage-proof.svg --width-pt 540
           node --check paperfig/studio.js
