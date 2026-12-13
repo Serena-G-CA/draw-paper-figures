@@ -13,7 +13,7 @@ from .core import SpecError, compile_dot, read_spec, validate, parse_json
 from .typography import check_svg
 from .publication import options, PROFILES, PALETTES, PALETTE_REGISTRY
 from .quality import pdf_fonts, quality_gate
-from .layout import select_layout, render_dot
+from .layout import select_layout
 from .atlas import search_atlas
 
 from ._svg import write_json
@@ -32,7 +32,7 @@ def render(spec, destination, profile="default", palette="classic", minimum_pt=N
         work = Path(tmp) / "bundle"
         work.mkdir()
         selection, typography, geometry = select_layout(spec, cfg, dot, work, layout)
-        render_dot(dot, work/"figure.dot", work/"figure.pdf", "pdf")
+        subprocess.run([dot, "-Tpdf", str(work / "figure.dot"), "-o", str(work / "figure.pdf")], check=True, capture_output=True, timeout=30)
         actual = typography["source_width_pt"]
         scale = spec["width_pt"] / actual
         minimum = typography["minimum_effective_pt"]

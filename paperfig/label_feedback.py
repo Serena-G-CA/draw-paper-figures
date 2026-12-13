@@ -1,4 +1,5 @@
 """Rendered label-to-label diagnostics for Graphviz SVGs; not all-mark clearance."""
+import csv
 import math
 from pathlib import Path
 import subprocess
@@ -6,7 +7,6 @@ import tempfile
 from xml.etree import ElementTree as ET
 
 from .typography import SVG, length_pt
-from .renderproof import query_bounds
 
 
 def pair_findings(bounds, scale, clearance=1.5):
@@ -65,7 +65,15 @@ def measure(svg, width_pt, inkscape, clearance=1.5):
             source=Path(tmp)/"labels.svg"
             ET.register_namespace("",SVG[1:-1])
             ET.ElementTree(root).write(source,encoding="utf-8",xml_declaration=True)
-            measured = query_bounds(source, inkscape, labels.values())
+            raw=subprocess.run([inkscape,str(source),"--query-all"],check=True,
+                               capture_output=True,text=True,timeout=30).stdout
+        measured={}
+        for row in csv.reader(raw.splitlines()):
+            if len(row)!=5 or row[0] not in labels.values():
+                continue
+            box=tuple(map(float,row[1:]))
+            if all(math.isfinite(v) for v in box) and min(box[2:])>0:
+                measured[row[0]]=box
         bounds={key:measured[ident] for key,ident in labels.items() if ident in measured}
         report.update(status="measured" if len(bounds)==len(labels) else "partial",
                       checked=len(bounds),missing=sorted(set(labels)-set(bounds)),

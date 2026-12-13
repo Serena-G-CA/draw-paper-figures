@@ -107,6 +107,10 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
     validate(spec)
     if type(adaptive_budget) is not int or not 0 <= adaptive_budget <= 12:
         raise ValueError("adaptive budget must be an integer in [0,12]")
+    if type(optimize) is not bool or type(glyph_ablation) is not bool:
+        raise ValueError("optimize and glyph_ablation must be boolean")
+    if not isinstance(approved, (list, tuple)) or any(not isinstance(n, str) for n in approved):
+        raise ValueError("approved process IDs must be a list or tuple of strings")
     if optimize and adaptive_budget:
         raise ValueError("choose grid or adaptive search, not both")
     if (optimize or adaptive_budget) and reference is None:
@@ -116,6 +120,9 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
         if not set(reference["landmarks"]) <= {node["id"] for node in spec["nodes"]}:
             raise ValueError("reference landmarks must match scientific node IDs")
     approved = tuple(approved)
+    roles = {node["id"]:node["role"] for node in spec["nodes"]}
+    if len(set(approved)) != len(approved) or any(roles.get(n) != "process" for n in approved):
+        raise ValueError("approved open-context IDs must be unique process nodes")
     glyphs = glyph_overrides(spec, {} if glyphs is None else glyphs)
     if glyph_ablation and (reference is None or not 1 <= len(glyphs) <= 8):
         raise ValueError("glyph ablation requires reference and 1–8 approved glyphs")
@@ -147,10 +154,10 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
             for node in sorted(glyphs):
                 yield "ablate-"+node, point, {k:v for k,v in glyphs.items() if k != node}
     for name, point, active in candidates():
-        source = compile_dot(spec, profile, palette, open_context=approved if point else (),
-                             spacing_points=point, glyphs=active)
         row = {"id": name, "spacing_points": point, "glyphs": active}
         try:
+            source = compile_dot(spec, profile, palette, open_context=approved if point else (),
+                                 spacing_points=point, glyphs=active)
             graph, audit = render_candidate(source, out/name, spec["width_pt"], cfg, dot, inkscape)
             identity = fingerprint(graph)
             checks, labels = audit.pop("proxy"), audit.pop("labels")
@@ -164,7 +171,7 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
             row["eligible_for_review"] = (same and row["no_proxy_regression"]
                                           and row["no_new_rendered_overlaps"]
                                           and audit["preview"]["status"] == "rendered")
-        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        except (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.SubprocessError) as exc:
             row.update(status="failed", reason=str(exc), eligible_for_review=False)
         rows.append(row)
         if reference is not None:

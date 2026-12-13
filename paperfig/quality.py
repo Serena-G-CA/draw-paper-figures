@@ -11,9 +11,8 @@ def overlap(a, b):
 def composition_review(nodes):
     """Observable geometry flags, not aesthetic judgments."""
     areas = [(n[2]-n[0])*(n[3]-n[1]) for n in nodes]
-    threshold = min(areas)*1.1 if areas else 0
     return {"node_count": len(areas),
-            "similar_node_area_fraction": round(sum(a <= threshold for a in areas)/len(areas),3) if areas else None,
+            "similar_node_area_fraction": round(sum(a <= min(areas)*1.1 for a in areas)/len(areas),3) if areas else None,
             "scope": "Similar areas may be appropriate for matched comparisons; inspect narrative manually."}
 
 

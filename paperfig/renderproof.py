@@ -7,21 +7,6 @@ from xml.etree import ElementTree as ET
 from .typography import SVG, length_pt
 
 
-def query_bounds(path, exe, ids=None):
-    """Read finite positive Inkscape drawing bounds in CSS pixels, once per SVG."""
-    wanted = None if ids is None else set(ids)
-    raw = subprocess.run([exe, str(path), "--query-all"], check=True,
-                         capture_output=True, text=True, timeout=30).stdout
-    boxes = {}
-    for row in csv.reader(raw.splitlines()):
-        if len(row) != 5 or (wanted is not None and row[0] not in wanted):
-            continue
-        box = tuple(map(float, row[1:]))
-        if all(math.isfinite(v) for v in box) and min(box[2:]) > 0:
-            boxes[row[0]] = box
-    return boxes
-
-
 def check_rendered(path, width_pt, padding_pt=2, center_pt=2):
     """Use Inkscape drawing bounds; only explicit text/rectangle pairs."""
     if not all(math.isfinite(x) and x > 0 for x in (width_pt, padding_pt, center_pt)):
@@ -53,7 +38,15 @@ def check_rendered(path, width_pt, padding_pt=2, center_pt=2):
         result["reason"] = "Inkscape unavailable" if not exe else "no annotated text/container pairs"
         return result
     try:
-        boxes = query_bounds(path, exe, {ident for pair in pairs for ident in pair})
+        proc = subprocess.run([exe,str(path),"--query-all"],check=True,
+                              capture_output=True,text=True,timeout=30)
+        boxes = {}
+        for row in csv.reader(proc.stdout.splitlines()):
+            if len(row) != 5:
+                continue
+            x,y,w,h = map(float,row[1:])
+            if all(math.isfinite(v) for v in (x,y,w,h)) and min(w,h)>0:
+                boxes[row[0]] = (x,y,w,h)
     except (OSError,ValueError,subprocess.SubprocessError) as exc:
         result["reason"] = str(exc)
         return result
