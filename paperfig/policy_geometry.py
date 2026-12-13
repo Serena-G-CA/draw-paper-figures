@@ -7,17 +7,21 @@ else:
     import _svg as svg
 
 
-def energy(a):
-    return 12 * (a*a - 0.36)**2
+def mode_squared(o=0):
+    return 0.36 + 0.24 * o
 
 
-def score(a):
-    return -48*a*(a*a - 0.36)
+def energy(a, o=0):
+    return 12 * (a*a - mode_squared(o))**2
 
 
-def density(a):
+def score(a, o=0):
+    return -48*a*(a*a - mode_squared(o))
+
+
+def density(a, o=0):
     # Unnormalized density; the unknown normalizer is deliberately omitted.
-    return math.exp(-energy(a))
+    return math.exp(-energy(a, o))
 
 
 def render():
