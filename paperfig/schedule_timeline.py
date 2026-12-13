@@ -24,6 +24,10 @@ def render(panels, horizon, lanes):
         if not isinstance(name,str) or not 1 <= len(name) <= 50 or not isinstance(events,list) or len(events)>300:
             raise ValueError("invalid panel")
         top = 29+j*stride
+        # Pale guides retain time alignment without boxing the entire lane.
+        for tick in range(1,4):
+            x = left+span*tick/4
+            path(parts,f"M{x} {top+7} V{top+7+len(lanes)*row}",arrow=False,width=.4,color="#D8DDE0")
         text(parts, 8, top, name, anchor="start", weight="bold")
         ends = {lane:0 for lane in lanes}
         by_lane = {lane:[] for lane in lanes}
@@ -41,7 +45,12 @@ def render(panels, horizon, lanes):
                     raise ValueError("overlapping lane intervals")
                 ends[lane] = end
                 x,w = left+span*start/horizon,span*(end-start)/horizon
-                rect(parts,x,y,w,14,*COLORS[kind],attrs='data-event="true"')
+                rect(parts,x,y,w,14,*COLORS[kind],attrs='data-event="true"',radius=0)
+        for barrier in panel.get("barriers", []):
+            if type(barrier) not in (int,float) or not math.isfinite(barrier) or not 0 <= barrier <= horizon:
+                raise ValueError("invalid barrier time")
+            x = left+span*barrier/horizon
+            path(parts,f"M{x} {top+5} V{top+7+len(lanes)*row}",arrow=False,dash=True,width=.8,color="#676D70")
         axis = top+7+len(lanes)*row
         path(parts,f"M{left} {axis} H{left+span}",arrow=False)
         for i in range(5):

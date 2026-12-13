@@ -2,4 +2,6 @@
 
 Reference: https://arxiv.org/pdf/2610.12242#page=6 (Figure 2 also inspected on page 3). Post-reveal development, not held-out. The original Figure 4 uses four vertically stacked schedules with three shared request lanes, consistent model colors, time-aligned intervals, barrier indicators, token labels and latency annotations. The new renderer implements shared linear time scales and categorical interval colors, with idle gaps preserved. Input is an explicit trace; it rejects overlapping intervals in the same lane and out-of-range timestamps. It does not simulate scheduling, infer latency or reproduce the paper's numbers. The bundled two-panel example is synthetic. Missing original features: barriers, token IDs, latency annotations and actual paper traces. No matched-width visual comparison or independent judgment yet; corpus remains pending. CI includes an actual SVG-to-PNG export.
 
-Run: python -m paperfig.schedule_timeline examples/schedule-timeline.json out.svg
+Run: python -m paperfig.schedule_timeline benchmark/real_papers/rounds/tokenrouter/synthetic-trace.json out.svg
+
+Follow-up: square interval ends make duration boundaries explicit, pale aligned time guides replace decorative lane frames, and optional dashed barriers preserve supplied synchronization instants. The barriers in the bundled trace are illustrative, not verified paper data. The trace fixture lives outside examples/ because that directory is reserved for the graph schema. No test exceptions or validation bypasses were introduced. The original comparison is still pending.

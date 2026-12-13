@@ -5,7 +5,7 @@ import unittest
 from xml.etree import ElementTree as ET
 from paperfig.schedule_timeline import render
 
-SPEC = Path(__file__).resolve().parents[1]/"examples"/"schedule-timeline.json"
+SPEC = Path(__file__).resolve().parents[1]/"benchmark"/"real_papers"/"rounds"/"tokenrouter"/"synthetic-trace.json"
 
 
 class ScheduleTimelineTests(unittest.TestCase):
@@ -25,3 +25,13 @@ class ScheduleTimelineTests(unittest.TestCase):
             bad["panels"][0]["events"][1].update(patch)
             with self.assertRaises(ValueError):
                 render(**bad)
+
+    def test_barrier_and_square_intervals(self):
+        data = json.loads(SPEC.read_text())
+        root = ET.fromstring(render(**data))
+        barriers = [e for e in root.iter() if e.get("stroke-dasharray") == "3 2"]
+        self.assertEqual(len(barriers),2)
+        self.assertTrue(all(e.get("rx")=="0" for e in root.iter() if e.get("data-event")=="true"))
+        data["panels"][0]["barriers"]=[13]
+        with self.assertRaises(ValueError):
+            render(**data)

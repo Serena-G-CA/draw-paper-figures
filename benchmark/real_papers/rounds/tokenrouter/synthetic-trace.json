@@ -32,6 +32,10 @@
           "end": 12,
           "kind": "large"
         }
+      ],
+      "barriers": [
+        6,
+        8
       ]
     },
     {
