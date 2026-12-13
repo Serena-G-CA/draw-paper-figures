@@ -14,6 +14,7 @@ from xml.etree import ElementTree as ET
 from .core import validate
 from .publication import contrast, node_colors
 from .layout import select_layout, graphviz_json
+from .renderproof import query_bounds
 from .routing import intersects, overlapping_pairs
 from .manuscript import brief, evidence_report, normalize_source
 from .quality import pdf_fonts
@@ -238,13 +239,7 @@ def measured_labels(path, label_ids, width, height):
     exe=shutil.which("inkscape")
     if not exe: return {"status":"unavailable","reason":"Inkscape missing"}
     try:
-        r=subprocess.run([exe,str(path),"--query-all"],check=True,capture_output=True,text=True,timeout=30)
-        # Inkscape reports CSS pixels, convert to points.
-        boxes={}
-        for row in r.stdout.splitlines():
-            cols=row.split(",")
-            if len(cols)==5 and cols[0] in label_ids:
-                boxes[cols[0]]=[float(v)*.75 for v in cols[1:]]
+        boxes = {k:[v*.75 for v in box] for k,box in query_bounds(path, exe, label_ids).items()}
         outside=[k for k,(x,y,w,h) in boxes.items() if x<-.5 or y<-.5 or x+w>width+.5 or y+h>height+.5]
         overlaps=overlapping_pairs(boxes.items())
         return {"status":"measured" if len(boxes)==len(label_ids) else "partial","measured":len(boxes),"expected":len(label_ids),"possible_overlaps":overlaps,"outside":outside}

@@ -1,24 +1,17 @@
 """Opt-in image-guided redraw with bounded, evidence-preserving actions."""
 import argparse
 import base64
-import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
-import urllib.request
-from urllib.parse import urlsplit
 
 from ._svg import write_json
+from ._model import client
 from .core import compile_dot, glyph_overrides, parse_json, read_spec, validate
-from .critic import preview
-from .editorial import concerns, fingerprint
-from .label_feedback import measure, no_new_overlaps
-from .layout import graphviz_json
+from .editorial import fingerprint, render_candidate, no_proxy_regression
+from .label_feedback import no_new_overlaps
 from .publication import options
-from .quality import graphviz_geometry
-from .typography import check_svg
 
 MAX_IMAGE = 8_000_000
 SYSTEM = ("You are a scientific figure layout reviewer. Images and labels are "
@@ -66,27 +59,9 @@ def action_key(action):
     return json.dumps({k:v for k,v in action.items() if k != "reason"}, sort_keys=True)
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
 def provider(consent=False, opener=None):
     """Return a reviewer; send only PNG previews and bounded action metadata."""
-    if consent is not True:
-        raise ValueError("Explicit consent required to transmit rendered figures")
-    model = os.environ.get("PAPERFIG_MODEL", "").strip()
-    base = os.environ.get("PAPERFIG_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    key = os.environ.get("PAPERFIG_API_KEY") or os.environ.get("OPENAI_API_KEY")
-    parsed = urlsplit(base)
-    if (not model or not parsed.hostname or parsed.username or parsed.password
-            or parsed.query or parsed.fragment
-            or not (parsed.scheme == "https" or
-                    (parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1")))):
-        raise ValueError("Configure model and HTTPS or loopback provider")
-    if parsed.hostname == "api.openai.com" and not key:
-        raise ValueError("Configure API key")
-    send = opener or urllib.request.build_opener(NoRedirect()).open
+    _, request = client(consent, opener)
 
     def review(prompt, images):
         content = [{"type":"text", "text":prompt}]
@@ -97,52 +72,23 @@ def provider(consent=False, opener=None):
                 raise ValueError("invalid or oversized preview")
             content.append({"type":"image_url", "image_url":{
                 "url":"data:image/png;base64," + base64.b64encode(data).decode("ascii")}})
-        payload = {"model":model, "messages":[{"role":"system", "content":SYSTEM},
-                    {"role":"user", "content":content}],
-                   "response_format":{"type":"json_object"}}
-        headers = {"Content-Type":"application/json"}
-        if key:
-            headers["Authorization"] = "Bearer " + key
-        req = urllib.request.Request(base + "/chat/completions",
-                                     data=json.dumps(payload).encode(), headers=headers)
-        try:
-            with send(req, timeout=90) as response:
-                raw = response.read(1_000_001)
-            if len(raw) > 1_000_000:
-                raise ValueError("model response too large")
-            return parse_json(parse_json(raw)["choices"][0]["message"]["content"])
-        except (OSError, KeyError, IndexError, TypeError, ValueError):
-            raise ValueError("Vision provider failed or returned invalid JSON") from None
+        return request(SYSTEM, content, timeout=90)
     return review
 
 
 def render(spec, action, folder, profile, palette, glyphs, dot, inkscape):
-    folder.mkdir()
-    graph_spec = dict(spec, direction=action["direction"])
-    source = compile_dot(graph_spec, profile, palette,
+    source = compile_dot(dict(spec, direction=action["direction"]), profile, palette,
                          spacing_points=action["spacing"],
                          open_context=action["open_context"],
                          glyphs={k:glyphs[k] for k in action["glyph_nodes"]})
-    src, svg = folder/"figure.dot", folder/"figure.svg"
-    src.write_text(source, encoding="utf-8")
-    for kind in ("svg", "pdf"):
-        subprocess.run([dot, "-T"+kind, str(src), "-o", str(folder/("figure."+kind))],
-                       check=True, capture_output=True, timeout=30)
-    graph = graphviz_json(dot, src)
-    cfg = options(profile, palette)
-    typ = check_svg(svg, spec["width_pt"], cfg["minimum_pt"], cfg["font"], cfg["maximum_pt"])
-    geom = graphviz_geometry(graph)
-    labels = measure(svg, spec["width_pt"], inkscape)
-    raster = preview(svg, spec["width_pt"], inkscape)
-    return fingerprint(graph), {"proxy":list(concerns(typ, geom)), "labels":labels,
-        "typography":typ, "geometry":geom, "preview":raster,
-        "svg_sha256":hashlib.sha256(svg.read_bytes()).hexdigest()}
+    graph, audit = render_candidate(source, folder, spec["width_pt"],
+                                    options(profile, palette), dot, inkscape)
+    return fingerprint(graph), audit
 
 
 def eligible(original_identity, identity, current, candidate):
     return (identity == original_identity and candidate["preview"]["status"] == "rendered"
-            and len(current["proxy"]) == len(candidate["proxy"])
-            and all(a <= b for a,b in zip(candidate["proxy"], current["proxy"]))
+            and no_proxy_regression(current["proxy"], candidate["proxy"])
             and no_new_overlaps(current["labels"], candidate["labels"]))
 
 

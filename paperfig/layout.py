@@ -22,15 +22,25 @@ def score_candidate(typography, geometry, height_pt, index):
     """
     if not math.isfinite(height_pt) or height_pt <= 0:
         raise ValueError("invalid candidate height")
-    unknown = int(geometry.get("status") != "estimated")
-    outside = len(geometry.get("possible_outside", []))
-    overlaps = len(geometry.get("possible_overlaps", []))
-    node_overlaps = len(geometry.get("possible_label_node_overlaps", []))
+    return quality_vector(typography, geometry) + (round(height_pt,3), index)
+
+
+def quality_vector(typography, geometry):
+    """Shared defect vector; lower is better, unknown measurements are not passes."""
     crossings = geometry.get("edge_crossings", {})
-    return (unknown, outside, overlaps, node_overlaps, len(typography["errors"]),
-            typography.get("size_violation_pt", 0),
+    return (int(geometry.get("status") != "estimated"),
+            len(geometry.get("possible_outside", [])),
+            len(geometry.get("possible_overlaps", [])),
+            len(geometry.get("possible_label_node_overlaps", [])),
+            len(typography["errors"]), typography.get("size_violation_pt", 0),
             len(typography["warnings"]), int(crossings.get("status") != "estimated"),
-            len(crossings.get("pairs", [])), round(height_pt,3), index)
+            len(crossings.get("pairs", [])))
+
+
+def render_dot(dot, source, target, kind):
+    subprocess.run([dot, "-T"+kind, str(source), "-o", str(target)],
+                   check=True, capture_output=True, timeout=30)
+
 
 def graphviz_json(dot, source):
     return json.loads(subprocess.run([dot,"-Tjson",str(source)],check=True,capture_output=True,text=True,timeout=30).stdout)
@@ -49,7 +59,7 @@ def select_layout(spec, cfg, dot, work, mode, *, graph_out=None):
         try:
             rendered_spec = dict(spec, direction=direction)
             source.write_text(compile_dot(rendered_spec,cfg["profile"],cfg["palette"],spacing),encoding="utf-8")
-            subprocess.run([dot,"-Tsvg",str(source),"-o",str(svg)],check=True,capture_output=True,timeout=30)
+            render_dot(dot, source, svg, "svg")
             root = ET.parse(svg).getroot()
             height = length_pt(root.attrib["height"]) * spec["width_pt"] / length_pt(root.attrib["width"])
             typ = check_svg(svg,spec["width_pt"],cfg["minimum_pt"],cfg["font"],cfg["maximum_pt"])

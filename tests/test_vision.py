@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from paperfig.vision import proposal, judgment, eligible, redraw, provider
+from paperfig._model import client
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = json.loads((ROOT/"examples/independent-audit.json").read_text())
@@ -94,3 +95,17 @@ class VisionTests(unittest.TestCase):
             image = sent[0]["messages"][1]["content"][1]
             self.assertEqual(image["type"],"image_url")
             self.assertTrue(image["image_url"]["url"].startswith("data:image/png;base64,"))
+
+    def test_shared_transport_rejects_untrusted_endpoint(self):
+        for url in ("http://example.org/v1", "https://user:pass@example.org/v1",
+                    "https://example.org/v1?token=x", "https://example.org/v1#fragment"):
+            with patch.dict(os.environ, {"PAPERFIG_MODEL":"mock","PAPERFIG_BASE_URL":url}):
+                with self.assertRaises(ValueError):
+                    client(True)
+
+    def test_shared_transport_rejects_invalid_response(self):
+        with patch.dict(os.environ, {"PAPERFIG_MODEL":"mock","PAPERFIG_BASE_URL":"https://example.org/v1"}):
+            for raw in (b"not json", b"{}", b"x" * 1_000_001):
+                _, request = client(True, lambda *args, **kwargs: io.BytesIO(raw))
+                with self.assertRaises(ValueError):
+                    request("system", "content")
