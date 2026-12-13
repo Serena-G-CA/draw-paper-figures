@@ -38,3 +38,7 @@ Spatial entities may optionally provide faces as ordered lists of 3–12 distinc
 ## Explicit articulated motion (AiM-inspired)
 
 A spatial entity may declare an optional `joint`: `{type: "revolute"|"prismatic", pivot: [x,y,z], axis: [x,y,z], angle: radians}` or `distance` for a prismatic joint. The axis is normalized; revolute points use Rodrigues' formula around the supplied pivot, while prismatic points translate along the supplied axis. The same transform applies to vertices, faces and edges. Static entities omit `joint`. This is a deterministic renderer for author-supplied rigid transforms, not video-based motion estimation, part discovery, RANSAC, physics simulation or automatic kinematic inference. Use the same base geometry and camera scale across state panels; label time/state explicitly.
+
+## Hierarchical rigid parts
+
+An optional entity `parent` names another entity in the same spatial glyph. All base points, pivots and axes are expressed in a common rest frame. Apply the entity's own transform first, then its parent's transform, recursively up the tree. A child without a joint inherits its ancestors' motion. Reject missing parents, cycles and duplicate IDs. Joint validation, axis normalization and rotation coefficients are compiled once per entity rather than per vertex. This does not infer a kinematic tree, solve constraints or validate physical collisions. The projection remains approximate.
