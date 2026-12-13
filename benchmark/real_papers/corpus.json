@@ -430,5 +430,16 @@
     "status": "pending",
     "round": "rounds/40-tokenrouter.md",
     "remaining": "Synthetic trace only; no matched-width rendered comparison, barrier markers, batch IDs, latency validation or independent rating."
+  },
+  {
+    "id": "singapo-1-2",
+    "paper": "SINGAPO (ICLR 2025)",
+    "url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/f2ba7d0d1394609d5ce11853cfd1c9bf-Paper-Conference.pdf#page=2",
+    "figure": "1–2",
+    "focus": "part connectivity, coarse-to-fine representations and matched object states",
+    "split": "development",
+    "status": "pending",
+    "round": "rounds/42-singapo.md",
+    "remaining": "Synthetic part surfaces only; no original assets, physical joint transformation, matched render comparison or independent review."
   }
 ]
