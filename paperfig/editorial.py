@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from collections import Counter
 
-from .core import compile_dot, read_spec, validate
+from .core import compile_dot, read_spec, validate, glyph_overrides
 from .critic import preview
 from .label_feedback import measure, no_new_overlaps
 from .layout import graphviz_json
@@ -92,7 +92,7 @@ def concerns(typ, geom):
             len(geom.get("edge_crossings", {}).get("pairs", [])))
 
 
-def compose(spec, out, approved=(), profile="default", palette="conference", *, reference=None, optimize=False, adaptive_budget=0):
+def compose(spec, out, approved=(), profile="default", palette="conference", *, reference=None, optimize=False, adaptive_budget=0, glyphs=None):
     """Retain all candidates and raster previews; no automatic aesthetic winner."""
     validate(spec)
     if type(adaptive_budget) is not int or not 0 <= adaptive_budget <= 12:
@@ -105,9 +105,12 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
         geometry(**reference)
         if not set(reference["landmarks"]) <= {node["id"] for node in spec["nodes"]}:
             raise ValueError("reference landmarks must match scientific node IDs")
+    glyphs = glyph_overrides(spec, {} if glyphs is None else glyphs)
+    if set(approved) & glyphs.keys():
+        raise ValueError("glyph and open context conflict")
     cfg = options(profile, palette)
     approved = tuple(approved)
-    if not approved:
+    if not approved and not glyphs:
         raise ValueError("explicitly approve at least one nonsemantic process border")
     if len(set(approved)) != len(approved):
         raise ValueError("duplicate approved process ID")
@@ -126,7 +129,7 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
     observations, feedback, trace = {}, {}, []
     for name, point in search_candidates(variants, observations, adaptive_budget, trace, feedback):
         source = compile_dot(spec, profile, palette, open_context=approved if point else (),
-                             spacing_points=point)
+                             spacing_points=point, glyphs=glyphs if point else None)
         folder = out/name
         folder.mkdir()
         src, svg = folder/"figure.dot", folder/"figure.svg"
@@ -172,7 +175,7 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
                 observations[point] = compare(reference, item["geometry"])["loss"]
                 feedback[point] = row["composition_feedback"]["delta"]["node_box_coverage"]
     report = {"insertion_width_pt": spec["width_pt"], "profile": cfg,
-              "approved_open_context": list(approved), "candidates": rows,
+              "approved_open_context": list(approved), "approved_glyphs": glyphs, "candidates": rows,
               "spacing_search": "adaptive" if adaptive_budget else "grid" if optimize else "presets",
               "adaptive_search": {"budget": adaptive_budget, "evaluated": len(trace),
                                   "trace": trace, "best_spacing": best_spacing(observations)} if adaptive_budget else None,
@@ -189,16 +192,18 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("spec", type=Path)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--open-context", nargs="+", required=True, metavar="PROCESS_ID")
+    p.add_argument("--open-context", nargs="+", default=[], metavar="PROCESS_ID")
     p.add_argument("--profile", default="default")
     p.add_argument("--palette", default="conference")
     p.add_argument("--reference", type=Path, help="Matched node geometry in graph-content crop")
     p.add_argument("--optimize", action="store_true", help="Evaluate six additional spacing pairs")
     p.add_argument("--adaptive-budget", type=int, default=0, help="At most 12 additional adaptive renders")
+    p.add_argument("--glyphs", type=Path, help="Author-approved node ID to glyph mapping (JSON)")
     a = p.parse_args(argv)
     try:
         reference = json.loads(a.reference.read_text(encoding="utf-8")) if a.reference else None
-        result = compose(read_spec(a.spec), a.out, a.open_context, a.profile, a.palette, reference=reference, optimize=a.optimize, adaptive_budget=a.adaptive_budget)
+        glyphs = json.loads(a.glyphs.read_text(encoding="utf-8")) if a.glyphs else None
+        result = compose(read_spec(a.spec), a.out, a.open_context, a.profile, a.palette, reference=reference, optimize=a.optimize, adaptive_budget=a.adaptive_budget, glyphs=glyphs)
         print(json.dumps(result, indent=2))
         return 0 if any(r["eligible_for_review"] for r in result["candidates"][1:]) else 2
     except (OSError, ValueError) as exc:

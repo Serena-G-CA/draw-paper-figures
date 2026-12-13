@@ -159,11 +159,33 @@ def quote(text):
     # Force literal strings; prevent Graphviz escape expansion.
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
-def compile_dot(spec, profile="default", palette="classic", spacing="normal", *, open_context=(), spacing_points=None):
+# Explicitly approved semantic alternatives; default visual grammar is unchanged.
+GLYPH_ATTRS = {
+    "document": ("input", "output", "note"),
+    "dataset": ("input", "store", "cylinder"),
+    "operation": ("process", "contribution", "ellipse"),
+    "interface": ("input", "output", "parallelogram"),
+}
+
+
+def glyph_overrides(spec, glyphs):
+    need(isinstance(glyphs, dict), "glyph overrides must be a mapping")
+    roles = {n["id"]: n["role"] for n in spec["nodes"]}
+    for ident, kind in glyphs.items():
+        need(isinstance(kind, str) and kind in GLYPH_ATTRS,
+             "unknown semantic glyph")
+        need(ident in roles and roles[ident] in GLYPH_ATTRS[kind][:-1],
+             "glyph incompatible with node role")
+    return glyphs
+
+
+def compile_dot(spec, profile="default", palette="classic", spacing="normal", *, open_context=(), spacing_points=None, glyphs=None):
     validate(spec)
     allowed = {n["id"] for n in spec["nodes"] if n["role"] == "process"}
     open_context = set(open_context)
     need(open_context <= allowed, "open context must name explicitly approved process nodes")
+    glyphs = glyph_overrides(spec, {} if glyphs is None else glyphs)
+    need(not (open_context & glyphs.keys()), "glyph and open context conflict")
     cfg = options(profile, palette)
     q = quote
     spacings = {"normal": (0.30, 0.44), "compact": (0.20, 0.30), "spacious": (0.45, 0.65)}
@@ -198,6 +220,10 @@ def compile_dot(spec, profile="default", palette="classic", spacing="normal", *,
                 attrs += ["shape=cylinder", 'style="filled"']
             elif n["role"] == "output":
                 attrs += ['penwidth=1.0']
+            if n["id"] in glyphs:
+                # The override is a presentation choice, not a new scientific role.
+                attrs = [a for a in attrs if not a.startswith(("shape=", "style="))]
+                attrs += ["shape=" + GLYPH_ATTRS[glyphs[n["id"]]][-1], 'style="filled"']
             out.append(f"    {q(n['id'])} [{', '.join(attrs)}];")
         out.append("  }")
     for e in spec["edges"]:

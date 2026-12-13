@@ -73,3 +73,7 @@ This optional advisory reports source-level counts of visible-candidate primitiv
 ## Evidence-based development
 
 For a reference-driven iteration, freeze the prompt and manuscript evidence; generate before seeing the reference image; then compare at matched width. Record specific differences in relation form, focal hierarchy, marks, labels and negative space, not vague AI-vs-human judgments. Transfer only the lesson, not the original layout. Use separate development and independent papers, blinded paired review, report ties and failures, and avoid claiming improvement before independent review. See the existing benchmark protocol.
+
+## Explicit semantic glyph alternatives
+
+The editorial compiler accepts an optional author-approved JSON mapping from node ID to glyph: document (input/output), dataset (input/store), operation (process/contribution), interface (input/output). These map to Graphviz note, cylinder, ellipse and parallelogram respectively. Role compatibility is checked, and a node cannot simultaneously be unboxed and assigned a glyph. Use python -m paperfig.editorial SPEC.json --out build/glyph --glyphs glyphs.json. The original baseline remains unchanged; alternatives retain the same graph identity and quality gates. The role check is a limited presentation guard, not automatic scientific object recognition. Authors must decide whether a glyph is semantically truthful. No new schema fields or dependencies.
