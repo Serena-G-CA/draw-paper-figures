@@ -18,8 +18,9 @@
     "split": "development",
     "status": "partial_pilot_compared",
     "round": "rounds/04-policy-geometry.md",
-    "remaining": "Exact original energy geometry, integrated operator/field composition, learned policy data, insertion proof and independent review",
-    "followup_round": "rounds/44-conditional-policy.md"
+    "remaining": "Exact original energy geometry, learned policy data, insertion proof and independent review",
+    "followup_round": "rounds/44-conditional-policy.md",
+    "integration_round": "rounds/45-integrated-policy.md"
   },
   {
     "id": "dp-2",
