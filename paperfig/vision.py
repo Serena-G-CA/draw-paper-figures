@@ -2,14 +2,12 @@
 import argparse
 import base64
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
-import urllib.request
-from urllib.parse import urlsplit
 
 from ._svg import write_json
+from ._model import client
 from .core import compile_dot, glyph_overrides, parse_json, read_spec, validate
 from .editorial import fingerprint, render_candidate, no_proxy_regression
 from .label_feedback import no_new_overlaps
@@ -61,27 +59,9 @@ def action_key(action):
     return json.dumps({k:v for k,v in action.items() if k != "reason"}, sort_keys=True)
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
 def provider(consent=False, opener=None):
     """Return a reviewer; send only PNG previews and bounded action metadata."""
-    if consent is not True:
-        raise ValueError("Explicit consent required to transmit rendered figures")
-    model = os.environ.get("PAPERFIG_MODEL", "").strip()
-    base = os.environ.get("PAPERFIG_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    key = os.environ.get("PAPERFIG_API_KEY") or os.environ.get("OPENAI_API_KEY")
-    parsed = urlsplit(base)
-    if (not model or not parsed.hostname or parsed.username or parsed.password
-            or parsed.query or parsed.fragment
-            or not (parsed.scheme == "https" or
-                    (parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1")))):
-        raise ValueError("Configure model and HTTPS or loopback provider")
-    if parsed.hostname == "api.openai.com" and not key:
-        raise ValueError("Configure API key")
-    send = opener or urllib.request.build_opener(NoRedirect()).open
+    _, request = client(consent, opener)
 
     def review(prompt, images):
         content = [{"type":"text", "text":prompt}]
@@ -92,22 +72,7 @@ def provider(consent=False, opener=None):
                 raise ValueError("invalid or oversized preview")
             content.append({"type":"image_url", "image_url":{
                 "url":"data:image/png;base64," + base64.b64encode(data).decode("ascii")}})
-        payload = {"model":model, "messages":[{"role":"system", "content":SYSTEM},
-                    {"role":"user", "content":content}],
-                   "response_format":{"type":"json_object"}}
-        headers = {"Content-Type":"application/json"}
-        if key:
-            headers["Authorization"] = "Bearer " + key
-        req = urllib.request.Request(base + "/chat/completions",
-                                     data=json.dumps(payload).encode(), headers=headers)
-        try:
-            with send(req, timeout=90) as response:
-                raw = response.read(1_000_001)
-            if len(raw) > 1_000_000:
-                raise ValueError("model response too large")
-            return parse_json(parse_json(raw)["choices"][0]["message"]["content"])
-        except (OSError, KeyError, IndexError, TypeError, ValueError):
-            raise ValueError("Vision provider failed or returned invalid JSON") from None
+        return request(SYSTEM, content, timeout=90)
     return review
 
 
