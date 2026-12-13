@@ -19,6 +19,18 @@ AUDIT = {"proxy":[0,0], "preview":{"status":"rendered"},
          "labels":{"status":"measured", "labels":2, "findings":[]}}
 
 
+def png_bytes(width=1, height=1):
+    import struct
+    import zlib
+    def chunk(kind, payload):
+        return (struct.pack(">I",len(payload)) + kind + payload
+                + struct.pack(">I",zlib.crc32(kind+payload) & 0xffffffff))
+    header = struct.pack(">IIBBBBB",width,height,8,6,0,0,0)
+    pixels = b"".join(b"\x00" + b"\x00\x00\x00\xff"*width for _ in range(height))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR",header)
+            + chunk(b"IDAT",zlib.compress(pixels)) + chunk(b"IEND",b""))
+
+
 class VisionTests(unittest.TestCase):
     def test_restricted_actions(self):
         self.assertEqual(proposal(ACTION, [], {}), ACTION)
@@ -90,7 +102,7 @@ class VisionTests(unittest.TestCase):
             return io.BytesIO(json.dumps({"choices":[{"message":{"content":json.dumps(ACTION)}}]}).encode())
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"PAPERFIG_MODEL":"vision","PAPERFIG_BASE_URL":"http://localhost:1234/v1"}):
             path = Path(tmp)/"preview.png"
-            path.write_bytes(b"\x89PNG\r\n\x1a\n")
+            path.write_bytes(png_bytes())
             self.assertEqual(provider(True, opener)("inspect", [path]), ACTION)
             image = sent[0]["messages"][1]["content"][1]
             self.assertEqual(image["type"],"image_url")
@@ -109,3 +121,39 @@ class VisionTests(unittest.TestCase):
                 _, request = client(True, lambda *args, **kwargs: io.BytesIO(raw))
                 with self.assertRaises(ValueError):
                     request("system", "content")
+
+    def test_invalid_png_and_image_count_are_rejected(self):
+        sent = []
+        def opener(request, timeout):
+            sent.append(request)
+            return io.BytesIO(json.dumps({"choices":[{"message":{"content":json.dumps(ACTION)}}]}).encode())
+        with patch.dict(os.environ, {"PAPERFIG_MODEL":"vision","PAPERFIG_BASE_URL":"http://localhost:1234/v1"}):
+            review = provider(True, opener)
+            with tempfile.TemporaryDirectory() as tmp:
+                bad = Path(tmp)/"bad.png"
+                bad.write_bytes(b"\x89PNG\r\n\x1a\n")
+                with self.assertRaises(ValueError):
+                    review("inspect", [bad])
+                good = Path(tmp)/"good.png"
+                good.write_bytes(png_bytes())
+                with self.assertRaises(ValueError):
+                    review("inspect", [good, good, good])
+            self.assertEqual(sent, [])
+
+    def test_baseline_failure_is_recorded(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("paperfig.vision.shutil.which", return_value="/tool"), patch("paperfig.vision.render", side_effect=ValueError("invalid graph")):
+            out = Path(tmp)/"run"
+            result = redraw(SPEC, out, lambda *args: None, rounds=1)
+            self.assertEqual(result["stop"], "baseline render failed")
+            self.assertEqual(result["preferred_for_review"], None)
+            self.assertEqual(result["candidates"][0]["status"], "failed")
+            self.assertTrue((out/"vision.json").is_file())
+
+    def test_invalid_redraw_controls_fail_before_output(self):
+        for approved, allow in (("dev", False), (["dev"], "yes"), ([None], False)):
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)/"run"
+                with self.assertRaises(ValueError):
+                    redraw(SPEC, out, lambda *args: None, approved=approved,
+                           allow_direction_change=allow)
+                self.assertFalse(out.exists())
