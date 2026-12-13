@@ -1,7 +1,7 @@
 import unittest
 import base64
 from xml.etree import ElementTree as ET
-from paperfig.field_decomposition import fields, render, color, registered_fields
+from paperfig.field_decomposition import fields, render, color, registered_fields, background_uri
 
 class FieldDecompositionTests(unittest.TestCase):
     def test_additivity_and_query(self):
@@ -63,3 +63,12 @@ class FieldDecompositionTests(unittest.TestCase):
             render(background=png)
         with self.assertRaises(ValueError):
             render(data=data, background=png, opacity=0)
+
+    def test_background_requires_complete_png_validation(self):
+        png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aWuoAAAAASUVORK5CYII=")
+        self.assertTrue(background_uri(png).startswith("data:image/png;base64,"))
+        damaged = bytearray(png)
+        damaged[29] ^= 1
+        for invalid in (bytes(damaged), png[:-12], png + b"trailing"):
+            with self.assertRaises(ValueError):
+                background_uri(invalid)

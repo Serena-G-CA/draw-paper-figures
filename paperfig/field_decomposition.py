@@ -1,11 +1,11 @@
 """Aligned additive scalar-field panels; schematic values are not model outputs."""
 import argparse
 import base64
-import struct
 import json
 import math
 from pathlib import Path
 from ._svg import document, finish, text
+from .image_validation import png_dimensions
 
 def fields(n=9):
     if type(n) is not int or not 3 <= n <= 21 or n % 2 == 0:
@@ -56,13 +56,13 @@ def registered_fields(distance, direction, semantics, query):
 
 
 def background_uri(png):
-    """Embed a user-supplied square PNG; header check, not a full decoder."""
-    if (not isinstance(png, bytes) or not 33 <= len(png) <= 4_000_000
-            or png[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"):
-        raise ValueError("expected a PNG of at most 4 MB")
-    width, height = struct.unpack(">II", png[16:24])
-    if not 1 <= width == height <= 4096:
-        raise ValueError("background must be square, at most 4096 pixels")
+    """Embed a bounded, fully validated square PNG background."""
+    dimensions = png_dimensions(png, max_bytes=4_000_000,
+                                max_pixels=16_777_216,
+                                max_decoded_bytes=72_000_000,
+                                max_dimension=4096)
+    if dimensions is None or dimensions[0] != dimensions[1]:
+        raise ValueError("expected a valid square PNG of at most 4 MB and 4096 pixels")
     return "data:image/png;base64," + base64.b64encode(png).decode("ascii")
 
 
