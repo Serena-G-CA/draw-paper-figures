@@ -50,11 +50,14 @@ class VisionTests(unittest.TestCase):
         self.assertFalse(eligible("same","same",AUDIT,dict(AUDIT,labels={"status":"partial"})))
 
     def test_loop_and_rollback(self):
-        for worse in (False,True):
+        for worse, biased in ((False,False), (True,False), (False,True)):
             calls = []
             def reviewer(prompt, images):
                 calls.append(len(images))
-                return ACTION if len(images)==1 else {"prefer":"candidate","reason":"clearer"}
+                if len(images) == 1:
+                    return ACTION
+                prefer = "second" if biased or images[1].parent.name == "round-1" else "first"
+                return {"prefer":prefer,"reason":"clearer"}
             def renderer(spec, action, folder, *args):
                 folder.mkdir()
                 (folder/"figure.png").write_bytes(b"preview")
@@ -65,11 +68,34 @@ class VisionTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp, patch("paperfig.vision.render",renderer), patch("paperfig.vision.shutil.which",return_value="/tool"):
                 out = Path(tmp)/"run"
                 result = redraw(SPEC,out,reviewer,rounds=2,allow_direction_change=True)
-                self.assertEqual(result["preferred_for_review"],"baseline" if worse else "round-1")
+                self.assertEqual(result["preferred_for_review"],"baseline" if worse or biased else "round-1")
                 self.assertEqual(result["stop"],"repeated proposal")
                 self.assertIsNone(result["selected"])
-                self.assertEqual(calls,[1,1] if worse else [1,2,1])
+                self.assertEqual(calls,[1,1] if worse else [1,2,2,1])
+                self.assertEqual(result["model_calls"], len(calls))
+                self.assertEqual(result["max_model_calls"], 6)
+                if not worse:
+                    row = result["candidates"][1]
+                    self.assertEqual(row["order_consistent"], not biased)
+                    self.assertEqual(row["accepted"], not biased)
+                    self.assertEqual(set(row["judgments"]), {"forward", "reverse"})
                 self.assertEqual(json.loads((out/"vision.json").read_text()),result)
+
+    def test_invalid_reverse_judgment_does_not_promote(self):
+        def renderer(spec, action, folder, *args):
+            folder.mkdir()
+            (folder/"figure.png").write_bytes(b"preview")
+            return "same", copy.deepcopy(AUDIT)
+        answers = iter([ACTION, {"prefer":"second","reason":"clearer"}, {"prefer":"both","reason":"invalid"}])
+        with tempfile.TemporaryDirectory() as tmp, patch("paperfig.vision.render", renderer), patch("paperfig.vision.shutil.which", return_value="/tool"):
+            result = redraw(SPEC, Path(tmp)/"run", lambda *args: next(answers),
+                            rounds=1, allow_direction_change=True)
+            self.assertEqual(result["preferred_for_review"], "baseline")
+            self.assertEqual(result["model_calls"], 3)
+            row = result["candidates"][1]
+            self.assertFalse(row["accepted"])
+            self.assertEqual(row["status"], "failed")
+            self.assertEqual(set(row["judgments"]), {"forward"})
 
     def test_provider_consent(self):
         with self.assertRaises(ValueError):
@@ -87,7 +113,7 @@ class VisionTests(unittest.TestCase):
         def reviewer(prompt, images):
             for path in images:
                 self.assertTrue(valid_png(path.read_bytes()))
-            return dict(ACTION,direction="TB") if len(images)==1 else {"prefer":"current","reason":"Keep baseline"}
+            return dict(ACTION,direction="TB") if len(images)==1 else {"prefer":"first","reason":"Prefer first image"}
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)/"run"
             result = redraw(SPEC,out,reviewer,rounds=1)
