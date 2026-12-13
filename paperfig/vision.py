@@ -113,7 +113,7 @@ def proposal(value, approved, glyphs, directions=("LR", "TB")):
 
 def judgment(value):
     if (not isinstance(value, dict) or set(value) != {"prefer", "reason"}
-            or value["prefer"] not in ("first", "second")
+            or value["prefer"] not in ("first", "second", "tie")
             or not isinstance(value["reason"], str) or not value["reason"].strip()
             or len(value["reason"]) > 1000):
         raise ValueError("invalid paired judgment")
@@ -246,14 +246,15 @@ def redraw(spec, out, review, *, rounds=2, approved=(), glyphs=None,
             prompt = ("Compare the two images at the same insertion width. Assess scientific "
                       "reading order, focal hierarchy, meaningful glyphs, label clearance and "
                       "unnecessary boxes; preserve scientifically meaningful repetition. "
-                      "Return JSON with prefer (first or second) and reason. "
-                      "If uncertain, explain why; do not invent scientific claims.")
+                      "Return JSON with prefer (first, second, or tie) and reason. "
+                      "Use tie if uncertain; do not invent scientific claims.")
             pair = [out/current_id/"figure.png", out/name/"figure.png"]
             row["judgments"] = {}
             for order, images in (("forward", pair), ("reverse", pair[::-1])):
                 row["judgments"][order] = judgment(ask(prompt, images))
             forward, reverse = (row["judgments"][k]["prefer"] for k in ("forward", "reverse"))
-            row.update(status="reviewed", order_consistent=forward != reverse)
+            row.update(status="reviewed", order_consistent=(forward, reverse) in
+                       {("first", "second"), ("second", "first"), ("tie", "tie")})
             if forward == "second" and reverse == "first":
                 row["accepted"] = True
                 current_id, current, action = name, candidate, new

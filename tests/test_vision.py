@@ -81,21 +81,23 @@ class VisionTests(unittest.TestCase):
                     self.assertEqual(set(row["judgments"]), {"forward", "reverse"})
                 self.assertEqual(json.loads((out/"vision.json").read_text()),result)
 
-    def test_invalid_reverse_judgment_does_not_promote(self):
+    def test_reverse_tie_or_invalid_judgment_does_not_promote(self):
         def renderer(spec, action, folder, *args):
             folder.mkdir()
             (folder/"figure.png").write_bytes(b"preview")
             return "same", copy.deepcopy(AUDIT)
-        answers = iter([ACTION, {"prefer":"second","reason":"clearer"}, {"prefer":"both","reason":"invalid"}])
-        with tempfile.TemporaryDirectory() as tmp, patch("paperfig.vision.render", renderer), patch("paperfig.vision.shutil.which", return_value="/tool"):
-            result = redraw(SPEC, Path(tmp)/"run", lambda *args: next(answers),
-                            rounds=1, allow_direction_change=True)
-            self.assertEqual(result["preferred_for_review"], "baseline")
-            self.assertEqual(result["model_calls"], 3)
-            row = result["candidates"][1]
-            self.assertFalse(row["accepted"])
-            self.assertEqual(row["status"], "failed")
-            self.assertEqual(set(row["judgments"]), {"forward"})
+        for prefer in ("tie", "both"):
+            answers = iter([ACTION, {"prefer":"second","reason":"clearer"},
+                            {"prefer":prefer,"reason":"uncertain"}])
+            with tempfile.TemporaryDirectory() as tmp, patch("paperfig.vision.render", renderer), patch("paperfig.vision.shutil.which", return_value="/tool"):
+                result = redraw(SPEC, Path(tmp)/"run", lambda *args: next(answers),
+                                rounds=1, allow_direction_change=True)
+                self.assertEqual(result["preferred_for_review"], "baseline")
+                self.assertEqual(result["model_calls"], 3)
+                row = result["candidates"][1]
+                self.assertFalse(row["accepted"])
+                self.assertEqual(row["status"], "reviewed" if prefer == "tie" else "failed")
+                self.assertEqual(set(row["judgments"]), {"forward", "reverse"} if prefer == "tie" else {"forward"})
 
     def test_provider_consent(self):
         with self.assertRaises(ValueError):

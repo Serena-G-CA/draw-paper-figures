@@ -8,7 +8,8 @@ edge semantics are retained. Graphviz recompiles editable SVG/PDF; existing grap
 identity, typography, geometry and rendered label-overlap checks gate each candidate
 before two position-only paired image judgments with opposite image order. A candidate
 becomes the next anchor only if both judgments prefer it; inconsistent preferences
-retain the current layout. This controls simple position bias, not all model bias.
+retain the current layout. Reviewers may abstain with a tie; neither uncertainty nor
+a malformed response promotes a candidate. This controls simple position bias, not all model bias.
 Orientation is locked by default; pass --allow-direction-change only if orientation is scientifically nonsemantic. All rendered attempts and reasons are retained. No final artifact is automatically
 approved; model preferences are not independent aesthetic evidence.
 
