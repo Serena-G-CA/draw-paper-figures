@@ -18,7 +18,8 @@
     "split": "development",
     "status": "partial_pilot_compared",
     "round": "rounds/04-policy-geometry.md",
-    "remaining": "2-D conditional fields and representation alternatives"
+    "remaining": "Exact original energy geometry, integrated operator/field composition, learned policy data, insertion proof and independent review",
+    "followup_round": "rounds/44-conditional-policy.md"
   },
   {
     "id": "dp-2",
