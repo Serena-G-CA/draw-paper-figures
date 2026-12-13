@@ -14,6 +14,7 @@ jobs:
       - name: Validate assets and task inventory
         run: |
           python3 -m compileall -q paperfig tests scripts
+          python3 -c 'import importlib, pkgutil, paperfig; [importlib.import_module("paperfig." + m.name) for m in pkgutil.iter_modules(paperfig.__path__) if m.name != "__main__"]'
           python3 scripts/check.py
           python3 -m unittest discover -s tests -v
           python3 -m paperfig render examples/independent-audit.json --out build/audit
