@@ -57,6 +57,8 @@ Proof measures rendered bounding boxes using Inkscape. Apply the art-direction m
 
 For graph diagrams, explicitly identify process borders that carry no scientific meaning. With author/agent evidence for that choice, generate and inspect four matched-width reflow candidates: `python -m paperfig.editorial SPEC.json --open-context PROCESS_ID --out build/editorial`. Reject new rendered label-pair overlaps (Inkscape measurement); inspect near-contact warnings. Compare actual PNGs, not proxy counts alone; retain baseline and failures. Do not remove boundaries, phase groups, decisions, stores or contribution marks. No eligible candidate is an instruction to recompose manually, not to weaken the checks.
 
+Optional [image-guided redraw](docs/vision-redraw.md) uses actual PNGs with a configured vision provider, bounded actions and paired review. Obtain explicit consent before sending images; keep orientation locked unless it is scientifically nonsemantic. Retain all failures and manually inspect the preferred candidate. No model preference certifies aesthetics or scientific truth.
+
 ## 5. Deliver
 
 Return editable SVG or TikZ/DOT, vector PDF where possible, standalone caption, and a compact record of evidence, insertion width, fonts, selected composition, visual review and remaining review items. Use [Studio](docs/studio.md) for optional editing or local manuscript import; external model planning requires explicit consent. Check publisher policy.
