@@ -113,7 +113,7 @@ def proposal(value, approved, glyphs, directions=("LR", "TB")):
 
 def judgment(value):
     if (not isinstance(value, dict) or set(value) != {"prefer", "reason"}
-            or value["prefer"] not in ("current", "candidate")
+            or value["prefer"] not in ("first", "second", "tie")
             or not isinstance(value["reason"], str) or not value["reason"].strip()
             or len(value["reason"]) > 1000):
         raise ValueError("invalid paired judgment")
@@ -161,7 +161,7 @@ def eligible(original_identity, identity, current, candidate):
 
 def redraw(spec, out, review, *, rounds=2, approved=(), glyphs=None,
            profile="default", palette="conference", allow_direction_change=False):
-    """At most two model calls per round; retain all attempted candidates."""
+    """At most three model calls per round; retain all attempted candidates."""
     validate(spec)
     if profile == "nature":
         raise ValueError("AI redraw disabled for Nature profile; check publisher policy")
@@ -191,7 +191,12 @@ def redraw(spec, out, review, *, rounds=2, approved=(), glyphs=None,
     current_id = None
     report = {"candidates":rows, "preferred_for_review":None, "selected":None,
               "manual_review_required":True, "budget":rounds, "stop":"baseline render",
+              "model_calls":0, "max_model_calls":3*rounds,
               "scope":"Model preference and non-regression proxies, not independent visual quality or scientific truth."}
+    def ask(prompt, images):
+        report["model_calls"] += 1
+        return review(prompt, images)
+
     def save():
         report["preferred_for_review"] = current_id
         write_json(out/"vision.json", report)
@@ -223,7 +228,7 @@ def redraw(spec, out, review, *, rounds=2, approved=(), glyphs=None,
                       "open_context (subset of approved process IDs), glyph_nodes (subset of approved "
                       "glyph IDs), reason (short explanation). "
                       + json.dumps({"current":action, "allowed_directions":directions, "approved":list(approved), "glyphs":glyphs}))
-            new = proposal(review(prompt, [out/current_id/"figure.png"]), approved, glyphs, directions)
+            new = proposal(ask(prompt, [out/current_id/"figure.png"]), approved, glyphs, directions)
             row["action"] = new
             if action_key(new) in tried:
                 row["status"] = "duplicate"
@@ -236,12 +241,21 @@ def redraw(spec, out, review, *, rounds=2, approved=(), glyphs=None,
             if not row["eligible"]:
                 row["status"] = "quality gate rejected"
                 continue
-            decision = judgment(review("Compare the two images at the same insertion width. "
-                "First is current, second is candidate. Return JSON with prefer (current or candidate) "
-                "and reason. Prefer current when uncertain or scientific readability deteriorates.",
-                [out/current_id/"figure.png", out/name/"figure.png"]))
-            row.update(status="reviewed", judgment=decision)
-            if decision["prefer"] == "candidate":
+            # Hide baseline/candidate identity and reverse presentation order.
+            # A position-biased or inconsistent reviewer cannot promote a layout.
+            prompt = ("Compare the two images at the same insertion width. Assess scientific "
+                      "reading order, focal hierarchy, meaningful glyphs, label clearance and "
+                      "unnecessary boxes; preserve scientifically meaningful repetition. "
+                      "Return JSON with prefer (first, second, or tie) and reason. "
+                      "Use tie if uncertain; do not invent scientific claims.")
+            pair = [out/current_id/"figure.png", out/name/"figure.png"]
+            row["judgments"] = {}
+            for order, images in (("forward", pair), ("reverse", pair[::-1])):
+                row["judgments"][order] = judgment(ask(prompt, images))
+            forward, reverse = (row["judgments"][k]["prefer"] for k in ("forward", "reverse"))
+            row.update(status="reviewed", order_consistent=(forward, reverse) in
+                       {("first", "second"), ("second", "first"), ("tie", "tie")})
+            if forward == "second" and reverse == "first":
                 row["accepted"] = True
                 current_id, current, action = name, candidate, new
         except (ValueError, OSError, KeyError, TypeError, IndexError, AttributeError,
