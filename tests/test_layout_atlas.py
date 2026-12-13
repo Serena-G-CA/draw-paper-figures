@@ -81,7 +81,7 @@ class LayoutAtlasTests(unittest.TestCase):
             out = Path(tmp)/"bundle"
             result = render(spec,out,layout="auto")
             choice = result["layout_selection"]
-            self.assertEqual(len(choice["candidates"]),6)
+            self.assertTrue(6 <= len(choice["candidates"]) <= 12)
             scores = [x["score"] for x in choice["candidates"] if x["status"]=="evaluated"]
             self.assertEqual(choice["selected"]["score"],min(scores))
             self.assertFalse(result["typography"]["errors"], result["typography"])

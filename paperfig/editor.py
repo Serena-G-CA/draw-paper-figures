@@ -281,7 +281,7 @@ def export_bundle(project, png_dpi=600):
                     subprocess.run(args,check=True,capture_output=True,timeout=60)
                     if not out.exists() or not out.stat().st_size: raise ValueError("empty export")
                     audit["exports"][fmt]="complete"
-                    if fmt=="pdf": audit["pdf_fonts"]=pdf_fonts(out)
+                    if fmt=="pdf": audit["pdf_fonts"]=pdf_fonts(out, audit["venue"]["publication"]["font"])
                 except (ValueError,OSError,subprocess.SubprocessError) as exc:
                     audit["exports"][fmt]="failed: "+str(exc)
                     if out.exists(): out.unlink()

@@ -179,7 +179,7 @@ def glyph_overrides(spec, glyphs):
     return glyphs
 
 
-def compile_dot(spec, profile="default", palette="classic", spacing="normal", *, open_context=(), spacing_points=None, glyphs=None):
+def compile_dot(spec, profile="default", palette="classic", spacing="normal", *, open_context=(), spacing_points=None, glyphs=None, large_edge_text=False, bottom_phases=()):
     validate(spec)
     allowed = {n["id"] for n in spec["nodes"] if n["role"] == "process"}
     open_context = set(open_context)
@@ -199,10 +199,11 @@ def compile_dot(spec, profile="default", palette="classic", spacing="normal", *,
     out = ["digraph paperfig {",
            f"  graph [rankdir={spec['direction']}, bgcolor=\"white\", pad=0.08, nodesep={nodesep:.2f}, ranksep={ranksep:.2f}, fontname=\"Times New Roman\", fontsize=12];",
            '  node [shape=box, style="rounded,filled", color="#676D70", fillcolor="#F7F7F5", fontcolor="#25282B", fontname="Times New Roman", fontsize=12, penwidth=0.85, margin="0.10,0.06"];',
-           '  edge [color="#676D70", fontcolor="#25282B", fontname="Times New Roman", fontsize=11, penwidth=0.85, arrowsize=0.68];']
+           f'  edge [color="#676D70", fontcolor="#25282B", fontname="Times New Roman", fontsize={12 if large_edge_text else 11}, penwidth=0.85, arrowsize=0.68];']
     out = [line.replace('fontname="Times New Roman"', 'fontname=' + q(cfg["font"])) for line in out]
     for i, phase in enumerate(spec["phases"]):
-        out.extend([f"  subgraph cluster_{i} {{", f"    label={q(phase.replace('_', ' '))};", '    color="#C3C8CA"; penwidth=0.7; margin=8; labelloc="t"; labeljust="l"; style="rounded";'])
+        location = "b" if phase in bottom_phases else "t"
+        out.extend([f"  subgraph cluster_{i} {{", f"    label={q(phase.replace('_', ' '))};", f'    color="#C3C8CA"; penwidth=0.7; margin=8; labelloc="{location}"; labeljust="l"; style="rounded";'])
         for n in spec["nodes"]:
             if n["phase"] != phase:
                 continue

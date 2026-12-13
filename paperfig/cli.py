@@ -45,7 +45,7 @@ def render(spec, destination, profile="default", palette="classic", minimum_pt=N
         report["typography"] = typography
         report["geometry"] = geometry
         report["layout_selection"] = selection
-        report["pdf_fonts"] = pdf_fonts(work / "figure.pdf")
+        report["pdf_fonts"] = pdf_fonts(work / "figure.pdf", cfg["font"])
         report["quality_gate"] = quality_gate(typography, geometry, report["pdf_fonts"])
         report["limitations"].append("Check final PDF, actual embedded fonts and collisions manually.")
         write_json(work / "spec.json", spec)

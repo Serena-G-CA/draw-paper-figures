@@ -104,7 +104,7 @@ def cubic_points(points, parameters):
             yield tuple(u**3*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t**3*d[k] for k in (0,1))
 
 
-def graphviz_routes(graph):
+def graphviz_routes(graph, labels=()):
     """Sample cubic xdot splines for approximate crossing diagnostics."""
     routes=[]
     for edge in graph.get("edges",[]):
@@ -117,6 +117,10 @@ def graphviz_routes(graph):
                 points.extend(map(tuple,pts))
         routes.append(clean(points))
     report=crossing_pairs(routes)
+    # Include an edge's own label. Graphviz can route a spline through it.
+    rects = [(text, dict(x=x, y=y, w=r-x, h=t-y)) for x,y,r,t,text,_ in labels]
+    report["label_hits"] = [[i, text] for i, route in enumerate(routes)
+                            for text, rect in rects if route_hits(route, rect, inset=1)]
     if any(len(p)<2 for p in routes): report["status"]="partial"
     report["sampled_edges"]=sum(len(p)>=2 for p in routes)
     return report
