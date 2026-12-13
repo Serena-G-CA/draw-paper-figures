@@ -1,5 +1,6 @@
 """Conservative geometry and PDF checks for locally generated figures."""
 import math
+import re
 import shutil
 import subprocess
 from .routing import graphviz_routes, intersects, overlapping_pairs
@@ -66,11 +67,20 @@ def graphviz_geometry(graph):
         return {"status":"estimated" if boxes and not warnings else "partial",
                 "labels":len(boxes),"possible_overlaps":overlaps,"possible_outside":outside,
                 "nodes_with_geometry":len(node_boxes),"possible_label_node_overlaps":label_node_overlaps,
-                "warnings":warnings,"composition_review":composition_review(list(node_boxes.values())),"edge_crossings":graphviz_routes(graph),"manual_review_required":True}
+                "warnings":warnings,"composition_review":composition_review(list(node_boxes.values())),"edge_crossings":graphviz_routes(graph, boxes),"manual_review_required":True}
     except (KeyError, ValueError, TypeError, IndexError, AttributeError) as exc:
         return {"status":"unavailable","reason":str(exc),"manual_review_required":True}
 
-def pdf_fonts(path):
+def font_matches(name, family):
+    """Match subsetted PostScript names without accepting lookalike families."""
+    name = re.sub(r"^[A-Z]{6}\+", "", name)
+    key = re.sub(r"[-, ]", "", name).lower()
+    base = family.replace(" ", "").lower()
+    return bool(re.fullmatch(re.escape(base) + r"(?:regular|bold|italic|bolditalic)?(?:psmt|mt)?", key)
+                or (base == "timesnewroman" and re.fullmatch(r"timesnewromanps(?:bold|italic|bolditalic)mt", key)))
+
+
+def pdf_fonts(path, expected=None):
     """Inspect embedded font inventory using Poppler; no exact font guarantee."""
     exe = shutil.which("pdffonts")
     if exe is None:
@@ -85,7 +95,12 @@ def pdf_fonts(path):
             if len(cols) < 8 or cols[-5] not in ("yes","no"):
                 return {"status":"unavailable","reason":"unrecognized pdffonts output"}
             rows.append({"name":cols[0],"type":" ".join(cols[1:-6]),"encoding":cols[-6],"embedded":cols[-5]=="yes","subset":cols[-4]=="yes","unicode":cols[-3]=="yes"})
-        return {"status":"inspected","fonts":rows,
+        check = {}
+        if expected:
+            check["expected_family"] = expected
+            check["unexpected_fonts"] = sorted({r["name"] for r in rows
+                                                if not font_matches(r["name"], expected)})
+        return {"status":"inspected","fonts":rows, **check,
                 "all_embedded":bool(rows) and all(r["embedded"] for r in rows)}
     except (OSError,subprocess.SubprocessError) as exc:
         return {"status":"unavailable","reason":str(exc)}
@@ -106,11 +121,15 @@ def quality_gate(typography, geometry, fonts):
     crossings = geometry.get("edge_crossings", {})
     if crossings.get("status") != "estimated":
         review.append("crossings_incomplete")
+    if crossings.get("label_hits"):
+        issues.append("possible_edge_label_overlaps")
     if crossings.get("pairs"):
         review.append("possible_edge_crossings")
     if fonts.get("status") != "inspected":
         review.append("pdf_fonts_unavailable")
     elif not fonts.get("all_embedded"):
         issues.append("pdf_fonts_not_embedded")
+    if fonts.get("unexpected_fonts"):
+        issues.append("pdf_font_mismatch")
     return {"status": "issues" if issues else "review" if review else "checks_clear",
             "issues": issues, "review": review, "manual_review_required": True}

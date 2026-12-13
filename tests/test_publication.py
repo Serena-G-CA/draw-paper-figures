@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from paperfig.core import compile_dot, read_spec
 from paperfig.publication import options, node_colors, PALETTES, PALETTE_REGISTRY, contrast
-from paperfig.quality import graphviz_geometry, quality_gate
+from paperfig.quality import graphviz_geometry, quality_gate, font_matches
 from paperfig.typography import check_svg
 from paperfig.cli import main
 
@@ -83,3 +83,26 @@ class PublicationTests(unittest.TestCase):
 
     def test_monochrome(self):
         self.assertEqual(node_colors("input","monochrome"),node_colors("contribution","monochrome"))
+
+class PreflightTests(unittest.TestCase):
+    def test_postscript_families(self):
+        for name in ("ABCDEF+TimesNewRomanPSMT", "TimesNewRomanPS-BoldItalicMT"):
+            self.assertTrue(font_matches(name, "Times New Roman"))
+        self.assertTrue(font_matches("Arial-BoldMT", "Arial"))
+        for name in ("ABCDEF+NotoSans-Regular", "TimesNewRomanFake", "Times-Roman"):
+            self.assertFalse(font_matches(name, "Times New Roman"))
+
+    def test_embedded_substitute_fails(self):
+        gate = quality_gate({"errors": [], "warnings": []}, {},
+                            {"status": "inspected", "all_embedded": True,
+                             "unexpected_fonts": ["NotoSans-Regular"]})
+        self.assertIn("pdf_font_mismatch", gate["issues"])
+
+    def test_route_through_heading(self):
+        graph = {"bb": "0,0,100,100", "_ldraw_": [
+            {"op":"F", "size":12}, {"op":"T", "pt":[50,50], "width":40, "text":"Matching"}],
+            "edges":[{"_draw_":[{"op":"L", "points":[[50,10],[50,90]]}]}]}
+        result = graphviz_geometry(graph)
+        self.assertEqual(result["edge_crossings"]["label_hits"], [[0,"Matching"]])
+        graph["edges"][0]["_draw_"][0]["points"] = [[5,10],[5,90]]
+        self.assertFalse(graphviz_geometry(graph)["edge_crossings"]["label_hits"])
