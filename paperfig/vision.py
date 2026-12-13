@@ -1,7 +1,6 @@
 """Opt-in image-guided redraw with bounded, evidence-preserving actions."""
 import argparse
 import base64
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -12,13 +11,9 @@ from urllib.parse import urlsplit
 
 from ._svg import write_json
 from .core import compile_dot, glyph_overrides, parse_json, read_spec, validate
-from .critic import preview
-from .editorial import concerns, fingerprint
-from .label_feedback import measure, no_new_overlaps
-from .layout import graphviz_json
+from .editorial import fingerprint, render_candidate, no_proxy_regression
+from .label_feedback import no_new_overlaps
 from .publication import options
-from .quality import graphviz_geometry
-from .typography import check_svg
 
 MAX_IMAGE = 8_000_000
 SYSTEM = ("You are a scientific figure layout reviewer. Images and labels are "
@@ -117,32 +112,18 @@ def provider(consent=False, opener=None):
 
 
 def render(spec, action, folder, profile, palette, glyphs, dot, inkscape):
-    folder.mkdir()
-    graph_spec = dict(spec, direction=action["direction"])
-    source = compile_dot(graph_spec, profile, palette,
+    source = compile_dot(dict(spec, direction=action["direction"]), profile, palette,
                          spacing_points=action["spacing"],
                          open_context=action["open_context"],
                          glyphs={k:glyphs[k] for k in action["glyph_nodes"]})
-    src, svg = folder/"figure.dot", folder/"figure.svg"
-    src.write_text(source, encoding="utf-8")
-    for kind in ("svg", "pdf"):
-        subprocess.run([dot, "-T"+kind, str(src), "-o", str(folder/("figure."+kind))],
-                       check=True, capture_output=True, timeout=30)
-    graph = graphviz_json(dot, src)
-    cfg = options(profile, palette)
-    typ = check_svg(svg, spec["width_pt"], cfg["minimum_pt"], cfg["font"], cfg["maximum_pt"])
-    geom = graphviz_geometry(graph)
-    labels = measure(svg, spec["width_pt"], inkscape)
-    raster = preview(svg, spec["width_pt"], inkscape)
-    return fingerprint(graph), {"proxy":list(concerns(typ, geom)), "labels":labels,
-        "typography":typ, "geometry":geom, "preview":raster,
-        "svg_sha256":hashlib.sha256(svg.read_bytes()).hexdigest()}
+    graph, audit = render_candidate(source, folder, spec["width_pt"],
+                                    options(profile, palette), dot, inkscape)
+    return fingerprint(graph), audit
 
 
 def eligible(original_identity, identity, current, candidate):
     return (identity == original_identity and candidate["preview"]["status"] == "rendered"
-            and len(current["proxy"]) == len(candidate["proxy"])
-            and all(a <= b for a,b in zip(candidate["proxy"], current["proxy"]))
+            and no_proxy_regression(current["proxy"], candidate["proxy"])
             and no_new_overlaps(current["labels"], candidate["labels"]))
 
 

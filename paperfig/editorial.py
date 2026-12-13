@@ -10,7 +10,7 @@ from collections import Counter
 from .core import compile_dot, read_spec, validate, glyph_overrides
 from .critic import preview
 from .label_feedback import measure, no_new_overlaps
-from .layout import graphviz_json
+from .layout import graphviz_json, quality_vector as concerns, render_dot
 from .publication import options
 from .quality import graphviz_geometry
 from .typography import check_svg
@@ -82,14 +82,24 @@ def fingerprint(graph):
     return nodes, clusters, edges
 
 
-def concerns(typ, geom):
-    return (int(geom.get("status") != "estimated"),
-            len(geom.get("possible_outside", [])),
-            len(geom.get("possible_overlaps", [])),
-            len(geom.get("possible_label_node_overlaps", [])),
-            len(typ["errors"]), typ["size_violation_pt"], len(typ["warnings"]),
-            int(geom.get("edge_crossings", {}).get("status") != "estimated"),
-            len(geom.get("edge_crossings", {}).get("pairs", [])))
+def render_candidate(source, folder, width, cfg, dot, inkscape):
+    """One render and measurement path for both editorial and vision loops."""
+    folder.mkdir()
+    src, svg = folder/"figure.dot", folder/"figure.svg"
+    src.write_text(source, encoding="utf-8")
+    for kind in ("svg", "pdf"):
+        render_dot(dot, src, folder/("figure."+kind), kind)
+    graph = graphviz_json(dot, src)
+    typ = check_svg(svg, width, cfg["minimum_pt"], cfg["font"], cfg["maximum_pt"])
+    geom = graphviz_geometry(graph)
+    return graph, {"proxy":list(concerns(typ, geom)), "typography":typ,
+                   "geometry":geom, "labels":measure(svg, width, inkscape),
+                   "preview":preview(svg, width, inkscape),
+                   "svg_sha256":hashlib.sha256(svg.read_bytes()).hexdigest()}
+
+
+def no_proxy_regression(baseline, candidate):
+    return len(baseline) == len(candidate) and all(a <= b for a,b in zip(candidate, baseline))
 
 
 def compose(spec, out, approved=(), profile="default", palette="conference", *, reference=None, optimize=False, adaptive_budget=0, glyphs=None, glyph_ablation=False):
@@ -139,35 +149,21 @@ def compose(spec, out, approved=(), profile="default", palette="conference", *, 
     for name, point, active in candidates():
         source = compile_dot(spec, profile, palette, open_context=approved if point else (),
                              spacing_points=point, glyphs=active)
-        folder = out/name
-        folder.mkdir()
-        src, svg = folder/"figure.dot", folder/"figure.svg"
-        src.write_text(source, encoding="utf-8")
         row = {"id": name, "spacing_points": point, "glyphs": active}
         try:
-            for kind in ("svg", "pdf"):
-                subprocess.run([dot, "-T"+kind, str(src), "-o", str(folder/("figure."+kind))],
-                               check=True, capture_output=True, timeout=30)
-            graph = graphviz_json(dot, src)
+            graph, audit = render_candidate(source, out/name, spec["width_pt"], cfg, dot, inkscape)
             identity = fingerprint(graph)
-            typ = check_svg(svg, spec["width_pt"], cfg["minimum_pt"], cfg["font"], cfg["maximum_pt"])
-            geom = graphviz_geometry(graph)
-            checks = concerns(typ, geom)
-            labels = measure(svg, spec["width_pt"], inkscape)
+            checks, labels = audit.pop("proxy"), audit.pop("labels")
             if name == "baseline":
                 original, base_checks, base_labels = identity, checks, labels
             same = original is not None and identity == original
-            raster = preview(svg, spec["width_pt"], inkscape)
-            row.update(status="rendered", graph_identity_matches_baseline=same,
-                       typography=typ, geometry=geom, proxy_vector=list(checks),
-                       no_proxy_regression=base_checks is not None and all(
-                           a <= b for a,b in zip(checks,base_checks)),
-                       rendered_labels=labels,
-                       no_new_rendered_overlaps=no_new_overlaps(base_labels, labels),
-                       preview=raster, svg_sha256=hashlib.sha256(svg.read_bytes()).hexdigest())
+            row.update(audit, status="rendered", graph_identity_matches_baseline=same,
+                       proxy_vector=checks, rendered_labels=labels,
+                       no_proxy_regression=base_checks is not None and no_proxy_regression(base_checks, checks),
+                       no_new_rendered_overlaps=no_new_overlaps(base_labels, labels))
             row["eligible_for_review"] = (same and row["no_proxy_regression"]
                                           and row["no_new_rendered_overlaps"]
-                                          and raster["status"] == "rendered")
+                                          and audit["preview"]["status"] == "rendered")
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             row.update(status="failed", reason=str(exc), eligible_for_review=False)
         rows.append(row)
