@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from paperfig.vision import proposal, judgment, eligible, redraw, provider
+from paperfig.vision import proposal, judgment, eligible, redraw, provider, valid_png
 from paperfig._model import client
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -157,3 +157,20 @@ class VisionTests(unittest.TestCase):
                     redraw(SPEC, out, lambda *args: None, approved=approved,
                            allow_direction_change=allow)
                 self.assertFalse(out.exists())
+
+    def test_png_crc_and_deflate_stream_are_checked(self):
+        import struct
+        import zlib
+        def chunk(kind, payload):
+            return (struct.pack(">I",len(payload)) + kind + payload
+                    + struct.pack(">I",zlib.crc32(kind+payload) & 0xffffffff))
+        signature = b"\x89PNG\r\n\x1a\n"
+        header = struct.pack(">IIBBBBB",1,1,8,6,0,0,0)
+        self.assertTrue(valid_png(png_bytes()))
+        corrupt_crc = bytearray(png_bytes())
+        corrupt_crc[29] ^= 1
+        self.assertFalse(valid_png(bytes(corrupt_crc)))
+        invalid_deflate = signature + chunk(b"IHDR",header) + chunk(b"IDAT",b"not-a-zlib-stream") + chunk(b"IEND",b"")
+        self.assertFalse(valid_png(invalid_deflate))
+        wrong_scanline = signature + chunk(b"IHDR",header) + chunk(b"IDAT",zlib.compress(b"\x05\x00\x00\x00\xff")) + chunk(b"IEND",b"")
+        self.assertFalse(valid_png(wrong_scanline))

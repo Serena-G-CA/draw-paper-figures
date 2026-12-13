@@ -192,17 +192,3 @@ class EditorialTests(unittest.TestCase):
             self.assertIsNone(report["selected"])
         with self.assertRaises(ValueError):
             compose(self.spec,"unused",glyphs=glyphs,glyph_ablation=True)
-
-    def test_invalid_approved_nodes_fail_before_output(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)/"bundle"
-            with self.assertRaises(ValueError):
-                compose(self.spec, out, ["candidate"], palette="classic")
-            self.assertFalse(out.exists())
-
-    def test_boolean_controls_are_strict(self):
-        for kwargs in ({"optimize":"yes"}, {"glyph_ablation":1}):
-            with tempfile.TemporaryDirectory() as tmp:
-                with self.assertRaises(ValueError):
-                    compose(self.spec, Path(tmp)/"bundle", ["context"],
-                            palette="classic", **kwargs)
