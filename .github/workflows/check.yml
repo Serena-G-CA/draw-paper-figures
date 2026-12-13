@@ -24,6 +24,8 @@ jobs:
           inkscape build/schedule-timeline.svg --export-type=png --export-filename=build/schedule-timeline.png
           python3 -m paperfig.panels benchmark/real_papers/rounds/singapo/synthetic-parts.json build/part-surfaces.svg
           inkscape build/part-surfaces.svg --export-type=png --export-filename=build/part-surfaces.png
+          python3 -m paperfig.panels benchmark/real_papers/rounds/aim-motion/synthetic-states.json build/aim-motion.svg
+          inkscape build/aim-motion.svg --export-type=png --export-filename=build/aim-motion.png
           python3 -m paperfig atlas "forecasting time grid" --limit 3
           python3 -m paperfig proof benchmark/real_papers/rounds/final-coverage-proof.svg --width-pt 540
           node --check paperfig/studio.js

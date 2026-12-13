@@ -42,6 +42,39 @@ def color(role):
     return COLORS[role]
 
 
+def transform_xyz(coords, joint):
+    """Apply an explicitly supplied revolute or prismatic joint transform."""
+    p = tuple(map(number, coords))
+    if joint is None:
+        return p
+    if not isinstance(joint, dict):
+        raise ValueError("joint must be a mapping")
+    kind = joint.get("type")
+    pivot, axis = joint.get("pivot"), joint.get("axis")
+    if not isinstance(pivot, (list, tuple)) or len(pivot) != 3:
+        raise ValueError("joint pivot must be a 3D point")
+    if not isinstance(axis, (list, tuple)) or len(axis) != 3:
+        raise ValueError("joint axis must be a 3D vector")
+    pivot, axis = tuple(map(number, pivot)), tuple(map(number, axis))
+    norm = math.sqrt(sum(v*v for v in axis))
+    if norm <= 1e-12:
+        raise ValueError("joint axis must be nonzero")
+    u = tuple(v/norm for v in axis)
+    v = tuple(a-b for a,b in zip(p,pivot))
+    if kind == "prismatic":
+        distance = number(joint.get("distance"))
+        return tuple(pivot[i]+v[i]+u[i]*distance for i in range(3))
+    if kind != "revolute":
+        raise ValueError("joint type must be revolute or prismatic")
+    angle = number(joint.get("angle"))
+    c, s = math.cos(angle), math.sin(angle)
+    cross = (u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2],
+             u[0]*v[1]-u[1]*v[0])
+    dot = sum(a*b for a,b in zip(u,v))
+    return tuple(pivot[i]+v[i]*c+cross[i]*s+u[i]*dot*(1-c)
+                 for i in range(3))
+
+
 def spatial(group, item, w, h):
     """Orthographic projection of explicit camera-frame points, not structure inference."""
     ox, oy = point(item["at"], w, h)
@@ -61,13 +94,16 @@ def spatial(group, item, w, h):
         xyz = entity["points"]
         if not isinstance(xyz, list) or not 1 <= len(xyz) <= 400:
             raise ValueError("invalid spatial points")
+        joint = entity.get("joint")
+        joint_type = None if joint is None else joint.get("type") if isinstance(joint, dict) else "invalid"
         pts = []
         for coords in xyz:
-            x, y, z = map(number, coords)
+            x, y, z = transform_xyz(coords, joint)
             px, py = point((ox+x*scale, oy-y*scale), w, h)
             point((px-2, py-2), w, h)
             point((px+2, py+2), w, h)
             pts.append((px, py, z))
+        mark_start = len(marks)
         faces = entity.get("faces", [])
         if not isinstance(faces, list) or len(faces) > 400:
             raise ValueError("invalid spatial faces")
@@ -102,7 +138,10 @@ def spatial(group, item, w, h):
         for i, (x, y, z) in enumerate(pts if not faces else []):
             marks.append((z, 1, eid, "circle", dict(cx=x, cy=y, r=2,
                          fill=role, stroke=COLORS["ink"], stroke_width=.45, data_point=i)))
-    scene = element(group, "g", data_projection="orthographic-xy", data_scale=scale)
+        for mark in marks[mark_start:]:
+            mark[-1]["data_motion"] = joint_type or "static"
+    scene = element(group, "g", data_projection="orthographic-xy", data_scale=scale,
+                    data_motion_model="explicit-rigid-joints")
     # Smaller camera z is behind. Midpoint depth is an approximate painter order.
     for z, priority, eid, tag, attrs in sorted(marks, key=lambda m: (m[0], m[1])):
         element(scene, tag, data_entity=eid, **attrs)

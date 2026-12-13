@@ -441,5 +441,16 @@
     "status": "pending",
     "round": "rounds/42-singapo.md",
     "remaining": "Synthetic part surfaces only; no original assets, physical joint transformation, matched render comparison or independent review."
+  },
+  {
+    "id": "aim-3-5",
+    "paper": "Articulation in Motion (ICLR 2026)",
+    "url": "https://arxiv.org/abs/2603.02910",
+    "figure": "3 and 5",
+    "focus": "static-dynamic disentanglement, continuous motion trajectories and per-part articulation",
+    "split": "development",
+    "status": "pending",
+    "round": "rounds/43-aim-motion.md",
+    "remaining": "Deterministic author-supplied joint transforms only; no video tracking, Gaussian reconstruction, motion clustering, RANSAC, real object assets or independent review."
   }
 ]

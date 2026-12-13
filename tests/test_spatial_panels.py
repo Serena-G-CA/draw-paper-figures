@@ -62,3 +62,38 @@ class SpatialTests(unittest.TestCase):
         for indices in ([0,1,4],[0,0,1],[True,1,2]):
             with self.assertRaises(ValueError):
                 self.scene(entities=[dict(entity,faces=[indices])])
+
+    def test_revolute_joint_transform(self):
+        entity = {"id":"door","role":"contribution",
+                  "points":[[1,0,0],[0,1,0],[0,0,0]],
+                  "joint":{"type":"revolute","pivot":[0,0,0],"axis":[0,0,1],
+                           "angle":1.5707963267948966}}
+        root = ET.fromstring(self.scene(entities=[entity]))
+        points = {int(p.get("data-point")):p for p in root.findall(".//s:circle",NS)}
+        self.assertAlmostEqual(float(points[0].get("cx")),30,places=8)
+        self.assertAlmostEqual(float(points[0].get("cy")),38,places=8)
+        self.assertAlmostEqual(float(points[1].get("cx")),28,places=8)
+        self.assertAlmostEqual(float(points[1].get("cy")),40,places=8)
+        self.assertEqual(points[2].get("data-motion"),"revolute")
+
+    def test_prismatic_joint_transform(self):
+        entity = {"id":"drawer","role":"contribution","points":[[1,0,0],[0,0,0]],
+                  "joint":{"type":"prismatic","pivot":[0,0,0],"axis":[0,1,0],
+                           "distance":2}}
+        root = ET.fromstring(self.scene(entities=[entity]))
+        points = {int(p.get("data-point")):p for p in root.findall(".//s:circle",NS)}
+        self.assertEqual((float(points[0].get("cx")),float(points[0].get("cy"))),(32,36))
+        self.assertEqual(points[0].get("data-motion"),"prismatic")
+
+    def test_invalid_joint_parameters(self):
+        base = {"id":"part","role":"input","points":[[1,0,0],[0,1,0]]}
+        invalid = [
+            {"type":"revolute","pivot":[0,0,0],"axis":[0,0,0],"angle":1},
+            {"type":"revolute","pivot":[0,0],"axis":[0,0,1],"angle":1},
+            {"type":"revolute","pivot":[0,0,0],"axis":[0,0,1],"angle":float("nan")},
+            {"type":"prismatic","pivot":[0,0,0],"axis":[0,0,1]},
+            {"type":"unknown","pivot":[0,0,0],"axis":[0,0,1],"angle":1},
+        ]
+        for joint in invalid:
+            with self.subTest(joint=joint), self.assertRaises(ValueError):
+                self.scene(entities=[dict(base,joint=joint)])
