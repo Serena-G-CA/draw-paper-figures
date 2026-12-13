@@ -175,3 +175,20 @@ class EditorialTests(unittest.TestCase):
             self.assertEqual(report["approved_glyphs"],{"context":"operation"})
             self.assertTrue(all(r["graph_identity_matches_baseline"] for r in report["candidates"]))
             self.assertIsNone(report["selected"])
+
+    @unittest.skipUnless(shutil.which("dot"), "Graphviz required")
+    def test_glyph_ablation(self):
+        reference = {"width":100,"height":60,"landmarks":{"context":[10,10,20,10]}}
+        glyphs = {"context":"operation"}
+        with tempfile.TemporaryDirectory() as tmp:
+            report = compose(self.spec,Path(tmp)/"ablation",glyphs=glyphs,
+                             reference=reference,glyph_ablation=True)
+            rows = report["candidates"]
+            self.assertEqual(len(rows),5)
+            self.assertEqual(rows[-1]["id"],"ablate-context")
+            self.assertEqual(rows[-1]["glyphs"],{})
+            self.assertTrue(all(r["graph_identity_matches_baseline"] for r in rows))
+            self.assertEqual(len(report["reference_ranking"]["candidates"]),5)
+            self.assertIsNone(report["selected"])
+        with self.assertRaises(ValueError):
+            compose(self.spec,"unused",glyphs=glyphs,glyph_ablation=True)
