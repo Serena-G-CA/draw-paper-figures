@@ -50,3 +50,15 @@ class SpatialTests(unittest.TestCase):
         self.assertEqual([g.get("data-scale") for g in scenes], ["8", "8"])
         self.assertTrue(all(g.findall("s:line", NS) for g in scenes))
         self.assertIn("Data not supplied", ET.tostring(svg, encoding="unicode"))
+
+    def test_projected_faces(self):
+        entity = {"id":"part","role":"input","points":[[0,0,0],[4,0,0],[4,4,0],[0,4,0]],
+                  "faces":[[0,1,2,3]]}
+        root = ET.fromstring(self.scene(entities=[entity]))
+        face = root.find(".//s:polygon", NS)
+        self.assertEqual(face.get("points"),"30,40 38,40 38,32 30,32")
+        self.assertEqual(face.get("data_entity",face.get("data-entity")),"part")
+        self.assertFalse(root.findall(".//s:circle",NS))
+        for indices in ([0,1,4],[0,0,1],[True,1,2]):
+            with self.assertRaises(ValueError):
+                self.scene(entities=[dict(entity,faces=[indices])])

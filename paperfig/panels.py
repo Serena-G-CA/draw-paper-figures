@@ -68,6 +68,22 @@ def spatial(group, item, w, h):
             point((px-2, py-2), w, h)
             point((px+2, py+2), w, h)
             pts.append((px, py, z))
+        faces = entity.get("faces", [])
+        if not isinstance(faces, list) or len(faces) > 400:
+            raise ValueError("invalid spatial faces")
+        for face in faces:
+            if (not isinstance(face, list) or not 3 <= len(face) <= 12
+                    or any(type(i) is not int or not 0 <= i < len(pts) for i in face)
+                    or len(set(face)) != len(face)):
+                raise ValueError("invalid spatial face indices")
+            vertices = [pts[i] for i in face]
+            area = sum(x*v-u*y for (x,y,_),(u,v,_) in zip(vertices, vertices[1:]+vertices[:1]))
+            if abs(area) < 1e-8:
+                continue  # Edge-on face has zero projected area.
+            marks.append((sum(p[2] for p in vertices)/len(vertices), -1, eid, "polygon",
+                          dict(points=" ".join(f"{x},{y}" for x,y,_ in vertices),
+                               fill=role, stroke=COLORS["ink"], stroke_width=.5,
+                               data_face=",".join(map(str,face)))))
         edges = entity.get("edges", [])
         if not isinstance(edges, list) or len(edges) > 1000:
             raise ValueError("invalid spatial edges")
@@ -83,7 +99,7 @@ def spatial(group, item, w, h):
             marks.append(((a[2]+c[2])/2, 0, eid, "line",
                           dict(x1=a[0], y1=a[1], x2=c[0], y2=c[1], stroke=role,
                                stroke_width=3, stroke_linecap="round", data_edge=f"{i}-{j}")))
-        for i, (x, y, z) in enumerate(pts):
+        for i, (x, y, z) in enumerate(pts if not faces else []):
             marks.append((z, 1, eid, "circle", dict(cx=x, cy=y, r=2,
                          fill=role, stroke=COLORS["ink"], stroke_width=.45, data_point=i)))
     scene = element(group, "g", data_projection="orthographic-xy", data_scale=scale)

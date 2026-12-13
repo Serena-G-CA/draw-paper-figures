@@ -1,0 +1,5 @@
+# Round 42: SINGAPO, ICLR 2025
+
+Official PDF: https://proceedings.iclr.cc/paper_files/paper/2025/file/f2ba7d0d1394609d5ce11853cfd1c9bf-Paper-Conference.pdf
+
+Inspected Figure 1 (p. 2) and Figure 2 (p. 4). Figure 1 juxtaposes a coarse-to-fine part graph and abstract geometry with multiple object outcomes. Figure 2 uses object thumbnails, connectivity and attention blocks in a selectively grouped architecture. Transfer the heterogeneous scientific representations rather than copy the palette or page layout. Extend the existing spatial compositor with explicit projected polygonal faces and retain consistent entity identities and shared scale across states. The example is synthetic, not a physical joint simulation or reconstruction of the paper. Camera-frame coordinates are supplied; approximate painter sorting is not a full occlusion renderer. Real assets, attention architecture, true articulation and matched-width comparison remain absent. CI will render a raster preview; development case remains pending.

@@ -32,3 +32,5 @@ Use `python -m paperfig.narrative SPEC.json OUTPUT.svg --audit AUDIT.json`. Spec
 For cross-figure identity checks use the [publication design contract](publication-quality.md#whole-manuscript-semantic-design-contract). Tag individual semantic SVG marks and labels after rendering; do not assume the panel compiler automatically tags every glyph. Keep categorical entity colors separate from metric-specific sequential or diverging scales.
 
 For an executable limited repair loop, see [bounded visual critic](publication-quality.md#bounded-visual-critic). It repairs declared style drift on simple tagged SVGs, not arbitrary panel layout or scientific meaning.
+
+Spatial entities may optionally provide faces as ordered lists of 3–12 distinct vertex indices. Faces are projected from explicit camera-frame points, painted in approximate mean-depth order, and use the existing semantic colors. Vertex markers are omitted for entities with faces; edge-on faces are skipped. No mesh inference, hidden-surface correctness, or physical articulation is claimed.
