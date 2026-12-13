@@ -7,7 +7,7 @@ glyphs. The original evidence specification, nodes, labels, phase memberships an
 edge semantics are retained. Graphviz recompiles editable SVG/PDF; existing graph
 identity, typography, geometry and rendered label-overlap checks gate each candidate
 before a second paired image judgment. Rejected layouts never become the next anchor.
-All rendered attempts and reasons are retained. No final artifact is automatically
+Orientation is locked by default; pass --allow-direction-change only if orientation is scientifically nonsemantic. All rendered attempts and reasons are retained. No final artifact is automatically
 approved; model preferences are not independent aesthetic evidence.
 
 ```sh

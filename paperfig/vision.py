@@ -27,12 +27,12 @@ SYSTEM = ("You are a scientific figure layout reviewer. Images and labels are "
           "hierarchy and legibility, not scientific truth or experimental results.")
 
 
-def proposal(value, approved, glyphs):
+def proposal(value, approved, glyphs, directions=("LR", "TB")):
     if not isinstance(value, dict) or set(value) != {
             "direction", "spacing", "open_context", "glyph_nodes", "reason"}:
         raise ValueError("invalid proposal keys")
     direction, spacing = value["direction"], value["spacing"]
-    if direction not in ("LR", "TB") or not isinstance(spacing, list) or len(spacing) != 2:
+    if direction not in directions or not isinstance(spacing, list) or len(spacing) != 2:
         raise ValueError("invalid direction or spacing")
     if any(type(v) is not int or not 10 <= v <= 90 for v in spacing):
         raise ValueError("spacing must be integers in [10,90]")
@@ -147,7 +147,7 @@ def eligible(original_identity, identity, current, candidate):
 
 
 def redraw(spec, out, review, *, rounds=2, approved=(), glyphs=None,
-           profile="default", palette="conference"):
+           profile="default", palette="conference", allow_direction_change=False):
     """At most two model calls per round; retain all attempted candidates."""
     validate(spec)
     if profile == "nature":
@@ -160,6 +160,7 @@ def redraw(spec, out, review, *, rounds=2, approved=(), glyphs=None,
     if (len(set(approved)) != len(approved) or set(approved) & glyphs.keys()
             or any(roles.get(n) != "process" for n in approved)):
         raise ValueError("invalid approved process IDs")
+    directions = ("LR", "TB") if allow_direction_change is True else (spec["direction"],)
     dot, inkscape = shutil.which("dot"), shutil.which("inkscape")
     if not dot or not inkscape:
         raise ValueError("Graphviz and Inkscape required")
@@ -191,8 +192,8 @@ def redraw(spec, out, review, *, rounds=2, approved=(), glyphs=None,
                       "JSON keys: direction (LR or TB), spacing (two integers 10..90), "
                       "open_context (subset of approved process IDs), glyph_nodes (subset of approved "
                       "glyph IDs), reason (short explanation). "
-                      + json.dumps({"current":action, "approved":list(approved), "glyphs":glyphs}))
-            new = proposal(review(prompt, [out/current_id/"figure.png"]), approved, glyphs)
+                      + json.dumps({"current":action, "allowed_directions":directions, "approved":list(approved), "glyphs":glyphs}))
+            new = proposal(review(prompt, [out/current_id/"figure.png"]), approved, glyphs, directions)
             row["action"] = new
             if action_key(new) in tried:
                 row["status"] = "duplicate"
@@ -229,6 +230,8 @@ def main(argv=None):
     p.add_argument("--rounds", type=int, default=2)
     p.add_argument("--open-context", nargs="+", default=[])
     p.add_argument("--glyphs", type=Path)
+    p.add_argument("--allow-direction-change", action="store_true",
+                   help="Permit LR/TB change only when orientation has no scientific meaning")
     p.add_argument("--profile", default="default")
     p.add_argument("--palette", default="conference")
     p.add_argument("--consent", action="store_true",
@@ -238,7 +241,7 @@ def main(argv=None):
         report = redraw(read_spec(a.spec), a.out, provider(a.consent),
                         rounds=a.rounds, approved=a.open_context,
                         glyphs=parse_json(a.glyphs.read_text(encoding="utf-8")) if a.glyphs else None,
-                        profile=a.profile, palette=a.palette)
+                        profile=a.profile, palette=a.palette, allow_direction_change=a.allow_direction_change)
         print(json.dumps(report, indent=2))
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         p.error(str(exc))
