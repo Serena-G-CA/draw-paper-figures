@@ -77,3 +77,7 @@ For a reference-driven iteration, freeze the prompt and manuscript evidence; gen
 ## Explicit semantic glyph alternatives
 
 The editorial compiler accepts an optional author-approved JSON mapping from node ID to glyph: document (input/output), dataset (input/store), operation (process/contribution), interface (input/output). These map to Graphviz note, cylinder, ellipse and parallelogram respectively. Role compatibility is checked, and a node cannot simultaneously be unboxed and assigned a glyph. Use python -m paperfig.editorial SPEC.json --out build/glyph --glyphs glyphs.json. The original baseline remains unchanged; alternatives retain the same graph identity and quality gates. The role check is a limited presentation guard, not automatic scientific object recognition. Authors must decide whether a glyph is semantically truthful. No new schema fields or dependencies.
+
+### Glyph ablation search
+
+With --reference reference.json --glyphs glyphs.json --glyph-ablation, render one additional candidate per approved glyph (1–8). Each candidate removes exactly one override at the same spacing as the best eligible full-glyph candidate, or the normal spacing if none was eligible. All alternatives pass the same existing review gates and reference ranking. Each candidate records its active glyph mapping and spacing. This is a bounded leave-one-out comparison, not automatic object recognition or exhaustive combinatorial optimization. Geometry preference is not an aesthetic certification.
