@@ -419,5 +419,16 @@
     "status": "pending",
     "round": "rounds/31-pape.md",
     "remaining": "No rendered comparison, actual attention data, original image, compiled math labels or independent review."
+  },
+  {
+    "id": "tokenrouter-4",
+    "paper": "TokenRouter: Efficient Serving System for Token-Level LLM Routing",
+    "url": "https://arxiv.org/pdf/2610.12242#page=6",
+    "figure": "4",
+    "focus": "aligned interval traces, model identity, idle gaps and shared time axis",
+    "split": "development",
+    "status": "pending",
+    "round": "rounds/40-tokenrouter.md",
+    "remaining": "Synthetic trace only; no matched-width rendered comparison, barrier markers, batch IDs, latency validation or independent rating."
   }
 ]

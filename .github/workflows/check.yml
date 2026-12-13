@@ -20,6 +20,8 @@ jobs:
           python3 -m paperfig render examples/independent-audit.json --out build/audit-auto --layout auto --palette audit
           python3 -m paperfig.field_decomposition build/field-decomposition.svg --n 9
           inkscape build/field-decomposition.svg --export-type=png --export-filename=build/field-decomposition.png
+          python3 -m paperfig.schedule_timeline benchmark/real_papers/rounds/tokenrouter/synthetic-trace.json build/schedule-timeline.svg
+          inkscape build/schedule-timeline.svg --export-type=png --export-filename=build/schedule-timeline.png
           python3 -m paperfig atlas "forecasting time grid" --limit 3
           python3 -m paperfig proof benchmark/real_papers/rounds/final-coverage-proof.svg --width-pt 540
           node --check paperfig/studio.js
