@@ -86,7 +86,7 @@ class VisionTests(unittest.TestCase):
     def test_real_render_with_offline_reviewer(self):
         def reviewer(prompt, images):
             for path in images:
-                self.assertTrue(path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+                self.assertTrue(valid_png(path.read_bytes()))
             return dict(ACTION,direction="TB") if len(images)==1 else {"prefer":"current","reason":"Keep baseline"}
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)/"run"
