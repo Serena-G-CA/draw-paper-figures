@@ -34,3 +34,7 @@ For cross-figure identity checks use the [publication design contract](publicati
 For an executable limited repair loop, see [bounded visual critic](publication-quality.md#bounded-visual-critic). It repairs declared style drift on simple tagged SVGs, not arbitrary panel layout or scientific meaning.
 
 Spatial entities may optionally provide faces as ordered lists of 3–12 distinct vertex indices. Faces are projected from explicit camera-frame points, painted in approximate mean-depth order, and use the existing semantic colors. Vertex markers are omitted for entities with faces; edge-on faces are skipped. No mesh inference, hidden-surface correctness, or physical articulation is claimed.
+
+## Explicit articulated motion (AiM-inspired)
+
+A spatial entity may declare an optional `joint`: `{type: "revolute"|"prismatic", pivot: [x,y,z], axis: [x,y,z], angle: radians}` or `distance` for a prismatic joint. The axis is normalized; revolute points use Rodrigues' formula around the supplied pivot, while prismatic points translate along the supplied axis. The same transform applies to vertices, faces and edges. Static entities omit `joint`. This is a deterministic renderer for author-supplied rigid transforms, not video-based motion estimation, part discovery, RANSAC, physics simulation or automatic kinematic inference. Use the same base geometry and camera scale across state panels; label time/state explicitly.
