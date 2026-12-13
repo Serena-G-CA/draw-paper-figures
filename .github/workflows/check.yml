@@ -7,8 +7,15 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
       - name: Install render tools
         run: sudo apt-get update && sudo apt-get install -y graphviz inkscape poppler-utils fonts-liberation
       - name: Validate assets and task inventory
@@ -35,16 +42,20 @@ jobs:
           python3 scripts/run_layout_benchmark.py --out build/layout-benchmark
           python3 -m paperfig.critic benchmark/critic_demo/design.json --out build/critic --preview
           python3 -c 'import json; assert json.load(open("build/critic/critic.json"))["accepted_proxy_improvement"]'
-      - name: Verify installed command
+      - name: Build and verify installed wheel
         run: |
+          python3 -m pip wheel . --no-deps --wheel-dir /tmp/paperfig-wheel
+          wheel="$(find /tmp/paperfig-wheel -maxdepth 1 -name '*.whl' -print -quit)"
+          test -n "$wheel"
           python3 -m venv /tmp/paperfig-env
-          /tmp/paperfig-env/bin/python -m pip install .
-          /tmp/paperfig-env/bin/paperfig validate examples/independent-audit.json
+          /tmp/paperfig-env/bin/python -m pip install --no-deps "$wheel"
+          cd /tmp
+          /tmp/paperfig-env/bin/paperfig validate "$GITHUB_WORKSPACE/examples/independent-audit.json"
           /tmp/paperfig-env/bin/paperfig atlas "forecasting" --limit 3
           /tmp/paperfig-env/bin/paperfig studio --help
-          /tmp/paperfig-env/bin/python -c 'from importlib.resources import files; assert files("paperfig").joinpath("studio.html").is_file(); assert files("paperfig").joinpath("studio.js").is_file(); assert files("paperfig").joinpath("palettes.json").is_file()'
+          /tmp/paperfig-env/bin/python -c 'import importlib.metadata as m; from importlib.resources import files; import paperfig; assert m.version("draw-paper-figures") == paperfig.__version__; assert all(files("paperfig").joinpath(n).is_file() for n in ("studio.html", "studio.js", "palettes.json", "atlas.json"))'
       - name: Upload generated examples
         uses: actions/upload-artifact@v4
         with:
-          name: compiled-figures
+          name: compiled-figures-${{ matrix.python-version }}
           path: build/
