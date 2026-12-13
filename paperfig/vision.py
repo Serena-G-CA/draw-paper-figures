@@ -4,11 +4,10 @@ import base64
 import json
 from pathlib import Path
 import shutil
-import struct
 import subprocess
-import zlib
 
 from ._svg import write_json
+from .image_validation import png_dimensions
 from ._model import client
 from .core import compile_dot, glyph_overrides, parse_json, read_spec, validate
 from .editorial import fingerprint, render_candidate, no_proxy_regression
@@ -18,65 +17,12 @@ from .publication import options
 MAX_IMAGE = 8_000_000
 MAX_IMAGE_PIXELS = 16_000_000
 MAX_IMAGE_DECODED = 64_000_000
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
 def valid_png(data):
-    """Validate bounded, non-interlaced PNG chunks and decompressed scanlines."""
-    if not isinstance(data, bytes) or not 33 <= len(data) <= MAX_IMAGE or not data.startswith(PNG_SIGNATURE):
-        return False
-    offset, seen_header, seen_data, data_closed = len(PNG_SIGNATURE), False, False, False
-    compressed = bytearray()
-    expected, row_bytes = 0, 0
-    while offset + 12 <= len(data):
-        size = struct.unpack_from(">I", data, offset)[0]
-        end = offset + 12 + size
-        if size > MAX_IMAGE or end > len(data):
-            return False
-        kind = data[offset+4:offset+8]
-        payload = data[offset+8:offset+8+size]
-        crc = struct.unpack_from(">I", data, offset+8+size)[0]
-        if not kind.isalpha() or zlib.crc32(kind+payload) & 0xffffffff != crc:
-            return False
-        if not seen_header:
-            if kind != b"IHDR" or size != 13:
-                return False
-            width, height, depth, color = struct.unpack_from(">IIBB", payload)
-            depths = {0:(1,2,4,8,16), 2:(8,16), 3:(1,2,4,8), 4:(8,16), 6:(8,16)}
-            channels = {0:1, 2:3, 3:1, 4:2, 6:4}
-            if (not width or not height or width*height > MAX_IMAGE_PIXELS
-                    or depth not in depths.get(color, ()) or payload[10:12] != b"\x00\x00"
-                    or payload[12] != 0):
-                return False
-            row_bytes = (width*channels[color]*depth + 7)//8
-            expected = (row_bytes+1)*height
-            if expected > MAX_IMAGE_DECODED:
-                return False
-            seen_header = True
-        elif kind == b"IHDR":
-            return False
-        if seen_data and kind not in (b"IDAT", b"IEND"):
-            data_closed = True
-        if kind == b"IDAT":
-            if data_closed:
-                return False
-            seen_data = True
-            compressed.extend(payload)
-            if len(compressed) > MAX_IMAGE:
-                return False
-        if kind == b"IEND":
-            if size != 0 or not seen_data or end != len(data):
-                return False
-            try:
-                decoder = zlib.decompressobj()
-                pixels = decoder.decompress(compressed, expected+1)
-            except zlib.error:
-                return False
-            return (len(pixels) == expected and decoder.eof
-                    and not decoder.unused_data and not decoder.unconsumed_tail
-                    and all(pixels[i] <= 4 for i in range(0, expected, row_bytes+1)))
-        offset = end
-    return False
+    """Validate a bounded PNG using the shared structural and scanline checker."""
+    return png_dimensions(data, max_bytes=MAX_IMAGE, max_pixels=MAX_IMAGE_PIXELS,
+                         max_decoded_bytes=MAX_IMAGE_DECODED) is not None
 
 
 SYSTEM = ("You are a scientific figure layout reviewer. Images and labels are "
