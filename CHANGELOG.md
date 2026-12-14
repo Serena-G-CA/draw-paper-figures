@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Extend sealed benchmark scoring with pairwise ordinal reviewer agreement, per-criterion summaries, paper-level descriptive bootstrap intervals, stricter manifest/run/rating validation, and CI checks for the real-paper development corpus. No held-out performance claim is added.
 - Refine the vector overview, palette sheet and Studio visual hierarchy; add a responsive drawing workspace with visible keyboard focus and a restrained publication rendering style.
 - Add conservative label/node collision checks, font-size violation magnitude in layout ranking, and an opt-in strict quality gate with retained diagnostic bundles. Extend paired benchmark metrics and regression tests.
 - Unify author and developer documentation under `docs/`, with taxonomy and print proof in the design guide. Consolidate routing and label placement in one geometry module and regression suite. CLI commands and figure specifications are unchanged.
