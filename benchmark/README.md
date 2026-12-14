@@ -22,7 +22,7 @@ The fixed candidate is included in auto search, so improving its own objective i
 
 ## Real-paper development track
 
-See [reference-driven development](real_papers/README.md) for the 13-case development corpus, evaluation rubric and first MAE pilot. This track is distinct from synthetic layout proxies.
+See [reference-driven development](real_papers/README.md) for the expanded development corpus, evaluation rubric and figure-by-figure records. The corpus has grown beyond the original 13 references, but every listed entry remains development data; pending entries are not completed evaluations. None of these cases may be counted as an independent held-out result.
 
 ## Score human annotations
 
@@ -35,6 +35,8 @@ An independent curator privately creates a manifest with random `salt`, `model`,
 Freeze each attempted run in a private array with opaque random `blind_id`, `paper_id`, `condition` (`control` or `skill`), zero-based `repeat`, `outcome` (`rendered` or `failed`), `artifact_sha256` for renders or `reason` for failures. Independently verify hashes against actual files and deliver anonymized renders, not revealing filenames or metadata. Run `python -m benchmark.blind packet PRIVATE.json --commitment HASH --runs RUNS.json` to validate a balanced inventory and output a neutral ID/width/hash index. The curator randomizes presentation and retains the key; this command does not anonymize files or provide reviewers.
 
 After independent review, ratings rows contain `blind_id`, `rater`, all eight `ratings` keys (see `WEIGHTS` in `benchmark/blind.py`; 0–5 or null), Boolean `hard_failure` and textual `evidence`. Run `python -m benchmark.blind score PRIVATE.json --commitment HASH --runs RUNS.json --ratings RATINGS.json`. The scorer reports failures, missing reviews, rater score ranges and paper-level paired differences only for complete scientifically valid pairs. No numeric score is imputed for missing ratings or failed renders; report selection and failure counts alongside any descriptive contrast. Do not claim a generalizable gain from complete-case scores alone. No held-out manifest, actual independent annotations or generalization result is shipped. Tests use synthetic annotations only.
+
+The score report also includes per-condition criterion means, pairwise quadratic-weighted Cohen's kappa for the 0–5 ordinal criteria, and exact agreement for binary hard-failure decisions. Kappa is reported as `null` when there are too few paired observations or no expected disagreement; it is never silently converted to zero. For eligible paper-level differences, the report adds the mean, median, sample standard deviation and a deterministic 95% percentile-bootstrap interval. Bootstrap resampling is performed over papers, not repeated generations, and the interval is omitted when fewer than two papers are eligible. These are descriptive diagnostics, not significance tests or proof of generalization. Reviewers' evidence and disagreement must still be inspected.
 
 ## File-verified private review packet
 
