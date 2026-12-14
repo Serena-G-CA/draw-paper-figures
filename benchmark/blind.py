@@ -15,6 +15,8 @@ WEIGHTS = {"accuracy":25,"narrative":20,"layout":15,"color":10,
 CONDITIONS = ("control","skill")
 HEX = re.compile(r"[0-9a-f]{64}\Z")
 OPAQUE = re.compile(r"[0-9a-f]{24,64}\Z")
+MANIFEST_KEYS = {"salt", "model", "skill_commit", "budget", "repetitions", "raters", "cases"}
+CASE_KEYS = {"paper_id", "aliases", "figure", "width_pt", "input_sha256"}
 
 
 def canonical(value):
