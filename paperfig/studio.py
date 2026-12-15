@@ -9,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from pathlib import Path
 from .core import parse_json
-from .manuscript import extract, normalize_source, brief, make_prompt, accept_spec, plan
+from .manuscript import extract, normalize_source, brief, make_prompt, imported_spec, plan
 from .editor import new_project, svg_and_geometry, inspect, export_bundle, check_project
 
 DEMO_SOURCE = ("Development data selects and freezes a candidate rule.\n"
@@ -54,9 +54,7 @@ def dispatch(path,data):
         if path=="/api/generate":
             spec,gen=plan(normalize_source(source),d,data.get("consent"))
         else:
-            spec=accept_spec(data["spec"],source,d)
-            # Imported specifications may originate from an external AI; never assert human authorship.
-            gen={"method":"external-import","model":None}
+            spec,gen=imported_spec(data["spec"],source,d)
         return {"project":new_project(spec,source,d,gen,data.get("mode","auto"))}
     project=data["project"]
     if path in ("/api/redesign","/api/relayout"):

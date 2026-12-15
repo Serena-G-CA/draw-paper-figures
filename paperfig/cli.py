@@ -18,7 +18,7 @@ from .atlas import search_atlas
 
 from ._svg import write_json
 
-def render(spec, destination, profile="default", palette="classic", minimum_pt=None, layout="fixed"):
+def render(spec, destination, profile="default", palette="classic", minimum_pt=None, layout="fixed", *, clearance=False):
     report = validate(spec)
     cfg = options(profile, palette, minimum_pt)
     destination = Path(destination)
@@ -31,7 +31,7 @@ def render(spec, destination, profile="default", palette="classic", minimum_pt=N
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         work = Path(tmp) / "bundle"
         work.mkdir()
-        selection, typography, geometry = select_layout(spec, cfg, dot, work, layout)
+        selection, typography, geometry = select_layout(spec, cfg, dot, work, layout, clearance=clearance)
         render_dot(dot, work/"figure.dot", work/"figure.pdf", "pdf")
         actual = typography["source_width_pt"]
         scale = spec["width_pt"] / actual
@@ -68,6 +68,7 @@ def main(argv=None):
             p.add_argument("--out", type=Path, required=True)
             p.add_argument("--min-pt", type=float)
             p.add_argument("--layout", choices=("fixed","auto","auto-fixed-direction"), default="fixed")
+            p.add_argument("--clearance", action="store_true", help="measure text clearance for each layout candidate")
             p.add_argument("--strict", action="store_true", help="exit 2 on detected issues or review flags; retain bundle")
     sub.add_parser("palettes", help="list built-in color families and presets as JSON")
     atlas = sub.add_parser("atlas", help="search the structured figure case index")
@@ -81,6 +82,7 @@ def main(argv=None):
     proof = sub.add_parser("proof", help="measure annotated SVG text and container bounds with Inkscape")
     proof.add_argument("svg", type=Path)
     proof.add_argument("--width-pt", type=float, required=True)
+    proof.add_argument("--strict-clearance", action="store_true", help="global rendered text/shape/edge clearance; missing checks fail")
     studio = sub.add_parser("studio", help="launch the local precision editor")
     studio.add_argument("--port", type=int, default=8765)
     studio.add_argument("--no-browser", action="store_true")
@@ -113,13 +115,12 @@ def main(argv=None):
             if args.out.exists(): raise SpecError("Output already exists")
             if args.command=="draft":
                 from .editor import new_project
-                from .manuscript import extract, brief, accept_spec, plan, MAX_BYTES
+                from .manuscript import extract, brief, imported_spec, plan, MAX_BYTES
                 if args.manuscript.stat().st_size>MAX_BYTES: raise SpecError("Manuscript too large")
                 source=extract(args.manuscript.name,args.manuscript.read_bytes())
                 d=brief(args.venue,args.width_pt,args.figure,args.palette,args.requirements)
                 if args.spec:
-                    spec=accept_spec(read_spec(args.spec),source,d)
-                    generation={"method":"external-import","model":None}
+                    spec,generation=imported_spec(read_spec(args.spec),source,d)
                 else:
                     spec,generation=plan(source,d,True)
                 project=new_project(spec,source,d,generation)
@@ -136,7 +137,11 @@ def main(argv=None):
             return 0
         if args.command == "proof":
             from .renderproof import check_rendered
-            report = check_rendered(args.svg, args.width_pt)
+            if args.strict_clearance:
+                from .clearance import check_clearance
+                report = check_clearance(args.svg, args.width_pt)
+            else:
+                report = check_rendered(args.svg, args.width_pt)
             print(json.dumps(report, indent=2))
             return 0 if report["status"] == "measured" and not report["issues"] else 2
         if args.command == "lint":
@@ -150,7 +155,7 @@ def main(argv=None):
         elif args.command == "compile":
             print(compile_dot(spec, args.profile, args.palette), end="")
         else:
-            report = render(spec, args.out, args.profile, args.palette, args.min_pt, args.layout)
+            report = render(spec, args.out, args.profile, args.palette, args.min_pt, args.layout, clearance=args.clearance)
             print(json.dumps(report, indent=2))
             if args.strict and report["quality_gate"]["status"] != "checks_clear":
                 return 2

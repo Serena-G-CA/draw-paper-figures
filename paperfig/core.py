@@ -1,6 +1,7 @@
 """Strict specification validation and deterministic DOT compilation."""
 import json
 import re
+import textwrap
 from collections import Counter, deque
 from .publication import options, node_colors
 
@@ -159,6 +160,15 @@ def quote(text):
     # Force literal strings; prevent Graphviz escape expansion.
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
+def label_quote(text, columns=28):
+    """Wrap on word boundaries without interpreting user-supplied DOT escapes."""
+    lines = textwrap.wrap(text, width=columns, break_long_words=False,
+                          break_on_hyphens=False, replace_whitespace=False) or [text]
+    if len(lines) == 1:
+        return quote(text)
+    return '"' + r'\n'.join(quote(line)[1:-1] for line in lines) + '"'
+
+
 # Explicitly approved semantic alternatives; default visual grammar is unchanged.
 GLYPH_ATTRS = {
     "document": ("input", "output", "note"),
@@ -207,7 +217,7 @@ def compile_dot(spec, profile="default", palette="classic", spacing="normal", *,
         for n in spec["nodes"]:
             if n["phase"] != phase:
                 continue
-            attrs = [f"label={q(n['label'])}"]
+            attrs = [f"label={label_quote(n['label'])}"]
             colors = node_colors(n["role"], palette)
             attrs += [f"fillcolor={q(colors['fill'])}", f"color={q(colors['stroke'])}", f"fontcolor={q(colors['text'])}"]
             if n["id"] in open_context:
@@ -228,7 +238,7 @@ def compile_dot(spec, profile="default", palette="classic", spacing="normal", *,
             out.append(f"    {q(n['id'])} [{', '.join(attrs)}];")
         out.append("  }")
     for e in spec["edges"]:
-        attrs = [f"label={q(e['label'])}"]
+        attrs = [f"label={label_quote(e['label'], 26)}"]
         if e["kind"] == "control":
             attrs.append("style=dashed")
         elif e["kind"] == "parameter":

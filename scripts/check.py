@@ -99,6 +99,24 @@ def check_benchmark():
             assert len(values) == len(set(values))
     print(f"PASS {len(tasks)} evaluation tasks (schema only)")
 
+    corpus = json.loads((ROOT / "benchmark/real_papers/corpus.json").read_text(encoding="utf-8"))
+    assert isinstance(corpus, list) and corpus, "empty real-paper development corpus"
+    required = {"id", "paper", "url", "figure", "focus", "split", "status", "round"}
+    corpus_ids = set()
+    allowed_status = {"pilot_compared", "partial_pilot_compared", "sequential_pilot_compared", "pending"}
+    for item in corpus:
+        assert isinstance(item, dict) and required <= set(item), item
+        assert all(isinstance(item[k], str) and item[k].strip()
+                   for k in ("id", "paper", "url", "figure", "focus", "round")), item
+        assert item["id"] not in corpus_ids, item["id"]
+        corpus_ids.add(item["id"])
+        assert item["split"] == "development", (item["id"], item["split"])
+        assert item["status"] in allowed_status, (item["id"], item["status"])
+    pending = sum(item["status"] == "pending" for item in corpus)
+    print(f"PASS {len(corpus)} real-paper figure records / "
+          f"{len({item['paper'] for item in corpus})} paper-title labels / "
+          f"{pending} pending; development split only")
+
 
 def check_palettes():
     data = PALETTE_REGISTRY

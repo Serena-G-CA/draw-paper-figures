@@ -51,6 +51,9 @@ section { background: var(--paper); border: 1px solid var(--line); border-radius
 .figure-stage svg { display: block; }
 .reference-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
 .reference-overlay[hidden] { display: none; }
+.reference-ruler { position:absolute; inset:0; pointer-events:none; width:100%; height:100%; }
+.canvas .reference-ruler { background:transparent; box-shadow:none; height:100%; }
+.canvas.measuring .figure-stage, .canvas.measuring .figure-stage [data-node], .canvas.measuring .figure-stage [data-edge] { cursor:crosshair; }
 .canvas svg { background: #fff; box-shadow: 0 2px 12px #253b451c, 0 0 0 1px #cbd4d9; flex-shrink: 0; height: auto; touch-action: none; }
 .canvas [data-node] { cursor: move; }
 .canvas [data-edge] { cursor: pointer; }
@@ -77,7 +80,7 @@ summary { cursor: pointer; font-size: 12px; font-weight: 600; }
 <label>Import PDF, DOCX, TXT, MD or TeX<input type="file" id="manuscript" accept=".pdf,.docx,.txt,.md,.tex"></label>
 <label>Relevant manuscript text<textarea id="source" placeholder="Paste abstract and methods. Evidence references use extracted line numbers."></textarea></label>
 <label>Target venue<input id="venue" value="ICML" placeholder="e.g. ICML, NeurIPS, RAL"></label>
-<div class="two"><label>Insertion width (pt)<input id="width" type="number" min="72" max="1200" step=".1" value="360"></label><label>Paper profile / palette<select id="palette"><option>architecture</option><option>audit</option><option>control</option><option>multimodal</option><option>agent</option><option>theory</option><option>teaser</option><option>classic</option><option>monochrome</option></select></label></div>
+<div class="two"><label>Insertion width (pt)<input id="width" type="number" min="72" max="1200" step=".1" value="360"></label><label>Paper profile / palette<select id="palette"><option>architecture</option><option>conference</option><option>audit</option><option>control</option><option>multimodal</option><option>agent</option><option>theory</option><option>teaser</option><option>classic</option><option>monochrome</option></select></label></div>
 <div class="row"><button id="natureSingle">89 mm</button><button id="natureDouble">183 mm</button><button id="brief">Check venue</button><button id="redesign">Apply brief &amp; relayout</button></div>
 <label>Figure type<select id="figureType"><option>method overview</option><option>architecture</option><option>training/inference</option><option>audit protocol</option><option>control loop</option><option>experimental workflow</option><option>theoretical mechanism</option><option>custom</option></select></label>
 <label>Specific requirements<textarea id="requirements" placeholder="Column width, notation, emphasis, layout, journal instructions…"></textarea></label>
@@ -93,7 +96,9 @@ summary { cursor: pointer; font-size: 12px; font-weight: 600; }
 <p class="muted">Crop an authorized reference to its figure boundary. Compare against your own editable figure; the screenshot is a temporary guide, never part of the export.</p>
 <label>Reference PNG, JPEG or WebP<input type="file" id="referenceFile" accept="image/png,image/jpeg,image/webp"></label>
 <div class="row"><label><input type="checkbox" id="referenceVisible" checked> Show overlay</label><label style="flex:1">Opacity (%)<input id="referenceOpacity" type="range" min="0" max="100" value="45"></label><button id="referenceClear" type="button">Clear reference</button></div>
-<small id="referenceInfo" role="status">No reference loaded.</small></details>
+<small id="referenceInfo" role="status">No reference loaded.</small>
+<div class="row"><button id="referenceMeasure" type="button" aria-pressed="false">Measure two points</button><button id="referenceReset" type="button">Reset ruler</button></div>
+<p class="muted">With the overlay visible, select two landmarks on the image. The ruler reports source pixels and fitted insertion points, not measured scientific data.</p><pre id="referenceReading" role="status">No measurement.</pre></details>
 <div class="canvas" id="canvas"><div class="muted">Generate or load an editable figure.</div></div>
 <div class="row" style="justify-content:space-between;margin-top:6px"><small id="dimensions">Physical page dimensions appear here</small><small>Drag nodes · select arrows · precise properties at right</small></div>
 <details open><summary>Live geometry warnings</summary><pre id="warnings">No figure yet.</pre></details>

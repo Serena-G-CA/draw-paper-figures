@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="120pt" viewBox="0 0 480 120" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="9" fill="#25282B">
+<rect width="480" height="120" fill="white"/>
+<text x="12" y="15" font-size="11" font-weight="bold">Conference palette — semantic roles</text>
+<rect x="12" y="27" width="84" height="30" rx="2" fill="#DFEAF5" stroke="#416990" stroke-width="0.85"/><text x="54" y="45" text-anchor="middle" fill="#213D58">Input</text><text x="54" y="69" text-anchor="middle">#DFEAF5</text>
+<rect x="104" y="27" width="84" height="30" rx="2" fill="#F6E5CD" stroke="#976126" stroke-width="0.85"/><text x="146" y="45" text-anchor="middle" fill="#553718">Contribution</text><text x="146" y="69" text-anchor="middle">#F6E5CD</text>
+<rect x="196" y="27" width="84" height="30" rx="2" fill="#DDEDE7" stroke="#39766D" stroke-width="0.85"/><text x="238" y="45" text-anchor="middle" fill="#214B43">Output</text><text x="238" y="69" text-anchor="middle">#DDEDE7</text>
+<rect x="288" y="27" width="84" height="30" rx="2" fill="#EAE4F2" stroke="#735B91" stroke-width="0.85"/><text x="330" y="45" text-anchor="middle" fill="#443357">Storage</text><text x="330" y="69" text-anchor="middle">#EAE4F2</text>
+<rect x="380" y="27" width="84" height="30" rx="2" fill="#F7F7F5" stroke="#676D70" stroke-width="0.85"/><text x="422" y="45" text-anchor="middle" fill="#25282B">Routine</text><text x="422" y="69" text-anchor="middle">#F7F7F5</text>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#676D70"/></marker></defs>
+<g stroke="#676D70" stroke-width=".85" fill="none" marker-end="url(#arrow)"><path d="M100 94H122"/><path d="M214 94H236"/><path d="M328 94H350"/></g>
+<rect x="12" y="83" width="88" height="22" rx="2" fill="#DFEAF5" stroke="#416990" stroke-width="0.85"/><text x="56" y="97" text-anchor="middle" fill="#213D58">Input</text>
+<rect x="126" y="83" width="88" height="22" rx="2" fill="#F7F7F5" stroke="#676D70" stroke-width="0.85"/><text x="170" y="97" text-anchor="middle" fill="#25282B">Routine</text>
+<rect x="240" y="83" width="88" height="22" rx="2" fill="#F6E5CD" stroke="#976126" stroke-width="1.15"/><text x="284" y="97" text-anchor="middle" fill="#553718">New method</text>
+<rect x="354" y="83" width="88" height="22" rx="2" fill="#DDEDE7" stroke="#39766D" stroke-width="0.85"/><rect x="357" y="86" width="82" height="16" rx="1" fill="none" stroke="#39766D" stroke-width=".7"/><text x="398" y="97" text-anchor="middle" fill="#214B43">Output</text>
+</svg>

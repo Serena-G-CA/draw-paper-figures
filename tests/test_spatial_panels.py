@@ -97,3 +97,18 @@ class SpatialTests(unittest.TestCase):
         for joint in invalid:
             with self.subTest(joint=joint), self.assertRaises(ValueError):
                 self.scene(entities=[dict(base,joint=joint)])
+
+    def test_hierarchical_motion(self):
+        parent = {"id":"base","role":"input","points":[[0,0,0]],
+                  "joint":{"type":"revolute","pivot":[0,0,0],"axis":[0,0,1],
+                           "angle":1.5707963267948966}}
+        child = {"id":"tip","role":"contribution","points":[[1,0,0]],"parent":"base",
+                 "joint":{"type":"prismatic","pivot":[0,0,0],"axis":[1,0,0],"distance":2}}
+        root = ET.fromstring(self.scene(entities=[child,parent]))
+        tip = root.find(".//s:circle[@data-entity='tip']",NS)
+        self.assertAlmostEqual(float(tip.get("cx")),30)
+        self.assertAlmostEqual(float(tip.get("cy")),34)
+        self.assertEqual(tip.get("data-parent"),"base")
+        for bad in (dict(parent,parent="tip"),dict(parent,parent="base"),dict(parent,parent="absent")):
+            with self.assertRaises(ValueError):
+                self.scene(entities=[child,bad])

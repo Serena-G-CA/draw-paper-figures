@@ -1,0 +1,15 @@
+{
+  "a": {
+    "kind": "tensor"
+  },
+  "b": {
+    "kind": "tokens"
+  },
+  "m": {
+    "kind": "operator",
+    "operator": "concat"
+  },
+  "o": {
+    "kind": "vector"
+  }
+}

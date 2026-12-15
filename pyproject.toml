@@ -12,6 +12,9 @@ license = {text = "MIT"}
 authors = [{name = "Yifan Guo"}]
 dependencies = []
 
+[project.optional-dependencies]
+proof = ["Pillow>=10"]
+
 [project.urls]
 Repository = "https://github.com/Serena-G-CA/draw-paper-figures"
 

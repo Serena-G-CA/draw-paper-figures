@@ -22,7 +22,11 @@ def score_candidate(typography, geometry, height_pt, index):
     """
     if not math.isfinite(height_pt) or height_pt <= 0:
         raise ValueError("invalid candidate height")
-    return quality_vector(typography, geometry) + (round(height_pt,3), index)
+    rank = quality_vector(typography, geometry)
+    if "clearance" in geometry:
+        measurement = geometry["clearance"]
+        rank += (int(measurement.get("status") != "measured"), len(measurement.get("issues", [])))
+    return rank + (round(height_pt,3), index)
 
 
 def quality_vector(typography, geometry):
@@ -46,7 +50,7 @@ def graphviz_json(dot, source):
     return json.loads(subprocess.run([dot,"-Tjson",str(source)],check=True,capture_output=True,text=True,timeout=30).stdout)
 
 
-def select_layout(spec, cfg, dot, work, mode, *, graph_out=None):
+def select_layout(spec, cfg, dot, work, mode, *, graph_out=None, clearance=False):
     """Render candidates without changing labels, edges, roles or evidence.
     Keep the original scientific spec and report selected geometry separately.
     """
@@ -79,6 +83,10 @@ def select_layout(spec, cfg, dot, work, mode, *, graph_out=None):
                 enlarge = minimum is not None and minimum < cfg["minimum_pt"]
                 if move or enlarge:
                     settings.append((direction, spacing, enlarge, move))
+            if clearance:
+                from .clearance import check_clearance
+                geom["clearance"] = check_clearance(svg, spec["width_pt"])
+                item["clearance"] = geom["clearance"]
             score = score_candidate(typ,geom,height,i)
             item.update(status="evaluated", score=list(score), insertion_height_pt=round(height,2),
                         minimum_effective_pt=typ["minimum_effective_pt"], geometry_status=geom["status"],
@@ -99,5 +107,5 @@ def select_layout(spec, cfg, dot, work, mode, *, graph_out=None):
     for path in work.glob("candidate-*"):
         path.unlink()
     return {"mode":mode,"selected_index":index,"selected":records[index],"candidates":records,
-            "policy":"unknown geometry, possible outside, possible label overlap, label-node overlap, typography errors, total size violation (pt), spline-label overlaps, typography warnings, crossing status, sampled transverse crossings, height, stable order",
+            "policy":"unknown geometry, possible outside, possible label overlap, label-node overlap, typography errors, total size violation (pt), spline-label overlaps, typography warnings, crossing status, sampled transverse crossings, optional clearance coverage and issues, height, stable order",
             "manual_review_required":True},typ,geom

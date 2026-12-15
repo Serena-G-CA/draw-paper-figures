@@ -35,6 +35,7 @@ class BlindTests(unittest.TestCase):
         self.assertIsNone(score(*self.args(),self.rows)["mean_delta"])
         self.rows[0]["hard_failure"]=True
         self.assertEqual(score(*self.args(),self.rows)["conditions"]["control"]["hard_failures"],1)
+        self.runs[1].pop("artifact_sha256")
         self.runs[1].update(outcome="failed",reason="render failed")
         result=score(*self.args(),self.rows[:2])
         self.assertEqual(result["conditions"]["skill"]["render_failures"],1)
@@ -76,3 +77,68 @@ class BlindTests(unittest.TestCase):
         self.assertEqual(result["conditions"]["skill"]["runs"], 4)
         self.assertEqual(result["conditions"]["control"]["runs"], 4)
         self.assertEqual([row["blind_id"] for row in result["runs"]], sorted(row["blind_id"] for row in self.runs))
+
+    def test_reliability_and_paper_level_interval(self):
+        result = score(*self.args(), self.rows)
+        self.assertEqual(result["criterion_means"]["control"]["accuracy"], {"n": 2, "mean": 3.0})
+        self.assertEqual(result["criterion_means"]["skill"]["accuracy"], {"n": 2, "mean": 4.0})
+        agreement = result["rater_agreement"]["ordinal_criteria"]["accuracy"]
+        self.assertEqual(agreement["pairwise"][0]["n"], 2)
+        self.assertEqual(agreement["mean_defined_kappa"], 1.0)
+        self.assertIsNone(result["paired_summary"]["bootstrap_95_ci"])
+
+    def test_paper_bootstrap_and_missing_agreement(self):
+        second = copy.deepcopy(self.m["cases"][0])
+        second.update(paper_id="second", aliases=["https://arxiv.org/abs/9999.54321"])
+        self.m["cases"].append(second)
+        self.runs = []
+        self.rows = []
+        for condition in ("control", "skill"):
+            for paper in self.m["cases"]:
+                blind = f"{len(self.runs)+1:024x}"
+                self.runs.append(dict(blind_id=blind, paper_id=paper["paper_id"], condition=condition,
+                                      repeat=0, outcome="rendered", artifact_sha256="c"*64))
+                for rater in ("A", "B"):
+                    value = 3 if condition == "control" else 4
+                    self.rows.append(dict(blind_id=blind, rater=rater, ratings=dict.fromkeys(WEIGHTS, value),
+                                          hard_failure=False, evidence="fixture"))
+        result = score(*self.args(), self.rows)
+        self.assertEqual(result["paired_eligible"], 2)
+        ci = result["paired_summary"]["bootstrap_95_ci"]
+        self.assertEqual(ci["unit"], "paper")
+        self.assertEqual((ci["lower"], ci["upper"]), (20.0, 20.0))
+        incomplete = copy.deepcopy(self.rows)
+        incomplete[0]["ratings"]["accuracy"] = None
+        partial = score(*self.args(), incomplete)
+        accuracy = partial["rater_agreement"]["ordinal_criteria"]["accuracy"]
+        self.assertEqual(accuracy["pairwise"][0]["n"], 3)
+        self.assertEqual(accuracy["mean_defined_kappa"], 1.0)
+
+    def test_manifest_and_repeat_validation(self):
+        malformed = copy.deepcopy(self.m)
+        malformed["extra"] = True
+        with self.assertRaises(ValueError):
+            packet(malformed, seal(malformed), self.dev, self.runs)
+        malformed = copy.deepcopy(self.m)
+        malformed["raters"] = [{"not": "hashable"}, "B"]
+        with self.assertRaises(ValueError):
+            packet(malformed, seal(malformed), self.dev, self.runs)
+        malformed_runs = copy.deepcopy(self.runs)
+        malformed_runs[0]["repeat"] = False
+        with self.assertRaises(ValueError):
+            packet(*self.args()[:-1], malformed_runs)
+        malformed_runs = copy.deepcopy(self.runs)
+        malformed_runs[0]["paper_id"] = []
+        with self.assertRaises(ValueError):
+            packet(*self.args()[:-1], malformed_runs)
+        malformed_ratings = copy.deepcopy(self.rows)
+        malformed_ratings[0]["blind_id"] = []
+        with self.assertRaises(ValueError):
+            score(*self.args(), malformed_ratings)
+
+    def test_kappa_undefined_for_constant_marginals(self):
+        constant = copy.deepcopy(self.rows)
+        for row in constant:
+            row["ratings"] = dict.fromkeys(WEIGHTS, 3)
+        result = score(*self.args(), constant)
+        self.assertIsNone(result["rater_agreement"]["ordinal_criteria"]["accuracy"]["mean_defined_kappa"])

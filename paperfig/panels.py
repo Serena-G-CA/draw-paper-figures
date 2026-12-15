@@ -42,37 +42,64 @@ def color(role):
     return COLORS[role]
 
 
-def transform_xyz(coords, joint):
-    """Apply an explicitly supplied revolute or prismatic joint transform."""
-    p = tuple(map(number, coords))
+def joint_transform(joint):
+    """Compile an explicit rigid transform once per entity."""
     if joint is None:
-        return p
+        return lambda p: p
     if not isinstance(joint, dict):
         raise ValueError("joint must be a mapping")
-    kind = joint.get("type")
     pivot, axis = joint.get("pivot"), joint.get("axis")
-    if not isinstance(pivot, (list, tuple)) or len(pivot) != 3:
-        raise ValueError("joint pivot must be a 3D point")
-    if not isinstance(axis, (list, tuple)) or len(axis) != 3:
-        raise ValueError("joint axis must be a 3D vector")
+    if any(not isinstance(v, (list, tuple)) or len(v) != 3 for v in (pivot, axis)):
+        raise ValueError("joint pivot and axis must be 3D")
     pivot, axis = tuple(map(number, pivot)), tuple(map(number, axis))
-    norm = math.sqrt(sum(v*v for v in axis))
-    if norm <= 1e-12:
-        raise ValueError("joint axis must be nonzero")
+    norm = math.hypot(*axis)
+    if not math.isfinite(norm) or norm <= 1e-12:
+        raise ValueError("invalid joint axis")
     u = tuple(v/norm for v in axis)
-    v = tuple(a-b for a,b in zip(p,pivot))
-    if kind == "prismatic":
-        distance = number(joint.get("distance"))
-        return tuple(pivot[i]+v[i]+u[i]*distance for i in range(3))
-    if kind != "revolute":
+    if joint.get("type") == "prismatic":
+        d = number(joint.get("distance"))
+        return lambda p: tuple(a+b*d for a,b in zip(p,u))
+    if joint.get("type") != "revolute":
         raise ValueError("joint type must be revolute or prismatic")
     angle = number(joint.get("angle"))
     c, s = math.cos(angle), math.sin(angle)
-    cross = (u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2],
-             u[0]*v[1]-u[1]*v[0])
-    dot = sum(a*b for a,b in zip(u,v))
-    return tuple(pivot[i]+v[i]*c+cross[i]*s+u[i]*dot*(1-c)
-                 for i in range(3))
+    def rotate(p):
+        v = tuple(a-b for a,b in zip(p,pivot))
+        cross = (u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2],
+                 u[0]*v[1]-u[1]*v[0])
+        dot = sum(a*b for a,b in zip(u,v))
+        return tuple(pivot[i]+v[i]*c+cross[i]*s+u[i]*dot*(1-c)
+                     for i in range(3))
+    return rotate
+
+
+def transform_xyz(coords, joint):
+    p = tuple(map(number, coords))
+    if len(p) != 3:
+        raise ValueError("expected 3D point")
+    return joint_transform(joint)(p)
+
+
+def motion_chains(entities):
+    """Child-local transform followed by ancestors, all in the shared rest frame."""
+    nodes = {}
+    for e in entities:
+        ident = e["id"]
+        if not isinstance(ident, str) or not ID.fullmatch(ident) or ident in nodes:
+            raise ValueError("invalid or duplicate spatial identity")
+        nodes[ident] = e
+    transforms = {k:joint_transform(e.get("joint")) for k,e in nodes.items()}
+    chains = {}
+    def resolve(k, visiting):
+        if k in visiting or k not in nodes:
+            raise ValueError("cyclic or unknown spatial parent")
+        if k not in chains:
+            parent = nodes[k].get("parent")
+            if parent is not None and not isinstance(parent,str):
+                raise ValueError("invalid spatial parent")
+            chains[k] = (transforms[k],) + (resolve(parent, visiting | {k}) if parent is not None else ())
+        return chains[k]
+    return {k:resolve(k,set()) for k in nodes}
 
 
 def spatial(group, item, w, h):
@@ -84,21 +111,23 @@ def spatial(group, item, w, h):
     entities = item["entities"]
     if not isinstance(entities, list) or not 1 <= len(entities) <= 24:
         raise ValueError("invalid spatial entities")
-    ids, marks = set(), []
+    chains, marks = motion_chains(entities), []
     for entity in entities:
         eid = entity["id"]
-        if not isinstance(eid, str) or not ID.fullmatch(eid) or eid in ids:
-            raise ValueError("invalid or duplicate spatial identity")
-        ids.add(eid)
         role = color(entity["role"])
         xyz = entity["points"]
         if not isinstance(xyz, list) or not 1 <= len(xyz) <= 400:
             raise ValueError("invalid spatial points")
         joint = entity.get("joint")
-        joint_type = None if joint is None else joint.get("type") if isinstance(joint, dict) else "invalid"
+        joint_type = joint["type"] if joint is not None else "inherited" if entity.get("parent") is not None else "static"
         pts = []
         for coords in xyz:
-            x, y, z = transform_xyz(coords, joint)
+            pos = tuple(map(number, coords))
+            if len(pos) != 3:
+                raise ValueError("expected 3D point")
+            for transform in chains[eid]:
+                pos = transform(pos)
+            x, y, z = map(number, pos)
             px, py = point((ox+x*scale, oy-y*scale), w, h)
             point((px-2, py-2), w, h)
             point((px+2, py+2), w, h)
@@ -139,7 +168,9 @@ def spatial(group, item, w, h):
             marks.append((z, 1, eid, "circle", dict(cx=x, cy=y, r=2,
                          fill=role, stroke=COLORS["ink"], stroke_width=.45, data_point=i)))
         for mark in marks[mark_start:]:
-            mark[-1]["data_motion"] = joint_type or "static"
+            mark[-1]["data_motion"] = joint_type
+            if entity.get("parent") is not None:
+                mark[-1]["data_parent"] = entity["parent"]
     scene = element(group, "g", data_projection="orthographic-xy", data_scale=scale,
                     data_motion_model="explicit-rigid-joints")
     # Smaller camera z is behind. Midpoint depth is an approximate painter order.

@@ -163,7 +163,7 @@ class HTTPTests(unittest.TestCase):
             self.assertIn("PaperFig Studio",html)
             script=urllib.request.urlopen(url+"/studio.js",timeout=5).read().decode()
             self.assertIn("pointermove",script)
-            for control in ("referenceFile","referenceOpacity","referenceVisible","referenceClear","referenceInfo"):
+            for control in ("referenceFile","referenceOpacity","referenceVisible","referenceClear","referenceInfo","referenceMeasure","referenceReset","referenceReading"):
                 self.assertIn('id="'+control+'"',html)
                 self.assertIn('$("'+control+'")',script)
             self.assertIn("pointer-events: none",html)
