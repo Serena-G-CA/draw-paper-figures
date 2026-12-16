@@ -24,6 +24,8 @@ The fixed candidate is included in auto search, so improving its own objective i
 
 See [reference-driven development](real_papers/README.md) for the expanded development corpus, evaluation rubric and figure-by-figure records. The corpus has grown beyond the original 13 references, but every listed entry remains development data; pending entries are not completed evaluations. None of these cases may be counted as an independent held-out result.
 
+For each Skill-improvement case, retain a text-only frozen baseline when possible, a same-width reference-informed revision, a structured gap ledger and regression tests. Record post-reveal cases honestly. The [TokenRouter Figure 4 round](real_papers/rounds/46-tokenrouter-gap.md) demonstrates this loop; its manually transcribed schedule is not runtime data and is not an independent quality result.
+
 ## Score human annotations
 
 Use a JSON array of records with `task`, `condition`, `run`, `required`, `forbidden`; the last two fields map each exact relation string to an adjudicated boolean (correct required relation / present forbidden claim). Record failed renders as all required false, disclose missingness separately. Run `python -m benchmark.score benchmark/tasks.json annotations.json`. The scorer rejects duplicate runs, missing judgments and incomplete task-condition coverage, macro-averages within tasks before averaging tasks, and reports descriptive validity. Use independently collected annotations, not model self-ratings. No statistical inference without actual data.
