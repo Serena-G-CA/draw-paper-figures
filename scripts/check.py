@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from paperfig.publication import PALETTE_REGISTRY, contrast
 from paperfig.typography import check_svg
+from paperfig.skill_contract import check_skill_contract
 
 ASSETS = ROOT / "assets"
 
@@ -136,6 +137,14 @@ def check_palettes():
             raise ValueError(f"{name}: undefined compiler family")
     print(f"PASS {len(data['profiles'])} design profiles / {len(data['compiler_palettes'])} compiler palettes")
 
+def check_skill():
+    report = check_skill_contract(ROOT / "SKILL.md", ROOT)
+    if report["errors"]:
+        raise ValueError("Skill contract failed: " + "; ".join(report["errors"]))
+    print("PASS SKILL.md: %d local links / %d prose paragraphs" %
+          (report["checked_links"], report["checked_prose_paragraphs"]))
+
+
 def check_typography(paths=(), width_pt=None, min_pt=8):
     for path in paths or sorted(ASSETS.glob("*.svg")):
         report = check_svg(path, width_pt, min_pt)
@@ -147,7 +156,7 @@ def check_typography(paths=(), width_pt=None, min_pt=8):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("check", nargs="?", default="all",
-                        choices=("all", "templates", "benchmark", "palettes", "typography"))
+                        choices=("all", "templates", "benchmark", "palettes", "typography", "skill"))
     parser.add_argument("svg", nargs="*", type=Path)
     parser.add_argument("--width-pt", type=float)
     parser.add_argument("--min-pt", type=float, default=8)
@@ -159,6 +168,7 @@ def main():
         "benchmark": check_benchmark,
         "palettes": check_palettes,
         "typography": lambda: check_typography(args.svg, args.width_pt, args.min_pt),
+        "skill": check_skill,
     }
     for name in checks if args.check == "all" else (args.check,):
         checks[name]()
