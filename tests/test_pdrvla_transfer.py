@@ -15,7 +15,7 @@ class PDRVLAArchitectureTransferTests(unittest.TestCase):
         self.baseline = CASE / "first-pass.svg"
         self.revised = CASE / "revised.svg"
         self.root = ET.parse(self.revised).getroot()
-        self.text = " ".join(" ".join(node.itertext()).split())
+        self.text = " ".join(" ".join(self.root.itertext()).split())
 
     def test_pre_reveal_baseline_remains_frozen(self) -> None:
         payload = self.baseline.read_bytes()
