@@ -52,6 +52,7 @@ jobs:
           cd /tmp
           /tmp/paperfig-env/bin/paperfig validate "$GITHUB_WORKSPACE/examples/independent-audit.json"
           /tmp/paperfig-env/bin/paperfig atlas "forecasting" --limit 3
+          /tmp/paperfig-env/bin/paperfig evidence --help
           /tmp/paperfig-env/bin/paperfig studio --help
           /tmp/paperfig-env/bin/python -c 'import importlib.metadata as m; from importlib.resources import files; import paperfig; assert m.version("draw-paper-figures") == paperfig.__version__; assert all(files("paperfig").joinpath(n).is_file() for n in ("studio.html", "studio.js", "palettes.json", "atlas.json"))'
       - name: Upload generated examples
