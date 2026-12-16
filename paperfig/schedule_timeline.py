@@ -18,6 +18,14 @@ def _valid_text(value, limit):
                         or ord(c) in (0xFFFE, 0xFFFF) for c in value))
 
 
+def _valid_metric_value(value):
+    if _finite_number(value):
+        return True
+    if not isinstance(value, str) or not re.fullmatch(r"-?\d+(?:\.\d+)?", value):
+        return False
+    return math.isfinite(float(value))
+
+
 def render(panels, horizon, lanes, *, tick_step=None, time_label="Time (supplied units)",
            legend_labels=None, corner_radius=0, show_guides=True):
     """Render matched schedules; optional event labels and panel metrics preserve source annotations."""
@@ -70,11 +78,9 @@ def render(panels, horizon, lanes, *, tick_step=None, time_label="Time (supplied
             raise ValueError("invalid panel")
         metric = panel.get("metric")
         if metric is not None:
-            if (not isinstance(metric, dict) or set(metric) != {"label", "value"}
-                    or not _valid_text(metric["label"], 24)
-                    or not (_finite_number(metric["value"]) or (isinstance(metric["value"], str)
-                        and re.fullmatch(r"-?\d+(?:\.\d+)?", metric["value"])
-                        and math.isfinite(float(metric["value"])))):
+            if not isinstance(metric, dict) or set(metric) != {"label", "value"}:
+                raise ValueError("metric requires exactly label and value")
+            if not _valid_text(metric["label"], 24) or not _valid_metric_value(metric["value"]):
                 raise ValueError("metric requires a short label and finite numeric value")
             if len(name) > 32:
                 raise ValueError("panel name too long when a right-aligned metric is present")
