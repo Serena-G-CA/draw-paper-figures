@@ -26,6 +26,27 @@ class ScheduleTimelineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 render(**bad)
 
+
+    def test_equal_interval_overlap_with_mixed_labels_is_rejected(self):
+        data = json.loads(SPEC.read_text())
+        lane = data["panels"][0]["events"][0]["lane"]
+        event = copy.deepcopy(data["panels"][0]["events"][0])
+        event["label"] = "token"
+        data["panels"][0]["events"][0]["label"] = None
+        data["panels"][0]["events"].append(event)
+        with self.assertRaisesRegex(ValueError, "overlapping lane intervals"):
+            render(**data)
+
+    def test_labels_are_xml_escaped_and_invalid_metrics_rejected(self):
+        data = json.loads(SPEC.read_text())
+        data["panels"][0]["events"][0]["label"] = "A&B"
+        with self.assertRaises(ValueError):
+            render(**data)
+        data["panels"][0]["events"][0]["label"] = "A"
+        data["panels"][0]["metric"] = {"label": "avg latency", "value": "NaN"}
+        with self.assertRaises(ValueError):
+            render(**data)
+
     def test_barrier_and_square_intervals(self):
         data = json.loads(SPEC.read_text())
         root = ET.fromstring(render(**data))
