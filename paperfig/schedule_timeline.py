@@ -113,7 +113,7 @@ def render(panels, horizon, lanes, *, tick_step=None, time_label="Time (supplied
         for i, lane in enumerate(lanes):
             y = top + 7 + i * row
             text(parts, left - 5, y + 9.5, lane, anchor="end", size=7.5)
-            for start, end, kind, label in sorted(by_lane[lane]):
+            for start, end, kind, label in sorted(by_lane[lane], key=lambda item: (item[0], item[1])):
                 if start < ends[lane]:
                     raise ValueError("overlapping lane intervals")
                 ends[lane] = end
