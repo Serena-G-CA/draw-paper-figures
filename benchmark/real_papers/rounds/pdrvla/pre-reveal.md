@@ -33,3 +33,17 @@
 ```text
 benchmark/real_papers/rounds/pdrvla/first-pass.svg
 ```
+
+## Reveal and comparison
+
+After freezing the first pass at commit `acbcd20aee085ff619679426e97ae678aa102cdd`, Figure 3 (arXiv v3, PDF page 8) was inspected. The target is a two-panel architecture figure: (a) the overall VLA policy and iterative action generation, and (b) the internal query-based Physical Dynamics Module. The first pass was a valid text-only freeze; the revision is post-reveal.
+
+The comparison identified the following material corrections:
+- Replace the incorrect training-only supervision panel with a PDM detail panel.
+- Identify the Qwen3.5-4B backbone and separate layers 1–8 intermediate features from layers 9–32 final features.
+- Show 50 learnable queries producing 50 physical tokens.
+- Expand the PDM into shared K,V, learnable Q, cross-attention, self-attention, FFN, four repeated blocks and projection.
+- Show the DiT action expert, robot state, flow time, Gaussian noise, predicted velocity, four Euler updates and eight-action output chunk.
+- Keep training-only video-world-model supervision out of this inference architecture figure; it belongs to the separate training figure.
+
+The revised SVG preserves PaperFig's Times New Roman contract and transfers semantic module identity, not the source's exact font or artwork. See `gap-ledger.json` for the full evidence-to-fix mapping.
