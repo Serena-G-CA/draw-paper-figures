@@ -25,7 +25,8 @@ class SkillContractTests(unittest.TestCase):
 
     def test_duplicate_prose_is_reported(self):
         source = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-        paragraph = "A figure is a scientific argument, not a decorative catalog."
+        paragraph = ("A figure is a scientific argument, not a decorative catalog, "
+                     "and every visual choice must preserve its evidence and meaning.")
         source = source.replace("# PaperFig\n", "# PaperFig\n\n" + paragraph + "\n", 1)
         source += "\n\n" + paragraph + "\n"
         with tempfile.TemporaryDirectory() as folder:
