@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760pt" height="400pt" viewBox="0 0 760 400" font-family="Times New Roman, Liberation Serif, serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="760pt" height="400pt" viewBox="0 0 760 400" font-family="Times New Roman" font-size="12">
 <rect width="760" height="400" fill="white"/>
 <text x="12" y="27" fill="#25282B" font-weight="bold">Neutral</text>
 <g><title>neutral — fill #F7F7F5, stroke #676D70, text #25282B</title><rect x="12" y="35" width="100" height="30" rx="2" fill="#F7F7F5" stroke="#676D70" stroke-width=".85"/><text x="62" y="54" text-anchor="middle" fill="#25282B">neutral</text><text x="62" y="79" text-anchor="middle" fill="#25282B" font-size="10">#F7F7F5</text></g>
