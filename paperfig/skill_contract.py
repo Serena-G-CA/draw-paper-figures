@@ -24,6 +24,9 @@ REQUIRED_PHRASES = (
     "held-out",
     "manual review",
     "never invent",
+    "paperfigmath",
+    "latex math mode",
+    "no font fallback",
 )
 LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$", re.MULTILINE)

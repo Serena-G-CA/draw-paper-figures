@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="120pt" viewBox="0 0 480 120" font-family="Times New Roman, Times, Liberation Serif, serif" font-size="9" fill="#25282B">
+<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="120pt" viewBox="0 0 480 120" font-family="Times New Roman" font-size="9" fill="#25282B">
 <rect width="480" height="120" fill="white"/>
 <text x="12" y="15" font-size="11" font-weight="bold">Conference palette — semantic roles</text>
 <rect x="12" y="27" width="84" height="30" rx="2" fill="#DFEAF5" stroke="#416990" stroke-width="0.85"/><text x="54" y="45" text-anchor="middle" fill="#213D58">Input</text><text x="54" y="69" text-anchor="middle">#DFEAF5</text>

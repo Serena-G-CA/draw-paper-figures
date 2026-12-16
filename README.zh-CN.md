@@ -41,7 +41,7 @@ paperfig render examples/independent-audit.json --out build/audit
 
 [29 种科研色系与完整 HEX 色值](docs/color-library.md)。直接向 Agent 指定 `input=sky, contribution=paper_ochre, output=mint`，Skill 自动使用对应色值，无需启动网站。编译器参数：`--palette 'conference:input=sky,contribution=paper_ochre,output=mint'`。
 
-先核对科学语义，再设计布局与配色。统一角色映射，保留可编辑文字，默认 Times New Roman，并依据目标期刊实际规定选择字号。使用 `paperfig render SPEC.json --out build/proof --strict` 启用质量门控；检测问题或需复核时返回退出码 2，并保留输出包。自动几何与字体检查不能替代人工校样。
+先核对科学语义，再设计布局与配色。出版级图形强制使用实际 Times New Roman，不允许 Times、Tinos、Liberation Serif 等备用字体；所有可见数字、变量、公式、坐标轴刻度和数学符号必须在独立 LaTeX/TikZ 源码中用数学模式编写，并通过 `PaperFigMath` / `PaperFigText` 显式区分公式与普通文字。运行 `python -m paperfig.latex_proof FIGURE.tex --out build/latex-proof --trusted` 完成源码、XeLaTeX 编译及 PDF 字体检查后，才可标记为 publication-ready。SVG 仅作为几何编辑或预览，不能替代最终字体证明。详见[LaTeX 字体硬性规范](docs/latex-typography.md)。
 
 [中文视觉规范](docs/style-system.zh-CN.md) · [结构分类](docs/style-system.md#figure-taxonomy) · [编译器](docs/compiler.md) · [Studio](docs/studio.md) · [印刷校样](docs/style-system.md#print-proof) · [评估](benchmark/README.md)
 

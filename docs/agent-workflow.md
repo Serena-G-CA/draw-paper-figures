@@ -61,8 +61,11 @@ Create two materially different compositions at the same insertion width. One ma
 - Preserve direction, payload, units, temporal order, phase boundaries, uncertainty, access restrictions and all source-supported exclusions.
 - Use actual data only for empirical panels. Label synthetic or illustrative content visibly and keep it out of claims about performance.
 - Keep source text editable. Do not rasterize labels or equations to bypass typography checks.
+- **Typography is a hard contract:** English text, panel letters, digits, units and Latin math letters use actual Times New Roman. Do not specify a fallback stack or substitute font.
+- Every visible number and mathematical expression—including axis ticks, percentages, coordinates, indices, exponents and numeric annotations—must be LaTeX math in the standalone TeX/TikZ source. Use `\PaperFigMath{...}` for numbers/math and `\PaperFigText{...}` for prose-only labels. Never put digits or mathematical notation in a prose wrapper.
+- Every visible TikZ `\node` label must use the explicit wrappers defined in [the typography contract](latex-typography.md). Raw SVG labels and unwrapped TikZ labels are preview-only, not final publication typography.
 
-For graph-shaped figures, use the validated specification and deterministic compiler. For spatial, mathematical or multi-panel figures, use the native vector modules or hand-authored SVG when they better preserve the relation.
+For graph-shaped figures, use the validated specification and deterministic compiler. For spatial, mathematical or multi-panel figures, use the native vector modules or hand-authored SVG when they better preserve the relation. The final publication source remains standalone TeX/TikZ.
 
 ## Gate 4 — Publication proof
 
@@ -76,9 +79,15 @@ python -m paperfig.latex_proof FIGURE.tex --out build/latex-proof --trusted
 
 Replace 240 with the real insertion width. Use fixed direction when orientation carries meaning; enable automatic orientation only when both directions are scientifically equivalent.
 
-For final publication delivery, compile the standalone LaTeX/TikZ source with XeLaTeX and verify the actual embedded Times New Roman fonts for English text, digits and Latin mathematical letters. Preserve explicit venue exceptions. Missing tools, font substitution, incomplete checks, clipping, overlap or unreviewed warnings are blockers—not passes. A preview may be delivered only when clearly labeled as non-final.
+The LaTeX proof gate must pass before a new figure is called publication-ready:
+- The source declares exact Times New Roman for text and for math digits/Latin letters.
+- Every visible TikZ node label is explicitly classified with the prose/math wrappers.
+- Numbers and mathematical notation occur only in LaTeX math wrappers; Unicode mathematical look-alikes are rejected.
+- XeLaTeX compiles without missing glyphs, font warnings or overfull boxes.
+- The PDF font inventory confirms embedded Times New Roman PostScript names. No Tinos, Liberation Serif, Nimbus Roman, Times or generic serif fallback is accepted.
+- Any documented non-Latin math-symbol font exception is exact-name allowlisted and manually checked glyph by glyph; it cannot replace Latin text or digits.
 
-Inspect the final PDF at actual size and in grayscale. Check glyphs, line weights, arrow continuity, text centering, padding, clipping, contrast and the surrounding manuscript's font inventory. Automated geometry is a proxy; it does not establish scientific truth or aesthetic quality.
+The source checker is a deterministic guardrail for simple TikZ nodes, not a complete TeX parser. Manually inspect all visible labels, glyph assignments, the final PDF at actual size and grayscale, and the font inventory in the inserted manuscript. Missing tools, font substitution, incomplete checks, clipping, overlap or unreviewed warnings are blockers—not passes. A preview may be delivered only when clearly labeled as non-final.
 
 ## Gate 5 — Critique without corrupting content
 
