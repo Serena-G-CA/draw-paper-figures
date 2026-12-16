@@ -9,7 +9,12 @@ COLORS = {"small": ("#DCEAFF", "#4F8BE8"), "large": ("#ECEFF2", "#66717E")}
 
 
 def _finite_number(value):
-    return type(value) in (int, float) and math.isfinite(value)
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, ValueError):
+        return False
 
 
 def _valid_text(value, limit):
@@ -46,7 +51,12 @@ def render(panels, horizon, lanes, *, tick_step=None, time_label="Time (supplied
         tick_step = horizon / 4
     if not _finite_number(tick_step) or tick_step <= 0:
         raise ValueError("tick_step must be positive and finite")
-    tick_count = horizon / tick_step
+    try:
+        tick_count = horizon / tick_step
+    except (OverflowError, ZeroDivisionError):
+        raise ValueError("tick_step produces an invalid number of intervals") from None
+    if not math.isfinite(tick_count) or tick_count < 1:
+        raise ValueError("tick_step produces an invalid number of intervals")
     if abs(tick_count - round(tick_count)) > 1e-8 or tick_count > 40:
         raise ValueError("tick_step must divide the horizon into at most 40 intervals")
     if legend_labels is None:
