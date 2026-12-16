@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- v0.5.4: rewrite the Agent Skill as an evidence-to-publication stage-gated workflow; add local-link/duplication/required-content checks for SKILL.md; add a manuscript evidence CLI that reports literal quote coverage and can block on unmatched node/edge quotations. This verifies quotations, not entailment or scientific truth.
 - Extend sealed benchmark scoring with pairwise ordinal reviewer agreement, per-criterion summaries, paper-level descriptive bootstrap intervals, stricter manifest/run/rating validation, and CI checks for the real-paper development corpus. No held-out performance claim is added.
 - Refine the vector overview, palette sheet and Studio visual hierarchy; add a responsive drawing workspace with visible keyboard focus and a restrained publication rendering style.
 - Add conservative label/node collision checks, font-size violation magnitude in layout ranking, and an opt-in strict quality gate with retained diagnostic bundles. Extend paired benchmark metrics and regression tests.
