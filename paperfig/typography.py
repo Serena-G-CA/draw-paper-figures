@@ -71,9 +71,18 @@ def check_svg(path, insertion_width=None, minimum_pt=8, font=FONT, maximum_pt=No
             label = el.text.strip()[:80]
             names = [n.strip().strip("'\"").lower() for n in (family or "").split(",")]
             families.add(family or "(unset)")
-            if names != [requested]:
+            if requested == FONT.lower():
+                invalid_family = names != [requested]
+                expectation = f"exactly {font!r} with no fallback stack"
+            else:
+                invalid_family = (
+                    not names or names[0] != requested
+                    or any(name not in allowed for name in names)
+                )
+                expectation = f"{font!r} with only profile-approved fallbacks"
+            if invalid_family:
                 errors.append(
-                    f"{label}: expected exactly {font!r} with no fallback stack, got {family!r}"
+                    f"{label}: expected {expectation}, got {family!r}"
                 )
             m = re.fullmatch(f"({NUM})(px|pt)?", size or "")
             if not m:
