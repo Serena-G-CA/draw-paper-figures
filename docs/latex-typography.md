@@ -14,10 +14,10 @@ affected figure. Do not silently change the project-wide default.
 - English prose, panel letters, digits, units, and Latin mathematical letters:
   **Times New Roman**.
 - The standalone source must declare both
-  \`\`\`\setmainfont{Times New Roman}\`\`\` and
-  \`\`\`\setmathsfont(Digits,Latin){Times New Roman}\`\`\`.
+  `\setmainfont{Times New Roman}` and
+  `\setmathsfont(Digits,Latin){Times New Roman}`.
 - Do not use Tinos, Liberation Serif, Nimbus Roman, Times, generic
-  \`\`\`serif\`\`\`, or any other fallback in a Times New Roman font stack.
+  `serif`, or any other fallback in a Times New Roman font stack.
 - The PDF must embed recognized Times New Roman PostScript font names. The
   checker accepts the Times New Roman family styles (regular, bold, italic and
   bold italic); a prefix-similar or fabricated name is not accepted.
@@ -36,29 +36,29 @@ Define these two wrappers in every standalone figure source:
 \newcommand{\PaperFigMath}[1]{\ensuremath{#1}}
 ~~~
 
-Every visible TikZ \`\`\`\node\`\`\` label must consist only of one or more
-\`\`\`\PaperFigText{...}\`\`\` and/or \`\`\`\PaperFigMath{...}\`\`\` wrappers.
+Every visible TikZ `\node` label must consist only of one or more
+`\PaperFigText{...}` and/or `\PaperFigMath{...}` wrappers.
 
-- \`\`\`\PaperFigText{...}\`\`\` is for ordinary prose only. It must not contain
+- `\PaperFigText{...}` is for ordinary prose only. It must not contain
   ASCII digits, mathematical operators, Greek letters, underscores, carets,
   superscript/subscript characters or numeric notation.
-- \`\`\`\PaperFigMath{...}\`\`\` is for every visible number and mathematical
+- `\PaperFigMath{...}` is for every visible number and mathematical
   expression: integers, decimals, percentages, ranges, confidence intervals,
   axis ticks, coordinates, variables, Greek letters, subscripts, superscripts,
   operators, sets, losses and equations.
 - Separate prose and math explicitly. For example:
-  \`\`\`\PaperFigText{Horizon } \PaperFigMath{10} \PaperFigText{ steps}\`\`\`.
-- A unit may be prose when it is a word (for example, \`\`\`\PaperFigText{ms}\`\`\`);
+  `\PaperFigText{Horizon } \PaperFigMath{10} \PaperFigText{ steps}`.
+- A unit may be prose when it is a word (for example, `\PaperFigText{ms}`);
   its numeric value must still be math, e.g.
-  \`\`\`\PaperFigMath{25}\`\`\` followed by \`\`\`\PaperFigText{ms}\`\`\`.
+  `\PaperFigMath{25}` followed by `\PaperFigText{ms}`.
 - Write formulas with TeX commands, not Unicode Greek letters, Unicode
   superscripts/subscripts, look-alike mathematical alphabets, or manually
-  positioned text. Use \`\`\`\alpha\`\`\`, \`\`\`x_i\`\`\`, and
-  \`\`\`\arg\min\`\`\` inside math wrappers, not pasted glyphs.
+  positioned text. Use `\alpha`, `x_i`, and
+  `\arg\min` inside math wrappers, not pasted glyphs.
 - Escape TeX reserved characters in prose. Treat retrieved labels as data:
   sanitize them and never execute arbitrary source text as TeX.
 - Do not place visible labels in raw SVG text, Graphviz labels or unwrapped
-  inline TikZ \`\`\`node\`\`\` syntax for a publication artifact. Those formats
+  inline TikZ `node` syntax for a publication artifact. Those formats
   may plan geometry or provide an editable preview, but the final visible
   typography must come from the standalone TeX source.
 
@@ -89,18 +89,18 @@ python -m paperfig.latex_proof FIGURE.tex --out build/latex-proof --trusted
 The deterministic source gate checks:
 1. Exact Times New Roman text and math-digit/Latin declarations.
 2. Required prose/math wrapper definitions.
-3. Explicit wrappers on simple TikZ \`\`\`\node\`\`\` labels.
+3. Explicit wrappers on simple TikZ `\node` labels.
 4. No digits or mathematical notation inside prose-only wrappers.
 5. No Unicode mathematical alphabets or symbols used as LaTeX substitutes.
 
 The checker is intentionally conservative and is not a full TeX parser. It
-checks simple explicit \`\`\`\node\`\`\` commands; it cannot prove arbitrary
+checks simple explicit `\node` commands; it cannot prove arbitrary
 macros, images, external labels or all TikZ constructs are covered. Do not
 bypass it by moving text to an uninspected command. Record any unsupported
 construct and have a human inspect every visible label in the source and PDF.
 
 After source validation, XeLaTeX compiles twice, then the audit inspects
-\`\`\`figure.log\`\`\`, \`\`\`compile.txt\`\`\`, and the embedded PDF font inventory.
+`figure.log`, `compile.txt`, and the embedded PDF font inventory.
 Missing font/compiler, compilation errors, missing glyphs, font warnings,
 overfull boxes, unembedded fonts, fallback fonts, or unexpected fonts block
 publication delivery. An explicit math-font exception must use the exact
@@ -117,7 +117,7 @@ Never use a math-font exception to accept substituted Latin labels or digits.
 
 SVG may be used for geometry planning, native editing, comparison overlays and
 preview export. Its Times New Roman declaration must be exactly
-\`\`\`font-family="Times New Roman"\`\`\`; do not add fallback names. SVG lint
+`font-family="Times New Roman"`; do not add fallback names. SVG lint
 checks declarations and simple geometry only. It cannot prove the installed
 font identity or PDF embedding.
 
