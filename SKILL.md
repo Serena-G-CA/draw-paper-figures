@@ -68,10 +68,10 @@ When the task is to improve PaperFig, learn from top-conference figures, or add 
 
 - Use restrained semantic color and consistent entity identity. See the [29-family palette](docs/color-library.md). Pair color with labels, shapes or line styles; never rely on hue alone.
 - **Hard font rule:** English prose, panel letters, all visible digits, units, and Latin mathematical letters must use the installed, actual **Times New Roman** font. The exact family is required; a font stack or visually similar substitute is not acceptable.
-- **Hard math-source rule:** every visible number, numeric range, percentage, equation, variable, index, exponent, Greek letter, mathematical operator, coordinate, axis tick, and formula-bearing annotation must be authored in LaTeX math mode in the standalone TeX/TikZ source. Use \`\`\`\PaperFigMath{...}\`\`\` for math and numbers; use \`\`\`\PaperFigText{...}\`\`\` for prose-only labels. Do not put digits or mathematical notation inside \`\`\`\PaperFigText{...}\`\`\`.
-- Use the repository's label wrappers exactly as defined in [the LaTeX-first typography contract](docs/latex-typography.md). Every visible TikZ node label must consist only of \`\`\`\PaperFigText{...}\`\`\` and/or \`\`\`\PaperFigMath{...}\`\`\` wrappers. This makes the intended text/math distinction auditable.
+- **Hard math-source rule:** every visible number, numeric range, percentage, equation, variable, index, exponent, Greek letter, mathematical operator, coordinate, axis tick, and formula-bearing annotation must be authored in LaTeX math mode in the standalone TeX/TikZ source. Use `\PaperFigMath{...}` for math and numbers; use `\PaperFigText{...}` for prose-only labels. Do not put digits or mathematical notation inside `\PaperFigText{...}`.
+- Use the repository's label wrappers exactly as defined in [the LaTeX-first typography contract](docs/latex-typography.md). Every visible TikZ node label must consist only of `\PaperFigText{...}` and/or `\PaperFigMath{...}` wrappers. This makes the intended text/math distinction auditable.
 - Do not type math as Unicode look-alikes, superscript/subscript glyphs, hand-positioned characters, or raw SVG text. Do not rasterize equations. Do not treat SVG font declarations as proof of the final PDF font.
-- **No font fallback:** do not specify Tinos, Liberation Serif, Nimbus Roman, Times, generic \`\`\`serif\`\`\`, or any other fallback in a Times New Roman font stack. A fallback-only or fallback-stack artifact is not a final figure.
+- **No font fallback:** do not specify Tinos, Liberation Serif, Nimbus Roman, Times, generic `serif`, or any other fallback in a Times New Roman font stack. A fallback-only or fallback-stack artifact is not a final figure.
 - A documented official venue/year font requirement may override Times New Roman (for example, a venue that explicitly requires Arial). Record the exact rule and source; apply the exception only to that submission, never silently or globally.
 - Select the actual venue/year profile and insertion width from the target manuscript. Profiles are advisory, not venue-compliance certificates.
 - At final insertion width, target at least 3 pt inner padding and 2 pt separation from unrelated marks. Keep text readable; wrap labels, enlarge geometry, reroute edges or split panels rather than shrinking type.
@@ -106,14 +106,14 @@ python -m paperfig.latex_proof FIGURE.tex --out build/latex-proof --trusted
 ~~~
 
 The source gate requires:
-1. \`\`\`\setmainfont{Times New Roman}\`\`\` and \`\`\`\setmathsfont(Digits,Latin){Times New Roman}\`\`\`.
-2. \`\`\`\PaperFigText{...}\`\`\` and \`\`\`\PaperFigMath{...}\`\`\` wrapper definitions.
-3. Every visible TikZ \`\`\`\node\`\`\` label wrapped explicitly; digits/math cannot occur in prose-only wrappers.
+1. `\setmainfont{Times New Roman}` and `\setmathsfont(Digits,Latin){Times New Roman}`.
+2. `\PaperFigText{...}` and `\PaperFigMath{...}` wrapper definitions.
+3. Every visible TikZ `\node` label wrapped explicitly; digits/math cannot occur in prose-only wrappers.
 4. No Unicode mathematical alphabets or symbols used as substitutes for LaTeX.
 5. Successful XeLaTeX compilation without missing glyphs, font warnings, or overfull boxes.
 6. An inspected PDF font inventory containing actual Times New Roman PostScript names, with all fonts embedded. Any non-Times font must be explicitly allowlisted for a documented non-Latin math-symbol glyph only; it may never replace English text, digits, or Latin math letters.
 
-The source linter is a deterministic guardrail for simple TikZ \`\`\`\node\`\`\` labels, not a complete TeX parser. It cannot prove that every visible object in arbitrary TeX is a text node or that each glyph came from the intended font. Manual inspection of glyph roles remains mandatory. Do not bypass the check with raw inline \`\`\`node\`\`\` labels, SVG text, or raster equations.
+The source linter is a deterministic guardrail for simple TikZ `\node` labels, not a complete TeX parser. It cannot prove that every visible object in arbitrary TeX is a text node or that each glyph came from the intended font. Manual inspection of glyph roles remains mandatory. Do not bypass the check with raw inline `node` labels, SVG text, or raster equations.
 
 Inspect the final PDF at actual insertion size and in grayscale. Check scientific reading order, text centering, padding, arrow continuity, line weights, clipping, contrast, special glyphs and the font inventory in the inserted manuscript. Automated geometry is a proxy; it does not prove manuscript truth, visual quality or venue compliance.
 
@@ -128,7 +128,7 @@ For supplied reference figures, follow the [local screenshot-guided Studio workf
 ## 7. Delivery
 
 Return an editable source package appropriate to the figure:
-- Standalone LaTeX/TikZ source using \`\`\`\PaperFigText{...}\`\`\` and \`\`\`\PaperFigMath{...}\`\`\` for all visible labels.
+- Standalone LaTeX/TikZ source using `\PaperFigText{...}` and `\PaperFigMath{...}` for all visible labels.
 - Editable SVG or the relevant native PaperFig geometry/specification as a secondary editing artifact.
 - Vector PDF compiled from the reviewed standalone TeX source.
 - Standalone caption and exact insertion width.
