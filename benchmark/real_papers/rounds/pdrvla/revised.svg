@@ -64,7 +64,7 @@
 
   <!-- Intermediate features into PDM -->
   <path d="M414 177 H480" class="orange-line"/>
-  <text x="447" y="158" text-anchor="middle" class="small">Hₜ⁽ˡ⁾</text>
+  <text x="447" y="158" text-anchor="middle" class="small">H_t^(l)</text>
 
   <!-- Physical Dynamics Module -->
   <rect x="480" y="91" width="192" height="145" rx="10" class="orange"/>
@@ -92,7 +92,7 @@
 
   <!-- Final-layer features -->
   <path d="M414 299 H706" class="blue-line"/>
-  <text x="540" y="286" text-anchor="middle" class="small">Final-layer features Hₜᵃˢᵗ</text>
+  <text x="540" y="286" text-anchor="middle" class="small">Final-layer features H_t^last</text>
   <rect x="710" y="277" width="109" height="27" rx="5" fill="#DCE9F5" stroke="#85A4C3"/>
   <text x="764" y="296" text-anchor="middle" class="small">Xₜ conditioning</text>
   <path d="M766 174 V252 H764 V277" class="orange-line"/>
@@ -115,7 +115,7 @@
 
   <!-- Noise and Euler integration -->
   <rect x="842" y="331" width="132" height="42" rx="7" class="neutral"/>
-  <text x="908" y="349" text-anchor="middle" class="body">Gaussian noise Xₜ</text>
+  <text x="908" y="349" text-anchor="middle" class="body">Gaussian noise X_T</text>
   <text x="908" y="366" text-anchor="middle" class="small">τ = 0</text>
   <path d="M908 331 V301" class="gray-line"/>
 
