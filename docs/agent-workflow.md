@@ -62,8 +62,8 @@ Create two materially different compositions at the same insertion width. One ma
 - Use actual data only for empirical panels. Label synthetic or illustrative content visibly and keep it out of claims about performance.
 - Keep source text editable. Do not rasterize labels or equations to bypass typography checks.
 - **Typography is a hard contract:** English text, panel letters, digits, units and Latin math letters use actual Times New Roman. Do not specify a fallback stack or substitute font.
-- Every visible number and mathematical expression—including axis ticks, percentages, coordinates, indices, exponents and numeric annotations—must be LaTeX math in the standalone TeX/TikZ source. Use \`\`\`\PaperFigMath{...}\`\`\` for numbers/math and \`\`\`\PaperFigText{...}\`\`\` for prose-only labels. Never put digits or mathematical notation in a prose wrapper.
-- Every visible TikZ \`\`\`\node\`\`\` label must use the explicit wrappers defined in [the typography contract](latex-typography.md). Raw SVG labels and unwrapped TikZ labels are preview-only, not final publication typography.
+- Every visible number and mathematical expression—including axis ticks, percentages, coordinates, indices, exponents and numeric annotations—must be LaTeX math in the standalone TeX/TikZ source. Use `\PaperFigMath{...}` for numbers/math and `\PaperFigText{...}` for prose-only labels. Never put digits or mathematical notation in a prose wrapper.
+- Every visible TikZ `\node` label must use the explicit wrappers defined in [the typography contract](latex-typography.md). Raw SVG labels and unwrapped TikZ labels are preview-only, not final publication typography.
 
 For graph-shaped figures, use the validated specification and deterministic compiler. For spatial, mathematical or multi-panel figures, use the native vector modules or hand-authored SVG when they better preserve the relation. The final publication source remains standalone TeX/TikZ.
 
