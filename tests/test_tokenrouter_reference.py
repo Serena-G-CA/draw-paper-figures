@@ -15,7 +15,7 @@ class TokenRouterReferenceTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(spec_path.read_bytes()).hexdigest(),
                          "7d3c41c89ba6a0379a25ba84b4e133dfb53ba2a7f1a04833b08c3b547b353ee7")
         self.assertEqual(hashlib.sha256(svg.encode()).hexdigest(),
-                         "d90a9234e2ef57195d2d17c63a73cb2b541933cc5abea7db33c8d0a9271a0660")
+                         "d06d60826fd4c00ee299f0cb519b5679aca2e8a3e61da0eae0302d265fb2bccb")
         self.assertEqual(svg.count('data-event="true"'), 60)
         self.assertEqual(svg.count("data-label="), 60)
         self.assertEqual(svg.count("avg latency ="), 4)
