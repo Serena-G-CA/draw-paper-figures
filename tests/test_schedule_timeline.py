@@ -27,6 +27,14 @@ class ScheduleTimelineTests(unittest.TestCase):
                 render(**bad)
 
 
+
+    def test_extreme_numeric_inputs_raise_value_error(self):
+        data = json.loads(SPEC.read_text())
+        with self.assertRaises(ValueError):
+            render(data["panels"], 10 ** 400, data["lanes"])
+        with self.assertRaises(ValueError):
+            render(data["panels"], data["horizon"], data["lanes"], tick_step=1e-320)
+
     def test_equal_interval_overlap_with_mixed_labels_is_rejected(self):
         data = json.loads(SPEC.read_text())
         lane = data["panels"][0]["events"][0]["lane"]
