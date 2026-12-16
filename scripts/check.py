@@ -104,7 +104,7 @@ def check_benchmark():
     assert isinstance(corpus, list) and corpus, "empty real-paper development corpus"
     required = {"id", "paper", "url", "figure", "focus", "split", "status", "round"}
     corpus_ids = set()
-    allowed_status = {"pilot_compared", "partial_pilot_compared", "sequential_pilot_compared", "pending"}
+    allowed_status = {"pilot_compared", "partial_pilot_compared", "sequential_pilot_compared", "text_first_pass_compared", "pending"}
     for item in corpus:
         assert isinstance(item, dict) and required <= set(item), item
         assert all(isinstance(item[k], str) and item[k].strip()
