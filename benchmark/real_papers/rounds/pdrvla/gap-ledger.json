@@ -1,0 +1,96 @@
+{
+  "case_id": "pdrvla-fig3",
+  "paper": "PDRVLA: A Vision-Language-Action Model with Physical Dynamics Representations",
+  "version": "arXiv:2610.37381v3",
+  "figure": "3",
+  "page": 8,
+  "target_width_pt": 480,
+  "comparison_type": "text-before-image development transfer; post-reveal comparison",
+  "baseline": {
+    "path": "first-pass.svg",
+    "frozen_before_reference_inspection": true,
+    "commit": "acbcd20aee085ff619679426e97ae678aa102cdd",
+    "known_limits": [
+      "Only a coarse overall architecture",
+      "Incorrectly allocated space to training-only supervision instead of a second module-detail panel",
+      "No explicit backbone layer split or model identity",
+      "No physical-token count or learnable-query count",
+      "No internal query-based transformer sequence",
+      "No DiT velocity integration or Euler-step loop",
+      "No explicit 8-action output chunk"
+    ]
+  },
+  "reference_observations": [
+    {
+      "dimension": "panel narrative",
+      "severity": "high",
+      "reference": "Two coordinated panels: (a) full policy architecture and action integration; (b) enlarged Physical Dynamics Module.",
+      "baseline_gap": "The first pass used a training-supervision panel, which belongs to the separate training figure, and omitted the module detail.",
+      "transferable_rule": "Select panels by the paper's argument hierarchy; do not carry a familiar panel template across figures when it displaces the target's core mechanism.",
+      "regression_test": "Require both panel roles and their labels in the case fixture."
+    },
+    {
+      "dimension": "backbone provenance",
+      "severity": "high",
+      "reference": "Qwen3.5-4B; intermediate features from layers 1–8 and final features from layers 9–32.",
+      "baseline_gap": "Generic VLM box; no explicit feature tap or layer partition.",
+      "transferable_rule": "Show distinct feature taps when the source assigns different downstream roles to intermediate and final representations.",
+      "regression_test": "Assert model name, layer ranges, and separate directed paths."
+    },
+    {
+      "dimension": "physical token extraction",
+      "severity": "high",
+      "reference": "50 learnable queries in a query-based transformer produce 50 physical tokens.",
+      "baseline_gap": "Generic module with a few decorative bars and no query/token semantics.",
+      "transferable_rule": "Represent learned queries as query objects and preserve cardinality when it is part of the method.",
+      "regression_test": "Assert learnable queries, 50 tokens, and query-based transformer labels."
+    },
+    {
+      "dimension": "PDM internal mechanism",
+      "severity": "high",
+      "reference": "Shared K,V from intermediate features; learnable Q; four Transformer blocks, each with cross-attention, self-attention and FFN; final projection.",
+      "baseline_gap": "No module-detail panel or operator sequence.",
+      "transferable_rule": "Use a detail panel when a named module's internal operator order is a central contribution; preserve input ownership and operation order.",
+      "regression_test": "Assert shared K,V, Q, cross-attention, self-attention, FFN, ×4 repetition and projection in order."
+    },
+    {
+      "dimension": "action generation",
+      "severity": "high",
+      "reference": "DiT action expert receives physical tokens, final VLM features, robot state, flow time and Gaussian noise; predicts velocity; four Euler updates produce an 8-action chunk.",
+      "baseline_gap": "Action expert box with generic continuous action chunk; no velocity, noise, iterative update or chunk cardinality.",
+      "transferable_rule": "When a generative controller uses iterative numerical integration, depict the state/noise, predicted derivative, update operator, step count and terminal output separately.",
+      "regression_test": "Assert DiT, q_t, τ, Gaussian noise, velocity, four Euler steps and eight action slots."
+    },
+    {
+      "dimension": "training/inference boundary",
+      "severity": "high",
+      "reference": "Figure 3 describes the deployed architecture; training-only world-model supervision belongs to Figure 4.",
+      "baseline_gap": "Training-only supervision was incorrectly included in the target architecture panel.",
+      "transferable_rule": "Keep training-only branches out of an inference architecture unless the figure explicitly combines training and deployment.",
+      "regression_test": "Assert no training-only video-model branch in Figure 3's SVG."
+    },
+    {
+      "dimension": "typography and visual system",
+      "severity": "medium",
+      "reference": "Original uses a compact sans-serif technical style with orange PDM, blue VLM, green action expert and a two-panel layout.",
+      "baseline_gap": "The baseline uses the PaperFig Times New Roman house style and neutral color distinctions; panel hierarchy is weak.",
+      "transferable_rule": "Preserve the project-wide Times New Roman contract while transferring semantic color identity and panel hierarchy rather than copying the source typeface.",
+      "regression_test": "Assert Times New Roman remains declared and the three module identities use distinct semantic fills."
+    },
+    {
+      "dimension": "evidence and assets",
+      "severity": "low",
+      "reference": "The paper states that camera views and token sequences are schematic.",
+      "baseline_gap": "The first pass uses generic text-only input boxes and does not indicate that glyphs are schematic.",
+      "transferable_rule": "Use clearly labeled symbolic glyphs when source imagery is unavailable; do not fabricate photographs or measurements.",
+      "regression_test": "Assert no external image URL or embedded raster asset."
+    }
+  ],
+  "revised_path": "revised.svg",
+  "unresolved": [
+    "No actual robot camera frames or dataset samples are reproduced.",
+    "The schematic does not reproduce the original exact geometry or color values.",
+    "No two independent human reviewers or blinded aesthetic ratings were available.",
+    "This is one cross-family development transfer from LLM serving/scheduling to robot policy architecture, not a sealed independent evaluation."
+  ]
+}
