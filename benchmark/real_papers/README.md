@@ -136,3 +136,10 @@ This is a limited fixed-width masked-reconstruction profile (2–5 rows/columns;
 ## Rounds 29–30 — final infrastructure
 
 [Round 29: bounded visual feedback](rounds/29-critic.md) reuses the known Round 28 development design and deliberately injects style faults; it is an engineering regression, not a new paper comparison. [Round 30: sealed paired review](rounds/30-independent.md) implements the independent evaluation protocol and synthetic protocol tests; actual independent paper selection, generation and review remain unperformed.
+
+
+## Round 46 — TokenRouter reference-gap closure
+
+[TokenRouter Figure 4](rounds/46-tokenrouter-gap.md) compares the legacy schedule renderer with a reference-informed revision at a matched 480 pt width. It adds source-supported token labels, average-latency annotations, an explicit SLM/LLM/barrier legend, source-matched tick spacing and compact panel geometry. A structured [gap ledger](rounds/tokenrouter/gap-ledger.json) and reproducible [transcription fixture](rounds/tokenrouter/reference-transcription.json) are retained; no original figure pixels are stored.
+
+This is post-reveal development work. The intervals are manually transcribed from the published schematic, not original runtime logs. The case does not establish blind generation quality, independent reviewer agreement or held-out transfer. The four pending corpus cases and all existing development cases remain development-only until their evidence is completed and independently evaluated.

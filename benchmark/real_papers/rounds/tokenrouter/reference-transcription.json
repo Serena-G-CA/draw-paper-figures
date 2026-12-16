@@ -1,0 +1,479 @@
+{
+  "horizon": 16,
+  "lanes": [
+    "req 1",
+    "req 2",
+    "req 3"
+  ],
+  "panels": [
+    {
+      "name": "(a) Step-Sync",
+      "metric": {
+        "label": "avg latency",
+        "value": "13.33"
+      },
+      "barriers": [
+        4.5,
+        8,
+        11.5
+      ],
+      "events": [
+        {
+          "lane": "req 1",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 1",
+          "start": 1,
+          "end": 2,
+          "kind": "small",
+          "label": "2"
+        },
+        {
+          "lane": "req 1",
+          "start": 4.5,
+          "end": 5.5,
+          "kind": "small",
+          "label": "3"
+        },
+        {
+          "lane": "req 1",
+          "start": 8,
+          "end": 9,
+          "kind": "small",
+          "label": "4"
+        },
+        {
+          "lane": "req 1",
+          "start": 11.5,
+          "end": 12.5,
+          "kind": "small",
+          "label": "5"
+        },
+        {
+          "lane": "req 2",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 2",
+          "start": 1,
+          "end": 4.5,
+          "kind": "large",
+          "label": "2"
+        },
+        {
+          "lane": "req 2",
+          "start": 4.5,
+          "end": 5.5,
+          "kind": "small",
+          "label": "3"
+        },
+        {
+          "lane": "req 2",
+          "start": 8,
+          "end": 11.5,
+          "kind": "large",
+          "label": "4"
+        },
+        {
+          "lane": "req 2",
+          "start": 11.5,
+          "end": 12.5,
+          "kind": "small",
+          "label": "5"
+        },
+        {
+          "lane": "req 3",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 3",
+          "start": 1,
+          "end": 2,
+          "kind": "small",
+          "label": "2"
+        },
+        {
+          "lane": "req 3",
+          "start": 4.5,
+          "end": 8,
+          "kind": "large",
+          "label": "3"
+        },
+        {
+          "lane": "req 3",
+          "start": 8,
+          "end": 9,
+          "kind": "small",
+          "label": "4"
+        },
+        {
+          "lane": "req 3",
+          "start": 11.5,
+          "end": 15,
+          "kind": "large",
+          "label": "5"
+        }
+      ]
+    },
+    {
+      "name": "(b) Model-Sync",
+      "metric": {
+        "label": "avg latency",
+        "value": "13.00"
+      },
+      "events": [
+        {
+          "lane": "req 1",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 1",
+          "start": 4.5,
+          "end": 5.5,
+          "kind": "small",
+          "label": "2"
+        },
+        {
+          "lane": "req 1",
+          "start": 9,
+          "end": 10,
+          "kind": "small",
+          "label": "3"
+        },
+        {
+          "lane": "req 1",
+          "start": 13.5,
+          "end": 14.5,
+          "kind": "large",
+          "label": "4"
+        },
+        {
+          "lane": "req 1",
+          "start": 14.5,
+          "end": 15.5,
+          "kind": "large",
+          "label": "5"
+        },
+        {
+          "lane": "req 2",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 2",
+          "start": 1,
+          "end": 4.5,
+          "kind": "large",
+          "label": "2"
+        },
+        {
+          "lane": "req 2",
+          "start": 4.5,
+          "end": 5.5,
+          "kind": "small",
+          "label": "3"
+        },
+        {
+          "lane": "req 2",
+          "start": 5.5,
+          "end": 9,
+          "kind": "large",
+          "label": "4"
+        },
+        {
+          "lane": "req 2",
+          "start": 9,
+          "end": 10,
+          "kind": "small",
+          "label": "5"
+        },
+        {
+          "lane": "req 3",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 3",
+          "start": 4.5,
+          "end": 5.5,
+          "kind": "small",
+          "label": "2"
+        },
+        {
+          "lane": "req 3",
+          "start": 5.5,
+          "end": 9,
+          "kind": "large",
+          "label": "3"
+        },
+        {
+          "lane": "req 3",
+          "start": 9,
+          "end": 10,
+          "kind": "small",
+          "label": "4"
+        },
+        {
+          "lane": "req 3",
+          "start": 10,
+          "end": 13.5,
+          "kind": "large",
+          "label": "5"
+        }
+      ]
+    },
+    {
+      "name": "(c) Eager-Async",
+      "metric": {
+        "label": "avg latency",
+        "value": "10.83"
+      },
+      "events": [
+        {
+          "lane": "req 1",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 1",
+          "start": 1,
+          "end": 2,
+          "kind": "small",
+          "label": "2"
+        },
+        {
+          "lane": "req 1",
+          "start": 2,
+          "end": 3,
+          "kind": "small",
+          "label": "3"
+        },
+        {
+          "lane": "req 1",
+          "start": 3,
+          "end": 4,
+          "kind": "small",
+          "label": "4"
+        },
+        {
+          "lane": "req 1",
+          "start": 4,
+          "end": 5,
+          "kind": "small",
+          "label": "5"
+        },
+        {
+          "lane": "req 2",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 2",
+          "start": 1,
+          "end": 4.5,
+          "kind": "large",
+          "label": "2"
+        },
+        {
+          "lane": "req 2",
+          "start": 5,
+          "end": 6,
+          "kind": "small",
+          "label": "3"
+        },
+        {
+          "lane": "req 2",
+          "start": 8,
+          "end": 11.5,
+          "kind": "large",
+          "label": "4"
+        },
+        {
+          "lane": "req 2",
+          "start": 12,
+          "end": 13,
+          "kind": "small",
+          "label": "5"
+        },
+        {
+          "lane": "req 3",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 3",
+          "start": 1,
+          "end": 2,
+          "kind": "small",
+          "label": "2"
+        },
+        {
+          "lane": "req 3",
+          "start": 4.5,
+          "end": 8,
+          "kind": "large",
+          "label": "3"
+        },
+        {
+          "lane": "req 3",
+          "start": 8,
+          "end": 9,
+          "kind": "small",
+          "label": "4"
+        },
+        {
+          "lane": "req 3",
+          "start": 11.5,
+          "end": 15,
+          "kind": "large",
+          "label": "5"
+        }
+      ]
+    },
+    {
+      "name": "(d) Ours",
+      "metric": {
+        "label": "avg latency",
+        "value": "8.67"
+      },
+      "events": [
+        {
+          "lane": "req 1",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 1",
+          "start": 1,
+          "end": 2,
+          "kind": "small",
+          "label": "2"
+        },
+        {
+          "lane": "req 1",
+          "start": 2,
+          "end": 3,
+          "kind": "small",
+          "label": "3"
+        },
+        {
+          "lane": "req 1",
+          "start": 3,
+          "end": 4,
+          "kind": "small",
+          "label": "4"
+        },
+        {
+          "lane": "req 1",
+          "start": 4,
+          "end": 5,
+          "kind": "small",
+          "label": "5"
+        },
+        {
+          "lane": "req 2",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 2",
+          "start": 2,
+          "end": 5.5,
+          "kind": "large",
+          "label": "2"
+        },
+        {
+          "lane": "req 2",
+          "start": 5.5,
+          "end": 6.5,
+          "kind": "small",
+          "label": "3"
+        },
+        {
+          "lane": "req 2",
+          "start": 6.5,
+          "end": 10,
+          "kind": "large",
+          "label": "4"
+        },
+        {
+          "lane": "req 2",
+          "start": 10,
+          "end": 11,
+          "kind": "small",
+          "label": "5"
+        },
+        {
+          "lane": "req 3",
+          "start": 0,
+          "end": 1,
+          "kind": "small",
+          "label": "1"
+        },
+        {
+          "lane": "req 3",
+          "start": 1,
+          "end": 2,
+          "kind": "small",
+          "label": "2"
+        },
+        {
+          "lane": "req 3",
+          "start": 2,
+          "end": 5.5,
+          "kind": "large",
+          "label": "3"
+        },
+        {
+          "lane": "req 3",
+          "start": 5.5,
+          "end": 6.5,
+          "kind": "small",
+          "label": "4"
+        },
+        {
+          "lane": "req 3",
+          "start": 6.5,
+          "end": 10,
+          "kind": "large",
+          "label": "5"
+        }
+      ]
+    }
+  ],
+  "tick_step": 2,
+  "time_label": "time (SLM batch units)",
+  "legend_labels": {
+    "small": "SLM batch",
+    "large": "LLM batch"
+  },
+  "corner_radius": 1.2,
+  "show_guides": false
+}

@@ -62,6 +62,8 @@ Create two materially different, scientifically faithful compositions at the sam
 
 Consult the [figure atlas](docs/atlas.md), [panel composition guide](docs/panel-composition.md) and [reference-driven recipes](docs/reference-driven.md) when relevant. Use an existing renderer or glyph family before adding code.
 
+When the task is to improve PaperFig, learn from top-conference figures, or add a renderer, the reference-driven learning loop in [reference-driven recipes](docs/reference-driven.md) is mandatory: freeze a text-only first pass when possible; inspect the exact original at matched insertion width; record a structured gap ledger; revise the renderer and Skill; add regression tests; and test the learned rule on a different paper family. If the original has already been seen, label the case post-reveal. Never claim blind evaluation or optimize for pixel similarity. Do not copy or redistribute source artwork.
+
 ## 4. Visual and typography contract
 
 - Use restrained semantic color and consistent entity identity. See the [29-family palette](docs/color-library.md). Pair color with labels, shapes or line styles; never rely on hue alone.
