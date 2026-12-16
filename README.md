@@ -40,6 +40,7 @@ The compiler writes the original JSON specification, DOT, SVG, vector PDF, capti
 | Task | Command / reference |
 | --- | --- |
 | Check scientific graph | `paperfig validate SPEC.json` |
+| Audit node/edge quotations against manuscript text | `paperfig evidence SPEC.json MANUSCRIPT.pdf --strict` |
 | Compare layout candidates | `paperfig render SPEC.json --out build/auto --layout auto --palette audit` |
 | Enforce automated quality checks | `paperfig render SPEC.json --out build/proof --strict` |
 | Inspect insertion-size typography | `paperfig lint assets/horizon.svg --width-pt 240` |

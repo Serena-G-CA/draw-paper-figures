@@ -74,6 +74,10 @@ def main(argv=None):
     atlas = sub.add_parser("atlas", help="search the structured figure case index")
     atlas.add_argument("query", nargs="?", default="")
     atlas.add_argument("--limit", type=int, default=5)
+    evidence = sub.add_parser("evidence", help="audit line-anchored evidence quotations against manuscript text")
+    evidence.add_argument("spec", type=Path)
+    evidence.add_argument("manuscript", type=Path)
+    evidence.add_argument("--strict", action="store_true", help="exit 2 when any node/edge quotation is unmatched")
     lint = sub.add_parser("lint", help="check an editable SVG at insertion width")
     lint.add_argument("svg", type=Path)
     lint.add_argument("--profile", choices=PROFILES, default="default")
@@ -135,6 +139,16 @@ def main(argv=None):
         if args.command == "atlas":
             print(json.dumps(search_atlas(args.query,args.limit),ensure_ascii=False,indent=2))
             return 0
+        if args.command == "evidence":
+            from .manuscript import extract, evidence_report, MAX_BYTES
+            spec = read_spec(args.spec)
+            validate(spec)
+            if args.manuscript.stat().st_size > MAX_BYTES:
+                raise SpecError("Manuscript too large")
+            source = extract(args.manuscript.name, args.manuscript.read_bytes())
+            report = evidence_report(spec, source)
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            return 2 if args.strict and report["unmatched"] else 0
         if args.command == "proof":
             from .renderproof import check_rendered
             if args.strict_clearance:
