@@ -2,7 +2,7 @@
 <title id="title">PaperFig: scientific meaning, precise geometry, editable artwork</title>
 <rect width="560" height="196" fill="#fff"/>
 <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L6 3L0 6Z" fill="#53636D"/></marker></defs>
-<g font-family="Times New Roman, Times, Liberation Serif, serif" font-size="10" fill="#24323B">
+<g font-family="Times New Roman" font-size="10" fill="#24323B">
   <text x="18" y="25" font-size="22">From evidence to figure.</text>
   <text x="542" y="25" font-size="9" text-anchor="end" fill="#53636D">PAPERFIG / WORKFLOW</text>
   <path d="M18 38H542" stroke="#CED7DB" stroke-width=".7"/>
