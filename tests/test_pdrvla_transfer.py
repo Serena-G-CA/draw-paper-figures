@@ -19,7 +19,7 @@ class PDRVLAArchitectureTransferTests(unittest.TestCase):
 
     def test_pre_reveal_baseline_remains_frozen(self) -> None:
         payload = self.baseline.read_bytes()
-        git_blob = b"blob " + str(len(payload)).encode("ascii") + b"\\0" + payload
+        git_blob = b"blob " + str(len(payload)).encode("ascii") + b"\0" + payload
         self.assertEqual(
             hashlib.sha1(git_blob).hexdigest(),
             "faa3ea55d13fcc4ff224b1339e544ae84296508b",
