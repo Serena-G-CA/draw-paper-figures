@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="276pt" viewBox="0 0 1200 690" role="img" aria-labelledby="title desc">
+  <title id="title">PDRVLA architecture and Physical Dynamics Module detail</title>
+  <desc id="desc">Two-panel, text-evidence-grounded schematic of the PDRVLA model architecture and its query-based Physical Dynamics Module.</desc>
+  <defs>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#426B98"/></marker>
+    <marker id="arrow-orange" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#C77736"/></marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#38846D"/></marker>
+    <marker id="arrow-gray" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#586779"/></marker>
+    <style>
+      text{font-family:"Times New Roman",serif;fill:#24364B}
+      .panel{fill:#FFFFFF;stroke:#D7DEE7;stroke-width:1.6}
+      .panel-tag{font-size:22px;font-weight:700;fill:#52637A}
+      .head{font-size:22px;font-weight:700}
+      .subhead{font-size:17px;font-weight:700}
+      .body{font-size:16px}
+      .small{font-size:14px;fill:#53657A}
+      .tiny{font-size:12px;fill:#53657A}
+      .blue{fill:#EEF4FA;stroke:#6C91B7;stroke-width:1.8}
+      .orange{fill:#FFF4E9;stroke:#CF8A4C;stroke-width:1.8}
+      .green{fill:#EDF7F2;stroke:#5E9C85;stroke-width:1.8}
+      .neutral{fill:#F7F8FA;stroke:#AAB5C2;stroke-width:1.5}
+      .blue-line{fill:none;stroke:#426B98;stroke-width:2.5;marker-end:url(#arrow-blue)}
+      .orange-line{fill:none;stroke:#C77736;stroke-width:2.5;marker-end:url(#arrow-orange)}
+      .green-line{fill:none;stroke:#38846D;stroke-width:2.5;marker-end:url(#arrow-green)}
+      .gray-line{fill:none;stroke:#586779;stroke-width:2.2;marker-end:url(#arrow-gray)}
+    </style>
+  </defs>
+  <rect width="1200" height="690" fill="#FFFFFF"/>
+
+  <!-- Panel (a): overall policy architecture -->
+  <rect x="20" y="20" width="1160" height="382" rx="12" class="panel"/>
+  <text x="42" y="54" class="panel-tag">(a)</text>
+
+  <!-- Multi-view observations: abstract, explicitly schematic glyphs -->
+  <g>
+    <rect x="52" y="112" width="124" height="96" rx="7" fill="#F4F7FA" stroke="#AAB8C7"/>
+    <rect x="64" y="124" width="94" height="58" rx="4" fill="#E5EDF4" stroke="#90A4B8"/>
+    <path d="M76 164 L104 137 L132 164" fill="none" stroke="#7B93AA" stroke-width="3"/>
+    <rect x="110" y="145" width="17" height="17" fill="#C78B55" stroke="#A96C37"/>
+    <ellipse cx="143" cy="166" rx="11" ry="6" fill="#D7E2EB" stroke="#7E97AE"/>
+    <rect x="42" y="103" width="124" height="96" rx="7" fill="none" stroke="#B7C4D1"/>
+    <text x="114" y="232" text-anchor="middle" class="subhead">Multi-view</text>
+    <text x="114" y="252" text-anchor="middle" class="body">observations</text>
+    <text x="114" y="291" text-anchor="middle" class="body">“Place the block</text>
+    <text x="114" y="312" text-anchor="middle" class="body">in the bowl.”</text>
+  </g>
+
+  <!-- VLM backbone -->
+  <rect x="226" y="94" width="188" height="226" rx="10" class="blue"/>
+  <text x="320" y="125" text-anchor="middle" class="head" fill="#315E8C">Qwen3.5-4B</text>
+  <rect x="246" y="145" width="148" height="66" rx="6" fill="#DCE9F5" stroke="#85A4C3"/>
+  <rect x="258" y="157" width="124" height="10" rx="3" fill="#8EACCA"/>
+  <rect x="258" y="174" width="124" height="10" rx="3" fill="#8EACCA"/>
+  <rect x="258" y="191" width="124" height="10" rx="3" fill="#8EACCA"/>
+  <text x="320" y="229" text-anchor="middle" class="body">Layers 1–8</text>
+  <path d="M320 237 V253" class="blue-line"/>
+  <rect x="246" y="262" width="148" height="39" rx="6" fill="#DCE9F5" stroke="#85A4C3"/>
+  <rect x="258" y="272" width="124" height="8" rx="3" fill="#8EACCA"/>
+  <rect x="258" y="285" width="124" height="8" rx="3" fill="#8EACCA"/>
+  <text x="320" y="344" text-anchor="middle" class="body">Layers 9–32</text>
+
+  <path d="M176 158 H226" class="blue-line"/>
+  <path d="M176 291 H208 V189 H226" class="blue-line"/>
+
+  <!-- Intermediate features into PDM -->
+  <path d="M414 177 H480" class="orange-line"/>
+  <text x="447" y="158" text-anchor="middle" class="small">Hₜ⁽ˡ⁾</text>
+
+  <!-- Physical Dynamics Module -->
+  <rect x="480" y="91" width="192" height="145" rx="10" class="orange"/>
+  <text x="576" y="122" text-anchor="middle" class="head" fill="#A85E26">Physical Dynamics</text>
+  <text x="576" y="147" text-anchor="middle" class="head" fill="#A85E26">Module</text>
+  <text x="576" y="172" text-anchor="middle" class="body">Query-based Transformer</text>
+  <g fill="#E6B486" stroke="#C77A3A">
+    <rect x="513" y="189" width="126" height="8" rx="3"/>
+    <rect x="513" y="202" width="126" height="8" rx="3"/>
+    <rect x="513" y="215" width="126" height="8" rx="3"/>
+  </g>
+  <text x="576" y="260" text-anchor="middle" class="small">50 learnable queries</text>
+
+  <!-- Physical token sequence -->
+  <path d="M672 160 H704" class="orange-line"/>
+  <g fill="#D88949" stroke="#B66C31">
+    <rect x="710" y="146" width="17" height="28" rx="3"/>
+    <rect x="733" y="146" width="17" height="28" rx="3"/>
+    <rect x="756" y="146" width="17" height="28" rx="3"/>
+    <rect x="779" y="146" width="17" height="28" rx="3"/>
+    <rect x="802" y="146" width="17" height="28" rx="3"/>
+  </g>
+  <text x="766" y="132" text-anchor="middle" class="subhead">Physical tokens Cₜ</text>
+  <text x="766" y="194" text-anchor="middle" class="small">50 tokens</text>
+
+  <!-- Final-layer features -->
+  <path d="M414 299 H706" class="blue-line"/>
+  <text x="540" y="286" text-anchor="middle" class="small">Final-layer features Hₜᵃˢᵗ</text>
+  <rect x="710" y="277" width="109" height="27" rx="5" fill="#DCE9F5" stroke="#85A4C3"/>
+  <text x="764" y="296" text-anchor="middle" class="small">Xₜ conditioning</text>
+  <path d="M766 174 V252 H764 V277" class="orange-line"/>
+
+  <!-- Robot state and flow time -->
+  <rect x="844" y="80" width="105" height="39" rx="7" class="neutral"/>
+  <text x="896" y="105" text-anchor="middle" class="body">Robot state qₜ</text>
+  <rect x="963" y="80" width="91" height="39" rx="7" class="neutral"/>
+  <text x="1008" y="105" text-anchor="middle" class="body">Flow time τ</text>
+
+  <!-- Action expert -->
+  <rect x="844" y="169" width="210" height="132" rx="10" class="green"/>
+  <text x="949" y="203" text-anchor="middle" class="head" fill="#276D58">Action expert</text>
+  <text x="949" y="229" text-anchor="middle" class="subhead" fill="#276D58">DiT</text>
+  <rect x="870" y="246" width="158" height="12" rx="4" fill="#B6D9CA"/>
+  <rect x="870" y="266" width="158" height="12" rx="4" fill="#B6D9CA"/>
+  <path d="M819 290 H844" class="blue-line"/>
+  <path d="M896 119 V169" class="gray-line"/>
+  <path d="M1008 119 V169" class="gray-line"/>
+
+  <!-- Noise and Euler integration -->
+  <rect x="842" y="331" width="132" height="42" rx="7" class="neutral"/>
+  <text x="908" y="349" text-anchor="middle" class="body">Gaussian noise Xₜ</text>
+  <text x="908" y="366" text-anchor="middle" class="small">τ = 0</text>
+  <path d="M908 331 V301" class="gray-line"/>
+
+  <path d="M1054 225 H1081" class="green-line"/>
+  <text x="1067" y="208" text-anchor="middle" class="small">Velocity v̂</text>
+  <rect x="1082" y="193" width="78" height="65" rx="8" class="green"/>
+  <text x="1121" y="219" text-anchor="middle" class="subhead">Euler</text>
+  <text x="1121" y="240" text-anchor="middle" class="subhead">update</text>
+  <path d="M1121 258 V283" class="green-line"/>
+  <text x="1121" y="279" text-anchor="middle" class="small">τ = 1</text>
+  <g fill="#5E9C85" stroke="#38846D">
+    <rect x="1075" y="300" width="8" height="34" rx="2"/>
+    <rect x="1088" y="300" width="8" height="34" rx="2"/>
+    <rect x="1101" y="300" width="8" height="34" rx="2"/>
+    <rect x="1114" y="300" width="8" height="34" rx="2"/>
+    <rect x="1127" y="300" width="8" height="34" rx="2"/>
+    <rect x="1140" y="300" width="8" height="34" rx="2"/>
+    <rect x="1153" y="300" width="8" height="34" rx="2"/>
+    <rect x="1166" y="300" width="8" height="34" rx="2"/>
+  </g>
+  <text x="1125" y="354" text-anchor="middle" class="small">Action chunk</text>
+  <text x="1125" y="373" text-anchor="middle" class="small">aₜ,₀ … aₜ,₇</text>
+  <path d="M1121 193 C1121 144 1067 144 1054 190" class="green-line"/>
+  <text x="1092" y="142" text-anchor="middle" class="small">4 Euler steps</text>
+
+  <!-- Panel (b): internal PDM -->
+  <rect x="20" y="418" width="1160" height="250" rx="12" class="panel"/>
+  <text x="42" y="452" class="panel-tag">(b)</text>
+  <text x="600" y="452" text-anchor="middle" class="head" fill="#A85E26">Physical Dynamics Module detail</text>
+
+  <rect x="52" y="520" width="156" height="76" rx="8" class="blue"/>
+  <text x="130" y="548" text-anchor="middle" class="subhead">Intermediate</text>
+  <text x="130" y="571" text-anchor="middle" class="body">features Hₜ⁽ˡ⁾</text>
+  <text x="130" y="616" text-anchor="middle" class="small">Shared K,V</text>
+
+  <rect x="260" y="478" width="118" height="43" rx="8" class="orange"/>
+  <text x="319" y="505" text-anchor="middle" class="body">Learnable Q</text>
+  <path d="M208 559 H430" class="blue-line"/>
+  <path d="M378 500 H430 V540" class="orange-line"/>
+
+  <rect x="430" y="527" width="142" height="68" rx="8" class="orange"/>
+  <text x="501" y="555" text-anchor="middle" class="subhead">Cross-attn</text>
+  <text x="501" y="578" text-anchor="middle" class="small">Q attends to K,V</text>
+
+  <rect x="602" y="527" width="142" height="68" rx="8" class="orange"/>
+  <text x="673" y="566" text-anchor="middle" class="subhead">Self-attn</text>
+  <rect x="774" y="527" width="110" height="68" rx="8" class="orange"/>
+  <text x="829" y="566" text-anchor="middle" class="subhead">FFN</text>
+  <path d="M572 561 H602" class="orange-line"/>
+  <path d="M744 561 H774" class="orange-line"/>
+
+  <rect x="418" y="502" width="480" height="112" rx="10" fill="none" stroke="#D99A64" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="658" y="635" text-anchor="middle" class="small">Transformer block ×4</text>
+
+  <rect x="924" y="527" width="126" height="68" rx="8" class="orange"/>
+  <text x="987" y="566" text-anchor="middle" class="subhead">Projection</text>
+  <path d="M884 561 H924" class="orange-line"/>
+  <path d="M1050 561 H1090" class="orange-line"/>
+  <g fill="#D88949" stroke="#B66C31">
+    <rect x="1096" y="545" width="13" height="32" rx="3"/>
+    <rect x="1115" y="545" width="13" height="32" rx="3"/>
+    <rect x="1134" y="545" width="13" height="32" rx="3"/>
+  </g>
+  <text x="1120" y="520" text-anchor="middle" class="subhead">Physical tokens Cₜ</text>
+  <text x="1120" y="601" text-anchor="middle" class="small">50 × 2560</text>
+
+  <text x="32" y="684" class="tiny">Camera views and token sequences are schematic; all model dimensions and step counts are source-specified.</text>
+</svg>
