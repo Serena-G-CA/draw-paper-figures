@@ -5,13 +5,13 @@ from urllib.parse import unquote, urlsplit
 
 
 REQUIRED_HEADINGS = (
-    "scope and routing",
-    "evidence contract",
-    "claim-first composition",
-    "rendering and publication proof",
-    "visual critic and privacy",
+    "scope-and-routing",
+    "evidence-contract",
+    "claim-first-composition",
+    "rendering-and-publication-proof",
+    "visual-critic-and-privacy",
     "delivery",
-    "evaluation integrity",
+    "evaluation-integrity",
 )
 REQUIRED_PHRASES = (
     "scientific claim",
