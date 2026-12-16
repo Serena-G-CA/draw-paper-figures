@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "case_id": "tokenrouter-4",
+  "comparison_mode": "post_reveal_development",
+  "reference": {
+    "paper": "TokenRouter: Efficient Serving System for Token-Level LLM Routing",
+    "venue": "NeurIPS 2026",
+    "version": "arXiv v1, 2026-10-08",
+    "figure": "4",
+    "pdf_page": 6,
+    "url": "https://arxiv.org/pdf/2610.12242#page=6",
+    "original_pixels_stored": false
+  },
+  "artifacts": {
+    "target_width_pt": 480,
+    "baseline_source_commit": "97719a58c810ab8e54ca9972713d491c1d294ce5",
+    "baseline_render_sha256": "e88a7a99ec664a0a44cdf139261391c560aedb7d396f29dbd17fcc84b1de8aa0",
+    "revision_render_sha256": "d90a9234e2ef57195d2d17c63a73cb2b541933cc5abea7db33c8d0a9271a0660",
+    "transcription": "reference-transcription.json",
+    "transcription_sha256": "0ce9811600b74e216e8a9af6f71c95b939eb537c7bd8b69c59fbae3b590b6bea"
+  },
+  "gaps": [
+    {
+      "category": "semantic_annotations",
+      "severity": "major",
+      "reference_observation": "Each batch interval carries its token ordinal, and each scheduling strategy reports average latency.",
+      "baseline_gap": "The legacy renderer drew unlabelled rectangles and omitted all four latency annotations.",
+      "revision": "Adds 60 source-transcribed token labels and four per-panel latency values, preserving 13.00 formatting.",
+      "regression_test": "test_reference_render_is_reproducible"
+    },
+    {
+      "category": "legend_and_axis_contract",
+      "severity": "major",
+      "reference_observation": "The figure names SLM batch, LLM batch and barriers; the shared axis is in SLM batch units with ticks every two units.",
+      "baseline_gap": "The legend said small/large model, omitted the barrier key, and labeled only every four units with a generic axis title.",
+      "revision": "Adds configurable legend labels, a barrier key, tick_step=2 and the exact source axis wording.",
+      "regression_test": "test_reference_render_is_reproducible"
+    },
+    {
+      "category": "composition_and_density",
+      "severity": "moderate",
+      "reference_observation": "Four vertically stacked panels use compact lane spacing and no decorative vertical gridlines; barriers are shown only where relevant.",
+      "baseline_gap": "The legacy renderer was 428 pt high at 480 pt width and added vertical guides absent from the reference.",
+      "revision": "Adds optional guide suppression and a compact profile: 298.4 pt high at the same 480 pt width, a 30.3% height reduction.",
+      "regression_test": "test_reference_render_is_reproducible"
+    },
+    {
+      "category": "typography",
+      "severity": "known_tradeoff",
+      "reference_observation": "The original plot labels appear sans-serif, with a separate serif paper caption.",
+      "baseline_gap": "PaperFig follows its Times New Roman house contract rather than matching the original plot typeface.",
+      "revision": "Retains the PaperFig typography contract; source-specific typeface matching remains a documented non-default option.",
+      "regression_test": "manual visual review"
+    }
+  ],
+  "remaining_gaps": [
+    "Intervals were manually transcribed from the published schematic; original runtime event logs were not available and no execution is simulated.",
+    "This is a post-reveal diagnostic comparison, not a text-before-image blind generation.",
+    "No independent human ratings or held-out transfer experiment have been completed."
+  ],
+  "transfer_rule": "Apply labels, metrics, tick intervals and barriers only when the source provides them; test the renderer on a different paper family before claiming transfer."
+}
