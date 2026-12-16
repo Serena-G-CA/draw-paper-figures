@@ -40,9 +40,7 @@ class ScheduleTimelineTests(unittest.TestCase):
     def test_labels_are_xml_escaped_and_invalid_metrics_rejected(self):
         data = json.loads(SPEC.read_text())
         data["panels"][0]["events"][0]["label"] = "A&B"
-        with self.assertRaises(ValueError):
-            render(**data)
-        data["panels"][0]["events"][0]["label"] = "A"
+        self.assertIn("A&amp;B", render(**data))
         data["panels"][0]["metric"] = {"label": "avg latency", "value": "NaN"}
         with self.assertRaises(ValueError):
             render(**data)
