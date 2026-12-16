@@ -429,9 +429,11 @@
     "figure": "4",
     "focus": "aligned interval traces, model identity, idle gaps and shared time axis",
     "split": "development",
-    "status": "pending",
-    "round": "rounds/40-tokenrouter.md",
-    "remaining": "Synthetic trace only; no matched-width rendered comparison, barrier markers, batch IDs, latency validation or independent rating."
+    "status": "partial_pilot_compared",
+    "round": "rounds/46-tokenrouter-gap.md",
+    "remaining": "Post-reveal manual transcription only; no original runtime logs, independent ratings, or held-out transfer.",
+    "prior_round": "rounds/40-tokenrouter.md",
+    "gap_ledger": "rounds/tokenrouter/gap-ledger.json"
   },
   {
     "id": "singapo-1-2",
