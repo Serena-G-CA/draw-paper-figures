@@ -61,7 +61,7 @@ The compiler writes the original JSON specification, DOT, SVG, vector PDF, capti
 
 [Choose from 29 color families and HEX triples](docs/color-library.md) directly in the Skill. Example prompt: `input=sky, contribution=paper_ochre, output=mint`. No local web editor required. For the compiler use `--palette 'conference:input=sky,contribution=paper_ochre,output=mint'`.
 
-Use color to encode roles, not decoration. Retain editable text, an explicit reading order, and consistent visual semantics across the manuscript. The default font is Times New Roman; choose the publication profile independently of the palette.
+Use color to encode roles, not decoration. Retain editable text, an explicit reading order, and consistent visual semantics across the manuscript. The publication typography gate requires actual Times New Roman with no fallback stack, and LaTeX math mode for every visible number and mathematical expression. Use the `PaperFigText` / `PaperFigMath` wrappers and run `python -m paperfig.latex_proof FIGURE.tex --out build/latex-proof --trusted` before claiming publication readiness. See the [hard LaTeX typography contract](docs/latex-typography.md).
 
 [Design guide](docs/style-system.md) · [Publication profiles](docs/publication-quality.md)
 
