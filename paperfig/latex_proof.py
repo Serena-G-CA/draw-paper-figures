@@ -29,6 +29,11 @@ MATH_UNICODE = re.compile(
 )
 TEXT_MATH_MARKERS = re.compile(
     r"[0-9_^=<>%±×÷∑∏√∞∂∇∫∈∉≤≥≈≠→←↔∝]"
+    r"|\\(?:alpha|beta|gamma|delta|epsilon|theta|lambda|mu|nu|"
+    r"pi|rho|sigma|tau|phi|omega|Gamma|Delta|Theta|Lambda|Sigma|Omega|"
+    r"sum|prod|int|arg|min|max|log|sin|cos|tan|sqrt|frac|mathbb|mathcal|"
+    r"mathrm|mathbf|operatorname|partial|nabla|infty|leq|geq|neq|approx|"
+    r"cdot|times|to|rightarrow|leftarrow|leftrightarrow|ldots)\\b"
 )
 
 
