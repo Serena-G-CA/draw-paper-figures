@@ -120,7 +120,7 @@ Return an editable source package appropriate to the figure:
 - Evidence report, compiler audit and font/clearance proof.
 - Short manual-review record listing selected composition, checks performed, venue exceptions, illustrative elements and unresolved issues.
 
-Do not label a preview as publication-ready. State unavailable checks explicitly. Do not silently discard failures or overwrite an existing output bundle.
+Do not label a preview as publication-ready. State unavailable checks explicitly. Manual review remains mandatory for scientific semantics and rendered appearance. Do not silently discard failures or overwrite an existing output bundle.
 
 ## 8. Evaluation integrity
 
