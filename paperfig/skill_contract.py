@@ -25,8 +25,8 @@ REQUIRED_PHRASES = (
     "manual review",
     "never invent",
 )
-LINK = re.compile(r"(?<!!)\\[[^\\]]+\\]\\(([^)]+)\\)")
-HEADING = re.compile(r"^#{1,6}\\s+(.+?)\\s*#*\\s*$", re.MULTILINE)
+LINK = re.compile(r"(?<!)\[[^\]]+\]\(([^)]+)\)")
+HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$", re.MULTILINE)
 
 
 def _slug(value):
