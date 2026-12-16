@@ -39,3 +39,16 @@ The render command requires Graphviz on PATH. The destination must not exist; no
 Graphviz performs layout; this is not a novel graph layout algorithm. The compiler checks declared structure, not manuscript truth. A valid specification is necessary but not sufficient for a valid scientific figure. No benchmark improvement is claimed.
 
 The compiler requests Times New Roman and includes source typography checks in audit.json. Undersized text is reported, not silently enlarged. Verify installed and embedded fonts separately.
+
+## Manuscript evidence audit
+
+Use the evidence command to check line-anchored quotations attached to every node and edge against extracted manuscript text:
+
+~~~sh
+paperfig evidence SPEC.json MANUSCRIPT.pdf
+paperfig evidence SPEC.json MANUSCRIPT.pdf --strict
+~~~
+
+The command validates the figure specification, extracts supported PDF, DOCX, TXT, Markdown or LaTeX text, and reports matched quotations, unmatched items, coverage and a SHA-256 digest of the extracted text. Strict mode exits with status 2 when any node or edge quotation is unmatched, making it suitable for a pre-render gate.
+
+This is literal quotation verification, not semantic entailment, completeness, authorship or scientific-truth verification. Page/section references to non-extractable equations or figure panels should remain explicit in the evidence field and be manually reviewed; do not rewrite them as fabricated line quotations. See the [agent workflow](agent-workflow.md) for the complete evidence ledger and stage gates.
