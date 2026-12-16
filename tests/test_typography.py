@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class TypographyTests(unittest.TestCase):
-    def audit(self, body, width=None):
+    def audit(self, body, width=None, font="Times New Roman"):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "figure.svg"
             path.write_text(
@@ -16,7 +16,7 @@ class TypographyTests(unittest.TestCase):
                 'height="100pt" viewBox="0 0 240 100">' + body + '</svg>',
                 encoding="utf-8",
             )
-            return check_svg(path, width)
+            return check_svg(path, width, font=font)
 
     def test_exact_times_new_roman_passes(self):
         report = self.audit(
@@ -48,6 +48,14 @@ class TypographyTests(unittest.TestCase):
                         f'<text font-family="{family}" font-size="10">Label</text>'
                     )["errors"]
                 )
+
+    def test_documented_non_times_profile_keeps_its_approved_stack(self):
+        report = self.audit(
+            '<text font-family="Arial, Liberation Sans, sans-serif" '
+            'font-size="10">Label</text>',
+            font="Arial",
+        )
+        self.assertEqual(report["errors"], [])
 
     def test_insertion_size(self):
         report = self.audit(
