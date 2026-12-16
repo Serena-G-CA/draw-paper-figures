@@ -106,6 +106,24 @@ class LatexProofTests(unittest.TestCase):
                 for issue in validate_tex_source(source))
         )
 
+    def test_tex_math_command_inside_prose_is_rejected(self):
+        source = VALID_TEX.replace(
+            r"\PaperFigText{Input}", r"\PaperFigText{\alpha}"
+        )
+        self.assertTrue(
+            any("digits or mathematical notation" in issue
+                for issue in validate_tex_source(source))
+        )
+
+    def test_inline_tikz_node_label_is_rejected(self):
+        source = VALID_TEX.replace(
+            r"\node[draw] {", r"\draw (0,0) -- node[above] {"
+        )
+        self.assertTrue(
+            any("inline TikZ node labels are unsupported" in issue
+                for issue in validate_tex_source(source))
+        )
+
     def test_trust_and_invalid_source_block_compilation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
