@@ -31,7 +31,7 @@ python -m pip install -e .
 paperfig render examples/independent-audit.json --out build/audit
 ```
 
-编译器输出 JSON、DOT、SVG、矢量 PDF、图注和审计报告。可选的 Studio 支持论文导入、精确坐标编辑、节点对齐、路径修改和导出。模型规划仅在明确授权且配置凭据后发送论文文本，手动编辑无需 API。
+编译器输出 JSON、DOT、SVG、矢量 PDF、图注和审计报告。使用 `paperfig evidence SPEC.json MANUSCRIPT.pdf --strict` 可检查图中节点与边的逐行证据引文；该检查只验证原文是否出现，不代表语义蕴含或科学正确性。可选的 Studio 支持论文导入、精确坐标编辑、节点对齐、路径修改和导出。模型规划仅在明确授权且配置凭据后发送论文文本，手动编辑无需 API。
 
 ## 绘图规范
 
