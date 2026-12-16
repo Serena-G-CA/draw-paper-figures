@@ -67,17 +67,19 @@ When the task is to improve PaperFig, learn from top-conference figures, or add 
 ## 4. Visual and typography contract
 
 - Use restrained semantic color and consistent entity identity. See the [29-family palette](docs/color-library.md). Pair color with labels, shapes or line styles; never rely on hue alone.
-- Use actual Times New Roman for English text, digits and Latin mathematical letters unless the official venue explicitly requires another family. A Times-like substitute is not Times New Roman.
-- Author final English labels, ASCII digits and Latin math variables in editable standalone LaTeX/TikZ. Use text mode for prose and units, math mode for variables and operators. Avoid Unicode look-alike mathematical alphabets and rasterized equations.
+- **Hard font rule:** English prose, panel letters, all visible digits, units, and Latin mathematical letters must use the installed, actual **Times New Roman** font. The exact family is required; a font stack or visually similar substitute is not acceptable.
+- **Hard math-source rule:** every visible number, numeric range, percentage, equation, variable, index, exponent, Greek letter, mathematical operator, coordinate, axis tick, and formula-bearing annotation must be authored in LaTeX math mode in the standalone TeX/TikZ source. Use \`\`\`\PaperFigMath{...}\`\`\` for math and numbers; use \`\`\`\PaperFigText{...}\`\`\` for prose-only labels. Do not put digits or mathematical notation inside \`\`\`\PaperFigText{...}\`\`\`.
+- Use the repository's label wrappers exactly as defined in [the LaTeX-first typography contract](docs/latex-typography.md). Every visible TikZ node label must consist only of \`\`\`\PaperFigText{...}\`\`\` and/or \`\`\`\PaperFigMath{...}\`\`\` wrappers. This makes the intended text/math distinction auditable.
+- Do not type math as Unicode look-alikes, superscript/subscript glyphs, hand-positioned characters, or raw SVG text. Do not rasterize equations. Do not treat SVG font declarations as proof of the final PDF font.
+- **No font fallback:** do not specify Tinos, Liberation Serif, Nimbus Roman, Times, generic \`\`\`serif\`\`\`, or any other fallback in a Times New Roman font stack. A fallback-only or fallback-stack artifact is not a final figure.
+- A documented official venue/year font requirement may override Times New Roman (for example, a venue that explicitly requires Arial). Record the exact rule and source; apply the exception only to that submission, never silently or globally.
 - Select the actual venue/year profile and insertion width from the target manuscript. Profiles are advisory, not venue-compliance certificates.
 - At final insertion width, target at least 3 pt inner padding and 2 pt separation from unrelated marks. Keep text readable; wrap labels, enlarge geometry, reroute edges or split panels rather than shrinking type.
 - Avoid decorative icons, faux 3D, gratuitous gradients, repeated cards and arbitrary size encodings. Shape and area must not imply quantities that the source does not support.
 
-See the [LaTeX-first font contract](docs/latex-typography.md), [publication quality guide](docs/publication-quality.md) and [design system](docs/style-system.md).
-
 ## 5. Rendering and publication proof
 
-For graph-shaped diagrams, create a versioned JSON specification with evidence per node/edge and explicit forbidden paths. Validate before rendering:
+Use PaperFig's native renderers to plan geometry and create editable previews. For graph-shaped diagrams, create a versioned JSON specification with evidence per node/edge and explicit forbidden paths. Validate before rendering:
 
 ~~~sh
 paperfig validate SPEC.json
@@ -86,7 +88,7 @@ paperfig render SPEC.json --out build/figure --layout auto --strict
 
 Use fixed direction when orientation carries scientific meaning. Enable automatic orientation only when both directions preserve the same interpretation. Inspect the full audit and retain the original specification.
 
-For native SVG, mathematical geometry, spatial scenes or complex multi-panel figures, use the appropriate PaperFig module or hand-authored editable vector source. Do not force a relation into a generic node graph.
+For native SVG, mathematical geometry, spatial scenes or complex multi-panel figures, use the appropriate PaperFig module or hand-authored editable vector source. Do not force a relation into a generic node graph. SVG is a geometry/preview artifact, not the final authority for mathematical typography.
 
 Measure rendered text and clearance at the actual insertion width:
 
@@ -95,15 +97,25 @@ paperfig lint FIGURE.svg --width-pt 240
 paperfig proof FIGURE.svg --width-pt 240 --strict-clearance
 ~~~
 
-Replace 240 with the manuscript's real width. Install the optional proof extra and Inkscape where required. Missing, partial or exhausted checks are review blockers, not passes. For the final publication artifact, compile the standalone TeX/TikZ source with XeLaTeX and inspect the log and actual embedded PDF fonts:
+Replace 240 with the manuscript's real width. Install the optional proof extra and Inkscape where required. Missing, partial or exhausted checks are review blockers, not passes.
+
+For every new publication figure, compile the reviewed standalone TeX/TikZ source with XeLaTeX:
 
 ~~~sh
 python -m paperfig.latex_proof FIGURE.tex --out build/latex-proof --trusted
 ~~~
 
-The final typography gate requires actual Times New Roman for English text, digits and Latin mathematical letters. Preserve a documented venue-specific exception. Missing fonts, substitutions, failed compilation, unembedded or unexpected fonts, clipping, overlap and unreviewed warnings block a publication-ready claim. A fallback-only build is a preview, not a final figure.
+The source gate requires:
+1. \`\`\`\setmainfont{Times New Roman}\`\`\` and \`\`\`\setmathsfont(Digits,Latin){Times New Roman}\`\`\`.
+2. \`\`\`\PaperFigText{...}\`\`\` and \`\`\`\PaperFigMath{...}\`\`\` wrapper definitions.
+3. Every visible TikZ \`\`\`\node\`\`\` label wrapped explicitly; digits/math cannot occur in prose-only wrappers.
+4. No Unicode mathematical alphabets or symbols used as substitutes for LaTeX.
+5. Successful XeLaTeX compilation without missing glyphs, font warnings, or overfull boxes.
+6. An inspected PDF font inventory containing actual Times New Roman PostScript names, with all fonts embedded. Any non-Times font must be explicitly allowlisted for a documented non-Latin math-symbol glyph only; it may never replace English text, digits, or Latin math letters.
 
-Inspect the final PDF at actual size and in grayscale. Check scientific reading order, text centering, padding, arrow continuity, line weights, clipping, contrast, special glyphs and the font inventory in the inserted manuscript. Automated geometry is a proxy; it does not prove manuscript truth, visual quality or venue compliance.
+The source linter is a deterministic guardrail for simple TikZ \`\`\`\node\`\`\` labels, not a complete TeX parser. It cannot prove that every visible object in arbitrary TeX is a text node or that each glyph came from the intended font. Manual inspection of glyph roles remains mandatory. Do not bypass the check with raw inline \`\`\`node\`\`\` labels, SVG text, or raster equations.
+
+Inspect the final PDF at actual insertion size and in grayscale. Check scientific reading order, text centering, padding, arrow continuity, line weights, clipping, contrast, special glyphs and the font inventory in the inserted manuscript. Automated geometry is a proxy; it does not prove manuscript truth, visual quality or venue compliance.
 
 ## 6. Visual critic and privacy
 
@@ -116,13 +128,14 @@ For supplied reference figures, follow the [local screenshot-guided Studio workf
 ## 7. Delivery
 
 Return an editable source package appropriate to the figure:
-- Standalone LaTeX/TikZ source for final typography, plus editable SVG or the relevant native PaperFig source.
-- Vector PDF rendered from the reviewed final source.
+- Standalone LaTeX/TikZ source using \`\`\`\PaperFigText{...}\`\`\` and \`\`\`\PaperFigMath{...}\`\`\` for all visible labels.
+- Editable SVG or the relevant native PaperFig geometry/specification as a secondary editing artifact.
+- Vector PDF compiled from the reviewed standalone TeX source.
 - Standalone caption and exact insertion width.
-- Evidence report, compiler audit and font/clearance proof.
+- Evidence report, XeLaTeX compiler log, font inventory, source-contract audit and clearance proof.
 - Short manual-review record listing selected composition, checks performed, venue exceptions, illustrative elements and unresolved issues.
 
-Do not label a preview as publication-ready. State unavailable checks explicitly. Manual review remains mandatory for scientific semantics and rendered appearance. Do not silently discard failures or overwrite an existing output bundle.
+A figure is **publication-ready** only when the LaTeX source contract, XeLaTeX compilation, exact Times New Roman font inventory, embedding, actual-size visual proof and scientific-semantic review all pass. Otherwise label it **preview** or **draft** and state the blocking checks. Never call a fallback-font rendering final. Manual review remains mandatory. Do not silently discard failures or overwrite an existing output bundle.
 
 ## 8. Evaluation integrity
 
