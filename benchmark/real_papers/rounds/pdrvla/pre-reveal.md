@@ -4,6 +4,7 @@
 **Paper:** Hanqing Wang et al., *PDRVLA: A Vision-Language-Action Model with Physical Dynamics Representations*, arXiv:2610.37381v3 (4 Nov 2026).  
 **Target:** Figure 3, model architecture (figure number inferred from the methods' reference to the model outline).  
 **Target width:** 480 pt (fixed development width; not claimed as the paper's venue insertion width).  
+**Frozen baseline Git blob:** `faa3ea55d13fcc4ff224b1339e544ae84296508b`.  
 **Frozen PaperFig main commit:** `65734eefbcffa94a603667a52162633c392c8f1c`.  
 **Authoring:** manual SVG first pass with GPT-6.2 assistance; no target-figure pixels, screenshots, captions, or visual descriptions were used. Possible model pretraining exposure is unknown.
 
