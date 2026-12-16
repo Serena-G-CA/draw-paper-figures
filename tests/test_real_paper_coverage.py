@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1] / "benchmark" / "real_papers"
 ORIGINAL = {"mae", "dp-1", "dp-2", "sam-1", "sam-4", "sam-14",
             "voyager-2", "voyager-4", "openvla-1", "openvla-2",
             "qmix", "af3", "dreamerv3"}
-STATUSES = {"pending", "pilot_compared", "partial_pilot_compared", "sequential_pilot_compared"}
+STATUSES = {"pending", "pilot_compared", "partial_pilot_compared", "sequential_pilot_compared", "text_first_pass_compared"}
 
 
 class CoverageTests(unittest.TestCase):

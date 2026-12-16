@@ -456,5 +456,16 @@
     "status": "pending",
     "round": "rounds/43-aim-motion.md",
     "remaining": "Deterministic author-supplied joint transforms only; no video tracking, Gaussian reconstruction, motion clustering, RANSAC, real object assets or independent review."
+  },
+  {
+    "id": "pdrvla-3",
+    "paper": "PDRVLA: A Vision-Language-Action Model with Physical Dynamics Representations",
+    "url": "https://arxiv.org/abs/2610.37381",
+    "figure": "3",
+    "focus": "physical-token extraction, multi-path VLM feature routing, iterative action generation",
+    "split": "development",
+    "status": "text_first_pass_compared",
+    "round": "rounds/pdrvla/round.md",
+    "remaining": "No real camera frames or robot traces; no two independent human reviewers; no sealed holdout or external curator; publication-width and XeLaTeX/embedded-font proof not completed"
   }
 ]
