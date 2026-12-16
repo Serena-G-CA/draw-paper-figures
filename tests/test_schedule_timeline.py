@@ -29,7 +29,7 @@ class ScheduleTimelineTests(unittest.TestCase):
     def test_barrier_and_square_intervals(self):
         data = json.loads(SPEC.read_text())
         root = ET.fromstring(render(**data))
-        barriers = [e for e in root.iter() if e.get("stroke-dasharray") == "3 2"]
+        barriers = [e for e in root.iter() if e.get("data-barrier") == "true"]
         self.assertEqual(len(barriers),2)
         self.assertTrue(all(e.get("rx")=="0" for e in root.iter() if e.get("data-event")=="true"))
         data["panels"][0]["barriers"]=[13]
