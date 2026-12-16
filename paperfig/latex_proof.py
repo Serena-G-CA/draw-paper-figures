@@ -225,7 +225,7 @@ def compile_figure(source, output, *, trusted=False, allowed_math_fonts=()):
             "inventory; inspect glyph roles, layout and final manuscript manually."
         ),
     }
-    engine = shutil.which("xelatex")
+    engine = None if report["issues"] else shutil.which("xelatex")
     if report["issues"]:
         report["issues"].append("LaTeX source contract failed; compilation was not attempted")
     elif engine is None:
