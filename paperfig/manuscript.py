@@ -109,7 +109,11 @@ def evidence_report(spec, source):
                 good=1<=a<=b<=len(lines) and bool(squish(m[3])) and squish(m[3]) in squish("\n".join(lines[a-1:b]))
             items.append({"kind":kind,"index":i,"id":e.get("id",e.get("source","")+" -> "+e.get("target","")),
                           "pointer":e["evidence"],"quote_found":bool(good)})
-    return {"checked":len(items),"matched":sum(x["quote_found"] for x in items),"items":items,
+    matched=sum(x["quote_found"] for x in items)
+    unmatched=[x for x in items if not x["quote_found"]]
+    return {"checked":len(items),"matched":matched,"unmatched":len(unmatched),
+            "coverage":matched/len(items) if items else None,"items":items,
+            "unmatched_items":unmatched,
             "source_sha256":hashlib.sha256(source.encode()).hexdigest(),
             "scope":"Literal line quotation only; not entailment, completeness, or proof of scientific truth."}
 
