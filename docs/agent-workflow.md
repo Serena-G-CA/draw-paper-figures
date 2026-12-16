@@ -84,6 +84,19 @@ Inspect the final PDF at actual size and in grayscale. Check glyphs, line weight
 
 Use the visual critic only as an optional bounded assistant. External model requests require explicit consent. Send only the minimum preview and metadata required. Preserve baseline, all candidates, hashes and failures. Do not allow an image model to rewrite labels, values, topology, evidence or mathematical semantics. A proxy improvement or model preference is not a publication-quality certificate.
 
+## Gate 6 — Learn from published figures (conditional)
+
+Run this gate whenever the task is to improve PaperFig, study top-conference figure design, or add a renderer. It is not required for an ordinary one-off figure request.
+
+1. Select a paper family and exact figure/version. Record the venue, year, figure number, page, source URL, target insertion width and any known exposure.
+2. Before opening the target artwork, read only the manuscript text needed to understand the claim. Generate and freeze a first-pass editable figure, preview, input evidence, Skill commit, renderer version and hashes. If the figure has already been seen, mark the run **post-reveal** and do not call it blind.
+3. Inspect the exact original figure. Compare scientific fidelity separately from visual grammar. Record evidence-based gaps in hierarchy, reading order, density, alignment, proportions, whitespace, typography, color semantics, annotations, asset provenance and publication fit.
+4. For every material gap, record severity, reference observation, first-pass failure, corrective rule, regression test and remaining limitation in a structured gap ledger. Preserve both baseline and revised sources; never optimize pixel similarity at the expense of meaning.
+5. Re-render at the same insertion width and inspect color, grayscale and legibility. Add tests that fail if the learned rule regresses. Never invent source data or claim that a manually transcribed schematic is a runtime trace.
+6. Apply the proposed rule to a different paper family before claiming transfer. Keep development, blind evaluation and independent human ratings separate. Do not store third-party figure pixels without permission.
+
+The [reference-driven protocol](reference-driven.md) and [real-paper benchmark](../benchmark/real_papers/README.md) define the required artifacts and evaluation limits.
+
 ## Delivery contract
 
 Return the editable source (LaTeX/TikZ plus SVG or the relevant native source), vector PDF, standalone caption, evidence report, compiler audit and a short manual-review record. Identify illustrative elements, unavailable checks, venue exceptions and unresolved scientific questions. Never claim a clean proof, independent benchmark gain or scientific correctness unless the corresponding evidence exists.
