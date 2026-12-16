@@ -87,7 +87,7 @@ def check_skill_contract(path, root=None):
         if parsed.scheme or parsed.netloc or destination.startswith("mailto:"):
             continue
         target_text = unquote(parsed.path)
-        target = (path.parent / target_text).resolve() if target_text else path
+        target = (root / target_text).resolve() if target_text else path
         try:
             target.relative_to(root)
         except ValueError:
