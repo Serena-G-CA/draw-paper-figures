@@ -32,8 +32,12 @@ TEXT_MATH_MARKERS = re.compile(
     r"|\\(?:alpha|beta|gamma|delta|epsilon|theta|lambda|mu|nu|"
     r"pi|rho|sigma|tau|phi|omega|Gamma|Delta|Theta|Lambda|Sigma|Omega|"
     r"sum|prod|int|arg|min|max|log|sin|cos|tan|sqrt|frac|mathbb|mathcal|"
-    r"mathrm|mathbf|operatorname|partial|nabla|infty|leq|geq|neq|approx|"
-    r"cdot|times|to|rightarrow|leftarrow|leftrightarrow|ldots)\b"
+    r"mathrm|mathbf|mathsf|mathtt|boldsymbol|bm|overline|underline|widehat|"
+    r"widetilde|bar|hat|vec|dot|ddot|prime|lim|sup|inf|det|Pr|Var|Cov|"
+    r"diag|rank|trace|sgn|Re|Im|forall|exists|in|notin|subseteq|cup|cap|"
+    r"ell|varepsilon|vartheta|varphi|kappa|xi|zeta|eta|chi|psi|upsilon|"
+    r"partial|nabla|infty|leq|geq|neq|approx|cdot|times|to|rightarrow|"
+    r"leftarrow|leftrightarrow|ldots)\b"
 )
 
 
@@ -196,6 +200,11 @@ def validate_tex_source(source):
     if MATH_UNICODE.search(clean):
         issues.append(
             "Unicode mathematical alphabets/symbols are forbidden; author them as LaTeX"
+        )
+    if re.search(r"(?<!\\)\bnode\s*(?:\[[^\]]*\]\s*)?\{", clean):
+        issues.append(
+            "inline TikZ node labels are unsupported; use explicit \\node labels "
+            "with PaperFigText/PaperFigMath wrappers"
         )
     nodes, node_issues = _node_groups(clean)
     issues.extend(node_issues)
