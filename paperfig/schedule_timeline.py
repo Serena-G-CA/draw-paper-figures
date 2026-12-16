@@ -73,7 +73,7 @@ def render(panels, horizon, lanes, *, tick_step=None, time_label="Time (supplied
             if (not isinstance(metric, dict) or set(metric) != {"label", "value"}
                     or not _valid_text(metric["label"], 24)
                     or not (_finite_number(metric["value"]) or (isinstance(metric["value"], str)
-                        and re.fullmatch(r"-?\\d+(?:\\.\\d+)?", metric["value"])
+                        and re.fullmatch(r"-?\d+(?:\.\d+)?", metric["value"])
                         and math.isfinite(float(metric["value"])))):
                 raise ValueError("metric requires a short label and finite numeric value")
             if len(name) > 32:
