@@ -13,7 +13,7 @@ class TokenRouterReferenceTests(unittest.TestCase):
         spec = json.loads(spec_path.read_text(encoding="utf-8"))
         svg = render(**spec)
         self.assertEqual(hashlib.sha256(spec_path.read_bytes()).hexdigest(),
-                         "0ce9811600b74e216e8a9af6f71c95b939eb537c7bd8b69c59fbae3b590b6bea")
+                         "7d3c41c89ba6a0379a25ba84b4e133dfb53ba2a7f1a04833b08c3b547b353ee7")
         self.assertEqual(hashlib.sha256(svg.encode()).hexdigest(),
                          "d90a9234e2ef57195d2d17c63a73cb2b541933cc5abea7db33c8d0a9271a0660")
         self.assertEqual(svg.count('data-event="true"'), 60)
