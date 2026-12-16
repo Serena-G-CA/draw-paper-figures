@@ -17,7 +17,7 @@
     "baseline_render_sha256": "e88a7a99ec664a0a44cdf139261391c560aedb7d396f29dbd17fcc84b1de8aa0",
     "revision_render_sha256": "d90a9234e2ef57195d2d17c63a73cb2b541933cc5abea7db33c8d0a9271a0660",
     "transcription": "reference-transcription.json",
-    "transcription_sha256": "0ce9811600b74e216e8a9af6f71c95b939eb537c7bd8b69c59fbae3b590b6bea"
+    "transcription_sha256": "7d3c41c89ba6a0379a25ba84b4e133dfb53ba2a7f1a04833b08c3b547b353ee7"
   },
   "gaps": [
     {
